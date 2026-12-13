@@ -50,6 +50,12 @@ def promote_style(
         'do_not_copy': spec['do_not_copy'],
         'palette_examples': spec['palette']['examples'],
     }
+    # Keep the inspected design system when promoting; it must survive saved-style reuse.
+    for key in ('typography', 'observed_evidence', 'reference_scope', 'reference_panels',
+                'carousel_system', 'adaptation_notes', 'output_palette'):
+        if key in spec:
+            entry[key] = spec[key]
+    entry['style_spec_file'] = _to_repo_relative(spec_path)
     styles_data.setdefault('styles', []).append(entry)
     styles_path.write_text(json.dumps(styles_data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
 

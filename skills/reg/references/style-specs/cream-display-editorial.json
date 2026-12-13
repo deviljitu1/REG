@@ -1,0 +1,98 @@
+{
+  "id": "cream-display-editorial",
+  "name": "Cream display editorial",
+  "origin": "reverse-engineered",
+  "source": {
+    "reference_file": "private-references/designs/carousel/04_cream-display-editorial-board.jpg",
+    "inspection_status": "visually inspected and measured on 2026-12-14",
+    "notes": "Owner supplied. Original image bytes retained; renamed descriptively. No source text imported."
+  },
+  "observed_evidence": {
+    "dimensions": [
+      1200,
+      1697
+    ],
+    "aspect_ratio": "1200:1697 (portrait)",
+    "visual_hierarchy": "Six-panel 2-column by 3-row style board alternating warm cream and saturated accent fields. Giant compressed/rounded display headlines mix with object cutouts, simple graphic bursts and sparse small copy.",
+    "medium_and_texture": "Flat cream/accent blocks, crisp photographic object cutouts, sparse hand marks and mild paper texture.",
+    "measured_palette": [
+      {
+        "hex": "#FF6012",
+        "share": 0.261
+      },
+      {
+        "hex": "#FEF9F3",
+        "share": 0.2551
+      },
+      {
+        "hex": "#E4DDD8",
+        "share": 0.1892
+      },
+      {
+        "hex": "#FFE2D0",
+        "share": 0.1423
+      },
+      {
+        "hex": "#38302E",
+        "share": 0.0577
+      },
+      {
+        "hex": "#A98270",
+        "share": 0.0492
+      }
+    ],
+    "zone_balance": "Highest edge-activity cells: mid-center (0.2183), top-center (0.1826), bottom-center (0.1361)",
+    "near_white_share": 0.1675
+  },
+  "image_policy": "optional",
+  "image_kinds": [
+    "type-led composition or original content-related object imagery when useful"
+  ],
+  "composition": "Six-panel 2-column by 3-row style board alternating warm cream and saturated accent fields. Giant compressed/rounded display headlines mix with object cutouts, simple graphic bursts and sparse small copy.",
+  "typography": {
+    "headline_anatomy": "Very heavy rounded or compressed display for short headings; neutral bold sans support with occasional italic detail.",
+    "supporting_copy": "Short readable subordinate copy; use plain sans unless the observed serif or handwritten contrast is explicitly selected.",
+    "font_identity_verified": false
+  },
+  "palette": {
+    "background_role": "light field (mean luma 191.61)",
+    "text_role": "Dark ink on light fields or light ink on dark fields; preserve readable contrast.",
+    "accent_role": "Measured source colors are observations. Use output_palette for the DealDock adaptation.",
+    "examples": [
+      "#FF6012",
+      "#FEF9F3",
+      "#E4DDD8",
+      "#FFE2D0",
+      "#38302E",
+      "#A98270"
+    ]
+  },
+  "prompt_dna": "Alternate oversized typographic covers with restrained object-led teaching slides. Lock cream, dark ink and one permitted saturated accent while varying headline scale by role.",
+  "do_not_copy": "Exclude all source headlines, body copy, claims, numbers, brands, logos, handles, QR codes, contacts, faces, characters, mascots, watermarks, UI chrome and promotion. Source orange is allowed only for product posts; default adaptation uses cobalt. Omit copied promotion, discounts, dates, contact details, human faces/hands and all source claims.",
+  "reference_scope": "style-board",
+  "adaptation_notes": "Source orange is allowed only for product posts; default adaptation uses cobalt. Omit copied promotion, discounts, dates, contact details, human faces/hands and all source claims.",
+  "output_palette": [
+    "#FFF9EB",
+    "#3F5DC5",
+    "#151515",
+    "#B5ABD7"
+  ],
+  "reference_panels": {
+    "cover": "row 2, column 1: monumental stacked type with one object cutout",
+    "content": "row 2, column 2: offset object and lower-left teaching headline",
+    "proof": "row 1, column 1: spare high-contrast type with one highlighted term",
+    "utility": "row 3, column 1: readable typographic teaching panel",
+    "close": "row 3, column 2: short bold close with a simple object"
+  },
+  "carousel_system": {
+    "invariants": "Warm cream; oversized heavy display; one accent family; sparse cutout photography; compact support copy.",
+    "roles": {
+      "cover": "Short first-read headline, strongest relevant visual and generous breathing room.",
+      "second-cover": "A self-contained second entry point; preserve type system and change the visual.",
+      "content": "One teaching point with its own meaningful visual or clear type-led layout.",
+      "proof": "A source-labelled fact, verified artifact or clearly illustrative diagram; no fabricated metric.",
+      "utility": "A legible checklist, comparison or decision aid generated fresh from the research.",
+      "close": "One concise content-appropriate CTA; no copied source offer or unshipped product claim."
+    }
+  }
+}

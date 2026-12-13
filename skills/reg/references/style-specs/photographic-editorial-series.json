@@ -1,0 +1,98 @@
+{
+  "id": "photographic-editorial-series",
+  "name": "Photographic editorial series",
+  "origin": "reverse-engineered",
+  "source": {
+    "reference_file": "private-references/designs/carousel/05_photographic-editorial-grid-board.jpg",
+    "inspection_status": "visually inspected and measured on 2026-12-14",
+    "notes": "Owner supplied. Original image bytes retained; renamed descriptively. No source text imported."
+  },
+  "observed_evidence": {
+    "dimensions": [
+      964,
+      1280
+    ],
+    "aspect_ratio": "241:320 (portrait)",
+    "visual_hierarchy": "Nine-panel 3-by-3 social-grid board mixing full-bleed photographic scenes, monochrome documentary crops, isolated everyday objects and large headlines. Fine grids and small caption bands recur selectively.",
+    "medium_and_texture": "Tactile documentary photography, selective monochrome, directional shadows, paper notes and lightly overlaid graphic grids.",
+    "measured_palette": [
+      {
+        "hex": "#020204",
+        "share": 0.1353
+      },
+      {
+        "hex": "#EDE6E0",
+        "share": 0.1058
+      },
+      {
+        "hex": "#C9CAC7",
+        "share": 0.0766
+      },
+      {
+        "hex": "#432E26",
+        "share": 0.0713
+      },
+      {
+        "hex": "#6D7C7C",
+        "share": 0.0654
+      },
+      {
+        "hex": "#D9853D",
+        "share": 0.065
+      }
+    ],
+    "zone_balance": "Highest edge-activity cells: mid-center (0.2037), bottom-center (0.2021), top-right (0.1986)",
+    "near_white_share": 0.0379
+  },
+  "image_policy": "required",
+  "image_kinds": [
+    "original content-related object illustration or photography"
+  ],
+  "composition": "Nine-panel 3-by-3 social-grid board mixing full-bleed photographic scenes, monochrome documentary crops, isolated everyday objects and large headlines. Fine grids and small caption bands recur selectively.",
+  "typography": {
+    "headline_anatomy": "Heavy straightforward sans headings, occasional monospaced note text and compact caption treatments.",
+    "supporting_copy": "Short readable subordinate copy; use plain sans unless the observed serif or handwritten contrast is explicitly selected.",
+    "font_identity_verified": false
+  },
+  "palette": {
+    "background_role": "mid field (mean luma 123.65)",
+    "text_role": "Dark ink on light fields or light ink on dark fields; preserve readable contrast.",
+    "accent_role": "Measured source colors are observations. Use output_palette for the DealDock adaptation.",
+    "examples": [
+      "#020204",
+      "#EDE6E0",
+      "#C9CAC7",
+      "#432E26",
+      "#6D7C7C",
+      "#D9853D"
+    ]
+  },
+  "prompt_dna": "Create a varied photographic editorial series: alternate content-related object scenes, documentary-feeling faceless environments and sparse statement slides. Consistency comes from type and contrast, not repeating the same photo.",
+  "do_not_copy": "Exclude all source headlines, body copy, claims, numbers, brands, logos, handles, QR codes, contacts, faces, characters, mascots, watermarks, UI chrome and promotion. Board order is not a swipe sequence. Remove source brands, logos, prices, promotion and grid-selection dots. Substitute objects/environments for identifiable people, faces and hands; swap orange fields on non-product posts.",
+  "reference_scope": "style-board",
+  "adaptation_notes": "Board order is not a swipe sequence. Remove source brands, logos, prices, promotion and grid-selection dots. Substitute objects/environments for identifiable people, faces and hands; swap orange fields on non-product posts.",
+  "output_palette": [
+    "#F5F0E7",
+    "#161616",
+    "#2C6681",
+    "#A94664"
+  ],
+  "reference_panels": {
+    "cover": "row 1, column 2: sparse scene with large upper headline",
+    "content": "row 2, column 2: monochrome environmental photograph with quiet text zone",
+    "proof": "row 3, column 1: physical note device with readable short copy",
+    "utility": "row 3, column 2: isolated object with large heading",
+    "close": "row 2, column 3: directional-shadow scene with short high-contrast type"
+  },
+  "carousel_system": {
+    "invariants": "Heavy sans; tactile photographic materials; intentional contrast; varied meaningful objects and scenes; restrained grid/note details.",
+    "roles": {
+      "cover": "Short first-read headline, strongest relevant visual and generous breathing room.",
+      "second-cover": "A self-contained second entry point; preserve type system and change the visual.",
+      "content": "One teaching point with its own meaningful visual or clear type-led layout.",
+      "proof": "A source-labelled fact, verified artifact or clearly illustrative diagram; no fabricated metric.",
+      "utility": "A legible checklist, comparison or decision aid generated fresh from the research.",
+      "close": "One concise content-appropriate CTA; no copied source offer or unshipped product claim."
+    }
+  }
+}

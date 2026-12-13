@@ -1,0 +1,98 @@
+{
+  "id": "purple-modular-editorial",
+  "name": "Purple modular editorial",
+  "origin": "reverse-engineered",
+  "source": {
+    "reference_file": "private-references/designs/carousel/03_purple-modular-editorial-board.jpg",
+    "inspection_status": "visually inspected and measured on 2026-12-14",
+    "notes": "Owner supplied. Original image bytes retained; renamed descriptively. No source text imported."
+  },
+  "observed_evidence": {
+    "dimensions": [
+      1200,
+      1546
+    ],
+    "aspect_ratio": "600:773 (portrait)",
+    "visual_hierarchy": "Nine-panel 3-by-3 style board with purple and white fields; layouts vary between a large headline, horizontal data bands, cropped photo windows, comparison rows and one large graphic asterisk.",
+    "medium_and_texture": "Clean flat color, restrained rounded panel corners, photographic crops and bold geometric accents.",
+    "measured_palette": [
+      {
+        "hex": "#06005A",
+        "share": 0.2824
+      },
+      {
+        "hex": "#FFFFFF",
+        "share": 0.2151
+      },
+      {
+        "hex": "#4028C8",
+        "share": 0.207
+      },
+      {
+        "hex": "#A69A93",
+        "share": 0.0661
+      },
+      {
+        "hex": "#C9C7B8",
+        "share": 0.0597
+      },
+      {
+        "hex": "#040A29",
+        "share": 0.0448
+      }
+    ],
+    "zone_balance": "Highest edge-activity cells: mid-right (0.1804), top-right (0.1613), mid-left (0.1569)",
+    "near_white_share": 0.1943
+  },
+  "image_policy": "optional",
+  "image_kinds": [
+    "type-led composition or original content-related object imagery when useful"
+  ],
+  "composition": "Nine-panel 3-by-3 style board with purple and white fields; layouts vary between a large headline, horizontal data bands, cropped photo windows, comparison rows and one large graphic asterisk.",
+  "typography": {
+    "headline_anatomy": "Neutral modern sans with even weight and open spacing; selectively oversized approved numerals.",
+    "supporting_copy": "Short readable subordinate copy; use plain sans unless the observed serif or handwritten contrast is explicitly selected.",
+    "font_identity_verified": false
+  },
+  "palette": {
+    "background_role": "mid field (mean luma 110.35)",
+    "text_role": "Dark ink on light fields or light ink on dark fields; preserve readable contrast.",
+    "accent_role": "Measured source colors are observations. Use output_palette for the DealDock adaptation.",
+    "examples": [
+      "#06005A",
+      "#FFFFFF",
+      "#4028C8",
+      "#A69A93",
+      "#C9C7B8",
+      "#040A29"
+    ]
+  },
+  "prompt_dna": "Use a modular purple/white editorial system with role-specific text, evidence and comparison layouts. Accent geometric forms must remain secondary to readable content.",
+  "do_not_copy": "Exclude all source headlines, body copy, claims, numbers, brands, logos, handles, QR codes, contacts, faces, characters, mascots, watermarks, UI chrome and promotion. Replace source fluorescent yellow/lime accent; no copied prices, percentages, rating, portraits, logos, testimonial or client claims. Use verified evidence or clearly illustrative object imagery.",
+  "reference_scope": "style-board",
+  "adaptation_notes": "Replace source fluorescent yellow/lime accent; no copied prices, percentages, rating, portraits, logos, testimonial or client claims. Use verified evidence or clearly illustrative object imagery.",
+  "output_palette": [
+    "#4729C7",
+    "#FFFFFF",
+    "#181818",
+    "#B8D99C"
+  ],
+  "reference_panels": {
+    "cover": "row 1, column 2: open purple field with upper-left headline",
+    "content": "row 2, column 1: upper image and plain lower text",
+    "proof": "row 1, column 1: aligned horizontal evidence rows",
+    "utility": "row 3, column 1: numbered comparison modules beside a supporting image",
+    "close": "row 2, column 2: spacious text and one large geometric accent"
+  },
+  "carousel_system": {
+    "invariants": "Purple/white field alternation; open neutral sans; stable outer margins; one concentrated accent; purposeful image windows.",
+    "roles": {
+      "cover": "Short first-read headline, strongest relevant visual and generous breathing room.",
+      "second-cover": "A self-contained second entry point; preserve type system and change the visual.",
+      "content": "One teaching point with its own meaningful visual or clear type-led layout.",
+      "proof": "A source-labelled fact, verified artifact or clearly illustrative diagram; no fabricated metric.",
+      "utility": "A legible checklist, comparison or decision aid generated fresh from the research.",
+      "close": "One concise content-appropriate CTA; no copied source offer or unshipped product claim."
+    }
+  }
+}

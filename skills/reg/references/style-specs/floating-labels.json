@@ -1,0 +1,80 @@
+{
+  "id": "floating-labels",
+  "name": "Floating labels",
+  "origin": "reverse-engineered",
+  "source": {
+    "reference_file": "private-references/designs/10_floating-labels.jpg",
+    "inspection_status": "visually inspected and measured on 2026-12-14",
+    "notes": "Owner supplied. Original image bytes retained; renamed descriptively. No source text imported."
+  },
+  "observed_evidence": {
+    "dimensions": [
+      1080,
+      1350
+    ],
+    "aspect_ratio": "4:5 (portrait)",
+    "visual_hierarchy": "Quiet white graph-paper field, centered headline with one tilted highlight, short supporting text and a lower cluster of staggered rounded labels with soft shadows.",
+    "medium_and_texture": "Flat contrasting labels with gentle depth, simple outlined icons and a faint grid; few pen ticks.",
+    "measured_palette": [
+      {
+        "hex": "#FFFFFF",
+        "share": 0.5498
+      },
+      {
+        "hex": "#E1FF01",
+        "share": 0.1617
+      },
+      {
+        "hex": "#050304",
+        "share": 0.1608
+      },
+      {
+        "hex": "#848867",
+        "share": 0.0398
+      },
+      {
+        "hex": "#58594B",
+        "share": 0.0279
+      },
+      {
+        "hex": "#BBC280",
+        "share": 0.0275
+      }
+    ],
+    "zone_balance": "Highest edge-activity cells: bottom-left (0.1634), bottom-center (0.1571), top-center (0.1524)",
+    "near_white_share": 0.5217
+  },
+  "image_policy": "optional",
+  "image_kinds": [
+    "type-led composition or original content-related object imagery when useful"
+  ],
+  "composition": "Quiet white graph-paper field, centered headline with one tilted highlight, short supporting text and a lower cluster of staggered rounded labels with soft shadows.",
+  "typography": {
+    "headline_anatomy": "Clean neutral sans, medium-weight lead-in, one bold highlighted word group; plain readable label text.",
+    "supporting_copy": "Short readable subordinate copy; use plain sans unless the observed serif or handwritten contrast is explicitly selected.",
+    "font_identity_verified": false
+  },
+  "palette": {
+    "background_role": "light field (mean luma 189.99)",
+    "text_role": "Dark ink on light fields or light ink on dark fields; preserve readable contrast.",
+    "accent_role": "Measured source colors are observations. Use output_palette for the DealDock adaptation.",
+    "examples": [
+      "#FFFFFF",
+      "#E1FF01",
+      "#050304",
+      "#848867",
+      "#58594B",
+      "#BBC280"
+    ]
+  },
+  "prompt_dna": "Build a restrained white-field composition with a compact headline and a deliberately spaced cluster of original labels. Labels carry approved categories rather than imported service lists.",
+  "do_not_copy": "Exclude all source headlines, body copy, claims, numbers, brands, logos, handles, QR codes, contacts, faces, characters, mascots, watermarks, UI chrome and promotion. Replace fluorescent yellow/lime highlight with cobalt or lavender under current palette rules. Remove source brand, service copy, CTA and decorative arrow icons.",
+  "reference_scope": "single-image",
+  "adaptation_notes": "Replace fluorescent yellow/lime highlight with cobalt or lavender under current palette rules. Remove source brand, service copy, CTA and decorative arrow icons.",
+  "output_palette": [
+    "#F8F5EC",
+    "#191919",
+    "#4666DD",
+    "#BFA6E8"
+  ]
+}

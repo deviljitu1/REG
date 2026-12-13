@@ -60,7 +60,7 @@ class PlanTests(unittest.TestCase):
         self.assertTrue(result['slides'][0]['referenced_image_paths'][0].endswith('02_editorial-cutout.png'))
         self.assertIn('no artwork generated', result['status'])
 
-    def test_all_seven_house_styles_and_schema_stay_in_sync(self):
+    def test_all_catalogued_styles_and_schema_stay_in_sync(self):
         styles = json.loads((SKILL / 'references/styles.json').read_text(encoding='utf-8'))['styles']
         schema = json.loads((SKILL / 'references/brief-schema.json').read_text(encoding='utf-8'))
         schema_ids = set(schema['properties']['style_id']['enum'])
@@ -109,6 +109,71 @@ class PlanTests(unittest.TestCase):
         brief['slides'].append(dict(brief['slides'][0]))
         with self.assertRaises(ValueError):
             prepare(brief)
+
+    def test_carousel_uses_role_panels_and_binds_approved_cover(self):
+        brief = self.brief('red-white-explainer')
+        brief['format'] = 'carousel'
+        brief['approved_cover_path'] = str(SAMPLE_REF)
+        brief['slides'].extend([
+            {'headline': 'A second entry point', 'background': '#FFFFFF',
+             'image_description': 'A different original contract-page object.'},
+            {'headline': 'A useful comparison', 'background': '#FFFFFF', 'role': 'utility',
+             'image_description': 'Two distinct object groups arranged for comparison.'},
+            {'headline': 'Keep this reference', 'background': '#FFFFFF',
+             'image_description': 'One original closed notebook at a new angle.'},
+        ])
+        result = prepare(brief)
+        self.assertEqual(result['format'], 'carousel')
+        self.assertEqual([s['role'] for s in result['slides']], ['cover', 'second-cover', 'utility', 'close'])
+        self.assertEqual(len(result['slides'][0]['referenced_image_paths']), 1)
+        for slide in result['slides'][1:]:
+            self.assertEqual(slide['referenced_image_paths'][-1], str(SAMPLE_REF))
+        self.assertIn('row 2, column 2', result['slides'][2]['prompt'])
+        self.assertIn('ONE full-canvas slide', result['slides'][2]['prompt'])
+        self.assertIn('Red/white alternation', result['slides'][2]['prompt'])
+        self.assertIn('approved cover', result['slides'][2]['prompt'])
+
+    def test_carousel_validates_format_role_and_cover_file(self):
+        brief = self.brief()
+        brief['format'] = 'carousel'
+        with self.assertRaisesRegex(ValueError, 'at least two'):
+            prepare(brief)
+        brief['slides'].append({**brief['slides'][0], 'image_description': 'A different original object.'})
+        brief['format'] = 'single'
+        with self.assertRaisesRegex(ValueError, 'exactly one'):
+            prepare(brief)
+        brief['format'] = 'carousel'
+        brief['slides'][1]['role'] = 'unseen-role'
+        with self.assertRaisesRegex(ValueError, 'unknown carousel role'):
+            prepare(brief)
+        brief['slides'][1]['role'] = 'close'
+        brief['approved_cover_path'] = 'private-references/no-such-approved-cover.png'
+        with self.assertRaisesRegex(ValueError, 'Approved cover image missing'):
+            prepare(brief)
+
+    def test_board_without_panel_selection_is_rejected(self):
+        spec = self.custom_spec()
+        spec['reference_scope'] = 'style-board'
+        brief = self.brief()
+        brief.pop('style_id')
+        brief['style_spec'] = spec
+        with self.assertRaisesRegex(ValueError, 'choose reference_panel'):
+            prepare(brief)
+        brief['slides'][0]['reference_panel'] = 'row 1, column 1: single object-led panel'
+        result = prepare(brief)
+        self.assertIn('row 1, column 1', result['slides'][0]['prompt'])
+
+    def test_catalogued_specs_retain_full_visual_system(self):
+        styles = json.loads((SKILL / 'references/styles.json').read_text(encoding='utf-8'))['styles']
+        for style in styles:
+            if 'style_spec_file' not in style:
+                continue
+            spec = json.loads((REPO / style['style_spec_file']).read_text(encoding='utf-8'))
+            self.assertEqual(style['typography'], spec['typography'])
+            self.assertEqual(style['output_palette'], spec['output_palette'])
+            if style.get('reference_scope') == 'style-board':
+                self.assertEqual(style['reference_panels'], spec['reference_panels'])
+                self.assertEqual(style['carousel_system'], spec['carousel_system'])
 
     def test_unknown_style_and_wrong_canvas_rejected(self):
         with self.assertRaises(ValueError):
@@ -186,6 +251,45 @@ class PlanTests(unittest.TestCase):
         allowed = prepare(square_brief)
         self.assertEqual(allowed['requested_canvas'], {'width': 1080, 'height': 1080})
         self.assertIn('explicitly requested custom size', allowed['slides'][0]['prompt'])
+
+    def test_dealdock_lint_enforces_slop_claims_prices_and_product_orange(self):
+        # Banned AI slop word
+        bad_slop = self.brief()
+        bad_slop['slides'][0]['headline'] = 'Unlock more brand deals'
+        with self.assertRaises(ValueError):
+            prepare(bad_slop)
+
+        # Em-dash banned
+        bad_dash = self.brief()
+        bad_dash['slides'][0]['body'] = 'Net-60 — paid in March.'
+        with self.assertRaises(ValueError):
+            prepare(bad_dash)
+
+        # Forbidden claim
+        bad_claim = self.brief()
+        bad_claim['slides'][0]['body'] = 'Includes automatic scam detection.'
+        with self.assertRaises(ValueError):
+            prepare(bad_claim)
+
+        # Subscription price banned
+        bad_price = self.brief()
+        bad_price['slides'][0]['body'] = 'Starts at ₹4,000/month.'
+        with self.assertRaises(ValueError):
+            prepare(bad_price)
+
+        # Orange #FF7A1A blocked on non-product posts, allowed when is_product_post=True
+        non_product = self.brief()
+        non_product['slides'][0]['background'] = '#FF7A1A'
+        with self.assertRaises(ValueError):
+            prepare(non_product)
+
+        product_post = self.brief()
+        product_post['is_product_post'] = True
+        product_post['pillar'] = 'dealdock-build'
+        product_post['slides'][0]['background'] = '#FF7A1A'
+        result = prepare(product_post)
+        self.assertTrue(result['is_product_post'])
+        self.assertIn('DealDock orange (#FF7A1A) accent is permitted', result['slides'][0]['prompt'])
 
 
 class AnalyzerAndCatalogueTests(unittest.TestCase):
@@ -277,7 +381,8 @@ class AnalyzerAndCatalogueTests(unittest.TestCase):
             self.assertEqual(entry['id'], 'example-reverse-engineered-style')
 
             updated_styles = json.loads(styles_copy.read_text(encoding='utf-8'))
-            self.assertEqual(len(updated_styles['styles']), 8)
+            original_count = len(json.loads((SKILL / 'references/styles.json').read_text(encoding='utf-8'))['styles'])
+            self.assertEqual(len(updated_styles['styles']), original_count + 1)
             updated_schema = json.loads(schema_copy.read_text(encoding='utf-8'))
             self.assertIn('example-reverse-engineered-style', updated_schema['properties']['style_id']['enum'])
 

@@ -10,10 +10,14 @@ import json
 from pathlib import Path
 import re
 
+from dealdock_lint import lint_dealdock_slide
+
 SKILL = Path(__file__).resolve().parents[1]
 REPO = SKILL.parents[1]
 VALID_IMAGE_POLICIES = {'required', 'conditional', 'optional', 'none'}
 VALID_TASTE_MODES = {'reg-default', 'clean-room-external'}
+VALID_PILLARS = {'craft-tools-psychology', 'fast-news', 'money-brand-deals', 'dealdock-build'}
+VALID_SLIDE_ROLES = {'cover', 'second-cover', 'content', 'proof', 'utility', 'close'}
 
 
 def _contains_todo(value) -> bool:
@@ -57,6 +61,26 @@ def _validate_style_spec(spec: dict, base_dir: Path | None = None) -> tuple[dict
         raise ValueError('style_spec requires palette.examples with at least two hex colors.')
     if _contains_todo(spec):
         raise ValueError('Complete all TODO placeholders in style_spec from visual inspection before preparing prompts.')
+    scope = spec.get('reference_scope', 'single-image')
+    if scope not in {'single-image', 'style-board', 'carousel-sequence'}:
+        raise ValueError('Unknown style reference_scope.')
+    for key in ('reference_panels',):
+        mapping = spec.get(key, {})
+        if not isinstance(mapping, dict) or any(not isinstance(v, str) or not v.strip() for v in mapping.values()):
+            raise ValueError(f'{key} must map roles to non-empty panel descriptions.')
+    if 'carousel_system' in spec:
+        system = spec['carousel_system']
+        if not isinstance(system, dict) or not isinstance(system.get('invariants'), str) or not system['invariants'].strip():
+            raise ValueError('carousel_system needs non-empty invariants.')
+        roles = system.get('roles')
+        if not isinstance(roles, dict) or any(k not in VALID_SLIDE_ROLES or not isinstance(v, str) or not v.strip() for k, v in roles.items()):
+            raise ValueError('carousel_system roles must map valid slide roles to non-empty treatments.')
+    if 'output_palette' in spec:
+        colors = spec['output_palette']
+        if not isinstance(colors, list) or len(colors) < 2 or any(not isinstance(c, str) or not re.fullmatch(r'#[0-9a-fA-F]{6}', c) for c in colors):
+            raise ValueError('output_palette needs at least two six-digit hex colors.')
+    if 'adaptation_notes' in spec and not isinstance(spec['adaptation_notes'], str):
+        raise ValueError('adaptation_notes must be a string.')
     ref_path = _resolve_reference_path(source['reference_file'], base_dir=base_dir)
     if not ref_path.is_file():
         raise ValueError(f'Reference image missing at {source["reference_file"]}.')
@@ -93,14 +117,19 @@ def _resolve_style(brief: dict, base_dir: Path | None = None) -> tuple[dict, Pat
     return validated, ref_path, 'reverse-engineered'
 
 
-def _guardrail_lines(taste_mode: str, style_origin: str) -> list[str]:
+def _guardrail_lines(taste_mode: str, style_origin: str, is_product_post: bool) -> list[str]:
     lines = [
         'Clean-room rule: preserve visual grammar only; omit source headlines, brand marks, copied credits/handles, page UI, option/page numbers, Example labels and watermarks. No invented metrics/testimonials.',
     ]
     if taste_mode == 'reg-default':
-        lines.append(
-            'REG house defaults: omit DealDock from on-art text; follow current owner brief for palette/person rules (default no yellow/orange accents, faces, hands or mascots).'
-        )
+        if is_product_post:
+            lines.append(
+                'DealDock product-post mode: omit DealDock wordmarks/logos from artwork; DealDock orange (#FF7A1A) accent is permitted; never use yellow (#F9D84A); faceless only (no founder faces, hands, or Manta Scout character); label product UI context as sample data in captions.'
+            )
+        else:
+            lines.append(
+                'DealDock non-product mode: omit DealDock from on-art text; NEVER use DealDock orange (#FF7A1A) or yellow (#F9D84A) accents; faceless only (no founder faces, hands, mascots, or Manta Scout character).'
+            )
     else:
         lines.append(
             'External style-match mode: follow the reverse-engineered style palette/medium faithfully for the requested brief while keeping output original and clean-room.'
@@ -121,6 +150,7 @@ def _build_slide_prompt(
     style: dict,
     style_origin: str,
     taste_mode: str,
+    is_product_post: bool,
     dims: list[int],
     slide: dict,
     series_notes: str,
@@ -132,7 +162,7 @@ def _build_slide_prompt(
     text = {'headline': headline, 'body': body}
 
     default_type_note = 'Follow the chosen reference letterform treatment; plain readable supporting copy.'
-    if style_origin == 'reverse-engineered' and 'typography' in style:
+    if 'typography' in style:
         typo = style['typography']
         default_type_note = (
             f"Headline anatomy: {typo['headline_anatomy']}. "
@@ -153,8 +183,22 @@ def _build_slide_prompt(
         'Typography notes: ' + slide.get('typography_notes', default_type_note),
         'Layout notes: ' + slide.get('layout_notes', 'Keep all approved text visible with deliberate space.'),
         'Series notes: ' + series_notes,
-        *_guardrail_lines(taste_mode, style_origin),
+        *_guardrail_lines(taste_mode, style_origin, is_product_post),
     ]
+    if style.get('adaptation_notes'):
+        lines.append('Owner-rule adaptations: ' + style['adaptation_notes'])
+    if style.get('output_palette'):
+        lines.append('Permitted output palette (source measurements are evidence only): ' + ', '.join(style['output_palette']))
+    panel = slide.get('reference_panel')
+    if panel:
+        lines.append('Reference panel: ' + panel + '. Borrow only this panel treatment; output ONE full-canvas slide, never a contact sheet, mockup board, or multi-post grid.')
+    if slide.get('role'):
+        role = slide['role']
+        system = style.get('carousel_system', {})
+        treatment = system.get('roles', {}).get(role, '')
+        lines.append(f'Carousel slide role: {role}. {treatment}')
+        if system.get('invariants'):
+            lines.append('Carousel design constants: ' + system['invariants'])
     return '\n'.join(lines)
 
 
@@ -205,6 +249,14 @@ def prepare(brief: dict, base_dir: Path | None = None) -> dict:
     if taste_mode not in VALID_TASTE_MODES:
         raise ValueError(f'taste_mode must be one of {sorted(VALID_TASTE_MODES)}.')
 
+    is_product_post = brief.get('is_product_post', False)
+    if not isinstance(is_product_post, bool):
+        raise ValueError('is_product_post must be a boolean.')
+
+    pillar = brief.get('pillar')
+    if pillar is not None and pillar not in VALID_PILLARS:
+        raise ValueError(f'pillar must be one of {sorted(VALID_PILLARS)}.')
+
     style, reference, style_origin = _resolve_style(brief, base_dir=base_dir)
     canvas, dims = _resolve_canvas(brief)
 
@@ -212,20 +264,57 @@ def prepare(brief: dict, base_dir: Path | None = None) -> dict:
     if not isinstance(slides, list) or not 1 <= len(slides) <= 20:
         raise ValueError('Provide 1–20 slide objects; the current brief determines count.')
 
+    format_name = brief.get('format', 'carousel' if len(slides) > 1 else 'single')
+    if format_name not in {'single', 'carousel'}:
+        raise ValueError('format must be single or carousel.')
+    if format_name == 'single' and len(slides) != 1:
+        raise ValueError('A single post requires exactly one slide.')
+    if format_name == 'carousel' and len(slides) < 2:
+        raise ValueError('A carousel requires at least two slides.')
+    approved_cover = None
+    if brief.get('approved_cover_path') is not None:
+        raw_cover = brief['approved_cover_path']
+        if not isinstance(raw_cover, str) or not raw_cover.strip():
+            raise ValueError('approved_cover_path must be a non-empty string.')
+        approved_cover = _resolve_reference_path(raw_cover, base_dir=base_dir)
+        if not approved_cover.is_file():
+            raise ValueError('Approved cover image missing at ' + raw_cover)
+
     output = []
     image_descriptions = set()
     for number, slide in enumerate(slides, 1):
         if not isinstance(slide, dict):
             raise ValueError(f'Slide {number} must be an object.')
+        slide = dict(slide)
+        if 'role' in slide and slide['role'] not in VALID_SLIDE_ROLES:
+            raise ValueError(f'Slide {number}: unknown carousel role.')
+        if format_name == 'carousel':
+            slide.setdefault('role', 'cover' if number == 1 else 'close' if number == len(slides) else 'second-cover' if number == 2 else 'content')
+        panel = slide.get('reference_panel')
+        if panel is not None and (not isinstance(panel, str) or not panel.strip()):
+            raise ValueError(f'Slide {number}: reference_panel must be a non-empty string.')
+        if style.get('reference_scope') == 'style-board' and not panel:
+            panels = style.get('reference_panels', {})
+            panel = panels.get(slide.get('role', 'cover')) or panels.get('content')
+            if not panel:
+                raise ValueError(f'Slide {number}: choose reference_panel from this style board.')
+            slide['reference_panel'] = panel
         headline = slide.get('headline', '')
         body = slide.get('body', '')
         if not isinstance(headline, str) or not headline.strip() or not isinstance(body, str):
             raise ValueError(f'Slide {number} needs a headline and optional string body.')
-        if taste_mode == 'reg-default' and re.search(r'\bdeal\s?dock\b', headline + ' ' + body, re.I):
-            raise ValueError('Owner currently omits DealDock from on-art text.')
         background = slide.get('background', '')
         if not isinstance(background, str) or not re.fullmatch(r'#[0-9a-fA-F]{6}', background):
             raise ValueError(f'Slide {number} needs a six-digit background hex.')
+        if taste_mode == 'reg-default':
+            lint_errors = lint_dealdock_slide(
+                headline=headline,
+                body=body,
+                background=background,
+                is_product_post=is_product_post,
+            )
+            if lint_errors:
+                raise ValueError(f'Slide {number}: ' + ' '.join(lint_errors))
         photo = slide.get('image_description', '')
         if not isinstance(photo, str):
             raise ValueError('image_description must be a string.')
@@ -242,22 +331,31 @@ def prepare(brief: dict, base_dir: Path | None = None) -> dict:
             style=style,
             style_origin=style_origin,
             taste_mode=taste_mode,
+            is_product_post=is_product_post,
             dims=dims,
             slide=slide,
             series_notes=brief.get('series_notes', ''),
         )
+        references = [str(reference)]
+        if approved_cover and number > 1:
+            if approved_cover.resolve() != reference.resolve():
+                references.append(str(approved_cover))
+            prompt += '\nThe last attached image is the approved cover: preserve its type family, spacing, texture and palette relationships; create this slide\'s distinct layout and visual rather than duplicating the cover.'
         output.append({
             'slide': number,
+            'role': slide.get('role'),
             'tool': 'built-in ImageGen',
             'prompt': prompt,
-            'referenced_image_paths': [str(reference)],
+            'referenced_image_paths': references,
             'transparent_background': False,
         })
 
     return {
         'style_id': style['id'],
+        'format': format_name,
         'style_origin': style_origin,
         'taste_mode': taste_mode,
+        'is_product_post': is_product_post,
         'requested_canvas': canvas,
         'slides': output,
         'status': 'prompts prepared; no artwork generated or delivered',

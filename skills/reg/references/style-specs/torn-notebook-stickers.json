@@ -1,0 +1,81 @@
+{
+  "id": "torn-notebook-stickers",
+  "name": "Torn notebook stickers",
+  "origin": "reverse-engineered",
+  "source": {
+    "reference_file": "private-references/designs/14_torn-notebook-stickers.jpg",
+    "inspection_status": "visually inspected and measured on 2026-12-14",
+    "notes": "Owner supplied. Original image bytes retained; renamed descriptively. No source text imported."
+  },
+  "observed_evidence": {
+    "dimensions": [
+      1080,
+      1350
+    ],
+    "aspect_ratio": "4:5 (portrait)",
+    "visual_hierarchy": "A gently tilted cream sheet with a scalloped torn-notebook edge fills most of a cobalt canvas. Large black sans words dominate the page; sparse small stickers hug the outside edge and one handwritten support line sits beneath.",
+    "medium_and_texture": "Flat cobalt field, warm paper, restrained die-cut sticker treatments and minimal pen ticks.",
+    "measured_palette": [
+      {
+        "hex": "#FFFDEA",
+        "share": 0.5503
+      },
+      {
+        "hex": "#4D73FA",
+        "share": 0.31
+      },
+      {
+        "hex": "#1D1D1D",
+        "share": 0.0603
+      },
+      {
+        "hex": "#B5BAB8",
+        "share": 0.0301
+      },
+      {
+        "hex": "#41434F",
+        "share": 0.0204
+      },
+      {
+        "hex": "#EDF2CA",
+        "share": 0.0176
+      }
+    ],
+    "zone_balance": "Highest edge-activity cells: mid-center (0.2037), mid-left (0.1091), mid-right (0.1011)",
+    "near_white_share": 0.0319
+  },
+  "image_policy": "optional",
+  "image_kinds": [
+    "type-led composition or original content-related object imagery when useful"
+  ],
+  "composition": "A gently tilted cream sheet with a scalloped torn-notebook edge fills most of a cobalt canvas. Large black sans words dominate the page; sparse small stickers hug the outside edge and one handwritten support line sits beneath.",
+  "typography": {
+    "headline_anatomy": "Very heavy friendly sans with slight line tilt; a smaller loose handwritten supporting line.",
+    "supporting_copy": "Short readable subordinate copy; use plain sans unless the observed serif or handwritten contrast is explicitly selected.",
+    "font_identity_verified": false
+  },
+  "palette": {
+    "background_role": "light field (mean luma 189.35)",
+    "text_role": "Dark ink on light fields or light ink on dark fields; preserve readable contrast.",
+    "accent_role": "Measured source colors are observations. Use output_palette for the DealDock adaptation.",
+    "examples": [
+      "#FFFDEA",
+      "#4D73FA",
+      "#1D1D1D",
+      "#B5BAB8",
+      "#41434F",
+      "#EDF2CA"
+    ]
+  },
+  "prompt_dna": "Build a bold notebook-poster composition with heavy readable type, one handwritten secondary line and a few original content-related edge stickers.",
+  "do_not_copy": "Exclude all source headlines, body copy, claims, numbers, brands, logos, handles, QR codes, contacts, faces, characters, mascots, watermarks, UI chrome and promotion. Remove source handle, sticker slogans, borrowed eyes/characters, editor selection boxes and arrow. Recreate paper edge and typographic rhythm only.",
+  "reference_scope": "single-image",
+  "adaptation_notes": "Remove source handle, sticker slogans, borrowed eyes/characters, editor selection boxes and arrow. Recreate paper edge and typographic rhythm only.",
+  "output_palette": [
+    "#4D70EE",
+    "#FFFBEA",
+    "#171717",
+    "#D3A6DA",
+    "#B7D77D"
+  ]
+}

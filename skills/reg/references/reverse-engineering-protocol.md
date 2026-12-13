@@ -6,7 +6,7 @@ REG adapts the evidence-first, clean-room methodology of **Reverse Engineer Anyt
 
 | Mode | When to use | Style source | Guardrails |
 | :--- | :--- | :--- | :--- |
-| **Mode A: REG House Styles** | Owner requests REG, DealDock social art, or one of the 7 saved tastes | `references/styles.json` + `private-references/designs/` | Full REG house defaults (unbranded, faceless, permitted palette, `references/typography.md`) |
+| **Mode A: Saved REG Styles** | Owner explicitly selects or requests a saved whole-design style | `references/styles.json` + `private-references/designs/` | Full REG house defaults (unbranded, faceless, permitted palette, `references/typography.md`); no automatic reuse |
 | **Mode B: Reverse-Engineer Any Image** | User supplies a new reference image/style to match or absorb | Phase 1–3 output (`style-spec.json`) + the supplied image | Clean-room boundary always enforced; apply `reg-default` house rules unless brief specifies `clean-room-external` |
 
 ---
@@ -18,6 +18,7 @@ Before describing or copying a reference image, establish hard boundaries:
 1. **Inspect the actual image file.** Never guess unseen slides or extrapolate from a URL or filename alone.
 2. **Run read-only measurement** with `scripts/analyze_reference.py <image>` to collect native dimensions, aspect ratio, dominant hex palette, luminance spread, near-white/dark field share, and a 3x3 spatial energy/density grid.
 3. **Classify the reference scope:** single post, carousel slide, or multi-panel board (like `01_micro-doodles-board.png`). For multi-panel boards, isolate **one** panel's treatment—never reproduce the board grid itself.
+4. **Carousel-specific intake:** Read [carousel-design.md](carousel-design.md). Distinguish a style board from a confirmed sequence, record role-to-panel choices and preserve the extracted series system when cataloguing.
 
 ### Phase 2: Evidence-Backed Visual Deconstruction
 Deconstruct the image across six observable axes. Keep **Observed Evidence** (what is visibly/measurably in the pixels) strictly separated from **Design Hypotheses** (why it works or how to adapt it):
@@ -48,7 +49,7 @@ If the owner wants to keep this reverse-engineered style permanently, save its r
 5. **Invoke built-in ImageGen** with both the prepared prompt and the actual reference image(s). If generating a carousel after cover approval, pass both the style reference and the approved cover image.
 
 ### Phase 5: Verification & Visual Diff Loop
-1. **Quantitative check:** Run `scripts/analyze_reference.py --compare <reference_image> <generated_image>` to verify native dimensions, aspect ratio alignment, palette fidelity, and whitespace/luminance balance.
+1. **Quantitative check:** Run `scripts/analyze_reference.py <reference_image> --compare <generated_image>` to inspect native dimensions, aspect ratio, palette and luminance. A board-wide comparison does not establish selected-panel fidelity or the target slide ratio; inspect the panel visually and check output size separately.
 2. **Qualitative check:** Inspect the generated raster visually against [visual-checks.md](visual-checks.md).
 3. **Clean-room leakage audit:** Confirm zero copied source headlines, logos, handles, UI arrows, or unintended faces/mascots leaked from the reference image.
 4. **Targeted revision:** When a trait drifts (e.g., cutout turned into a framed box, headline lost weight contrast, or background lost paper grain), describe the exact pixel-level mismatch and revise via ImageGen rather than restarting blindly.

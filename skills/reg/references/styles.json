@@ -137,6 +137,1216 @@
         "#C32D4D",
         "#92B9E0"
       ]
+    },
+    {
+      "id": "red-cartoon-display",
+      "name": "Red cartoon display",
+      "reference_file": "private-references/designs/08_red-cartoon-display.jpg",
+      "image_policy": "optional",
+      "image_kinds": [
+        "type-led composition or original content-related object imagery when useful"
+      ],
+      "composition": "Huge tightly stacked sans headline above a lower band of outlined illustrations; oval labels sit at the headline edges. White field and a very limited red/black palette.",
+      "prompt_dna": "Combine monumental rounded lettering with a few original object illustrations in black contour and red fill. Preserve ample white around the outer silhouette.",
+      "do_not_copy": "Exclude all source headlines, body copy, claims, numbers, brands, logos, handles, QR codes, contacts, faces, characters, mascots, watermarks, UI chrome and promotion. The source cartoon animals are not reusable characters. Use original faceless object illustrations; remove source labels, credits and arrow marks.",
+      "palette_examples": [
+        "#F4F4F4",
+        "#E4023E",
+        "#5B3B40",
+        "#C9B6BB",
+        "#900326",
+        "#C62953"
+      ],
+      "typography": {
+        "headline_anatomy": "Extra-heavy rounded grotesk, oversized mixed-case words, compact leading; small bold oval labels.",
+        "supporting_copy": "Short readable subordinate copy; use plain sans unless the observed serif or handwritten contrast is explicitly selected.",
+        "font_identity_verified": false
+      },
+      "observed_evidence": {
+        "dimensions": [
+          720,
+          900
+        ],
+        "aspect_ratio": "4:5 (portrait)",
+        "visual_hierarchy": "Huge tightly stacked sans headline above a lower band of outlined illustrations; oval labels sit at the headline edges. White field and a very limited red/black palette.",
+        "medium_and_texture": "Flat red fills, black pen contours and sparse halftone dots; no photographic lighting.",
+        "measured_palette": [
+          {
+            "hex": "#F4F4F4",
+            "share": 0.6377
+          },
+          {
+            "hex": "#E4023E",
+            "share": 0.205
+          },
+          {
+            "hex": "#5B3B40",
+            "share": 0.0492
+          },
+          {
+            "hex": "#C9B6BB",
+            "share": 0.0489
+          },
+          {
+            "hex": "#900326",
+            "share": 0.0363
+          },
+          {
+            "hex": "#C62953",
+            "share": 0.0228
+          }
+        ],
+        "zone_balance": "Highest edge-activity cells: bottom-center (0.1851), mid-center (0.1545), mid-right (0.1456)",
+        "near_white_share": 0.6075
+      },
+      "reference_scope": "single-image",
+      "adaptation_notes": "The source cartoon animals are not reusable characters. Use original faceless object illustrations; remove source labels, credits and arrow marks.",
+      "output_palette": [
+        "#F5F5F2",
+        "#151515",
+        "#D6003C"
+      ],
+      "style_spec_file": "skills/reg/references/style-specs/red-cartoon-display.json"
+    },
+    {
+      "id": "graph-paper-cutout",
+      "name": "Graph paper cutout",
+      "reference_file": "private-references/designs/09_graph-paper-cutout.jpg",
+      "image_policy": "required",
+      "image_kinds": [
+        "original content-related object illustration or photography"
+      ],
+      "composition": "Faint full-page graph lines, a bold upper headline, contrasting serif secondary line and a large split photographic cutout in the lower half; sparse hand-drawn emphasis.",
+      "prompt_dna": "Use graph-paper structure, one original object cutout separated into two meaningful parts, and contrasting sans/serif text. Doodle accents should clarify the new content.",
+      "do_not_copy": "Exclude all source headlines, body copy, claims, numbers, brands, logos, handles, QR codes, contacts, faces, characters, mascots, watermarks, UI chrome and promotion. Source yellow is observation only: replace it with a permitted pale blue or lavender field. Replace the identifiable source portrait with a content-related object; no copied face, hands, brand or share cue.",
+      "palette_examples": [
+        "#F2CF4D",
+        "#292928",
+        "#EEE1AF",
+        "#97907C",
+        "#555147",
+        "#CEBF89"
+      ],
+      "typography": {
+        "headline_anatomy": "Heavy uppercase sans paired with a contrasting bookish serif; keep the reading order clear.",
+        "supporting_copy": "Short readable subordinate copy; use plain sans unless the observed serif or handwritten contrast is explicitly selected.",
+        "font_identity_verified": false
+      },
+      "observed_evidence": {
+        "dimensions": [
+          1200,
+          1499
+        ],
+        "aspect_ratio": "1200:1499 (portrait)",
+        "visual_hierarchy": "Faint full-page graph lines, a bold upper headline, contrasting serif secondary line and a large split photographic cutout in the lower half; sparse hand-drawn emphasis.",
+        "medium_and_texture": "Monochrome photo with a thick irregular white sticker rim over graph paper; thin pen accents.",
+        "measured_palette": [
+          {
+            "hex": "#F2CF4D",
+            "share": 0.6994
+          },
+          {
+            "hex": "#292928",
+            "share": 0.123
+          },
+          {
+            "hex": "#EEE1AF",
+            "share": 0.0614
+          },
+          {
+            "hex": "#97907C",
+            "share": 0.0524
+          },
+          {
+            "hex": "#555147",
+            "share": 0.0459
+          },
+          {
+            "hex": "#CEBF89",
+            "share": 0.018
+          }
+        ],
+        "zone_balance": "Highest edge-activity cells: mid-right (0.1708), mid-center (0.1174), bottom-right (0.1135)",
+        "near_white_share": 0.0071
+      },
+      "reference_scope": "single-image",
+      "adaptation_notes": "Source yellow is observation only: replace it with a permitted pale blue or lavender field. Replace the identifiable source portrait with a content-related object; no copied face, hands, brand or share cue.",
+      "output_palette": [
+        "#F8F5EC",
+        "#191919",
+        "#4666DD",
+        "#BFA6E8"
+      ],
+      "style_spec_file": "skills/reg/references/style-specs/graph-paper-cutout.json"
+    },
+    {
+      "id": "floating-labels",
+      "name": "Floating labels",
+      "reference_file": "private-references/designs/10_floating-labels.jpg",
+      "image_policy": "optional",
+      "image_kinds": [
+        "type-led composition or original content-related object imagery when useful"
+      ],
+      "composition": "Quiet white graph-paper field, centered headline with one tilted highlight, short supporting text and a lower cluster of staggered rounded labels with soft shadows.",
+      "prompt_dna": "Build a restrained white-field composition with a compact headline and a deliberately spaced cluster of original labels. Labels carry approved categories rather than imported service lists.",
+      "do_not_copy": "Exclude all source headlines, body copy, claims, numbers, brands, logos, handles, QR codes, contacts, faces, characters, mascots, watermarks, UI chrome and promotion. Replace fluorescent yellow/lime highlight with cobalt or lavender under current palette rules. Remove source brand, service copy, CTA and decorative arrow icons.",
+      "palette_examples": [
+        "#FFFFFF",
+        "#E1FF01",
+        "#050304",
+        "#848867",
+        "#58594B",
+        "#BBC280"
+      ],
+      "typography": {
+        "headline_anatomy": "Clean neutral sans, medium-weight lead-in, one bold highlighted word group; plain readable label text.",
+        "supporting_copy": "Short readable subordinate copy; use plain sans unless the observed serif or handwritten contrast is explicitly selected.",
+        "font_identity_verified": false
+      },
+      "observed_evidence": {
+        "dimensions": [
+          1080,
+          1350
+        ],
+        "aspect_ratio": "4:5 (portrait)",
+        "visual_hierarchy": "Quiet white graph-paper field, centered headline with one tilted highlight, short supporting text and a lower cluster of staggered rounded labels with soft shadows.",
+        "medium_and_texture": "Flat contrasting labels with gentle depth, simple outlined icons and a faint grid; few pen ticks.",
+        "measured_palette": [
+          {
+            "hex": "#FFFFFF",
+            "share": 0.5498
+          },
+          {
+            "hex": "#E1FF01",
+            "share": 0.1617
+          },
+          {
+            "hex": "#050304",
+            "share": 0.1608
+          },
+          {
+            "hex": "#848867",
+            "share": 0.0398
+          },
+          {
+            "hex": "#58594B",
+            "share": 0.0279
+          },
+          {
+            "hex": "#BBC280",
+            "share": 0.0275
+          }
+        ],
+        "zone_balance": "Highest edge-activity cells: bottom-left (0.1634), bottom-center (0.1571), top-center (0.1524)",
+        "near_white_share": 0.5217
+      },
+      "reference_scope": "single-image",
+      "adaptation_notes": "Replace fluorescent yellow/lime highlight with cobalt or lavender under current palette rules. Remove source brand, service copy, CTA and decorative arrow icons.",
+      "output_palette": [
+        "#F8F5EC",
+        "#191919",
+        "#4666DD",
+        "#BFA6E8"
+      ],
+      "style_spec_file": "skills/reg/references/style-specs/floating-labels.json"
+    },
+    {
+      "id": "graph-paper-editorial",
+      "name": "Graph paper editorial",
+      "reference_file": "private-references/designs/11_graph-paper-editorial.jpg",
+      "image_policy": "optional",
+      "image_kinds": [
+        "type-led composition or original content-related object imagery when useful"
+      ],
+      "composition": "Oversized centered lines alternate high-contrast serif and very heavy sans; one horizontal pastel band anchors the emphasized line. Small speech-bubble labels and tiny object stickers occupy edges.",
+      "prompt_dna": "Pair dramatic serif scale with a single bold sans interruption over a pale graph-paper grid. Keep marginal stickers secondary and related to the content.",
+      "do_not_copy": "Exclude all source headlines, body copy, claims, numbers, brands, logos, handles, QR codes, contacts, faces, characters, mascots, watermarks, UI chrome and promotion. Omit browser/navigation chrome, cursors, wordmarks and decorative lightning marks. Do not import source community copy or sticker subjects.",
+      "palette_examples": [
+        "#FFFFFF",
+        "#0D0B0A",
+        "#E5D5D2",
+        "#BFAFAE",
+        "#403D3B"
+      ],
+      "typography": {
+        "headline_anatomy": "High-contrast editorial serif with tight oversized lines, interrupted by a dense bold sans phrase.",
+        "supporting_copy": "Short readable subordinate copy; use plain sans unless the observed serif or handwritten contrast is explicitly selected.",
+        "font_identity_verified": false
+      },
+      "observed_evidence": {
+        "dimensions": [
+          1200,
+          1500
+        ],
+        "aspect_ratio": "4:5 (portrait)",
+        "visual_hierarchy": "Oversized centered lines alternate high-contrast serif and very heavy sans; one horizontal pastel band anchors the emphasized line. Small speech-bubble labels and tiny object stickers occupy edges.",
+        "medium_and_texture": "Light graph-paper texture, pastel bands and outlined labels with very sparse photographic stickers.",
+        "measured_palette": [
+          {
+            "hex": "#FFFFFF",
+            "share": 0.7821
+          },
+          {
+            "hex": "#0D0B0A",
+            "share": 0.0748
+          },
+          {
+            "hex": "#E5D5D2",
+            "share": 0.0617
+          },
+          {
+            "hex": "#BFAFAE",
+            "share": 0.048
+          },
+          {
+            "hex": "#403D3B",
+            "share": 0.0333
+          }
+        ],
+        "zone_balance": "Highest edge-activity cells: mid-center (0.2573), mid-right (0.1877), mid-left (0.1579)",
+        "near_white_share": 0.7717
+      },
+      "reference_scope": "single-image",
+      "adaptation_notes": "Omit browser/navigation chrome, cursors, wordmarks and decorative lightning marks. Do not import source community copy or sticker subjects.",
+      "output_palette": [
+        "#FBFBF8",
+        "#171717",
+        "#ECC3D1",
+        "#B9D9DC",
+        "#B9CB85"
+      ],
+      "style_spec_file": "skills/reg/references/style-specs/graph-paper-editorial.json"
+    },
+    {
+      "id": "clipped-paper-editorial",
+      "name": "Clipped paper editorial",
+      "reference_file": "private-references/designs/12_clipped-paper-editorial.jpg",
+      "image_policy": "optional",
+      "image_kinds": [
+        "type-led composition or original content-related object imagery when useful"
+      ],
+      "composition": "Deep green graph-paper background surrounds a slightly rotated stack of pale paper sheets. A tall tightly set serif headline sits on the front page; restrained pastel word highlights and physical clips create depth.",
+      "prompt_dna": "Use tactile layered stationery, tightly composed editorial serif lettering and a few purposeful paper labels. Paper construction is the main visual rather than a source-topic illustration.",
+      "do_not_copy": "Exclude all source headlines, body copy, claims, numbers, brands, logos, handles, QR codes, contacts, faces, characters, mascots, watermarks, UI chrome and promotion. Remove source handle, source question count and CTA. Swap orange folder decoration for a permitted accent; no copied wording.",
+      "palette_examples": [
+        "#08543D",
+        "#DBDAD8",
+        "#9C9893",
+        "#C8CFC9",
+        "#EDEDEA",
+        "#1E4336"
+      ],
+      "typography": {
+        "headline_anatomy": "Tall high-contrast serif, tightly stacked mixed-case lines; subordinate serif support and sparse highlights.",
+        "supporting_copy": "Short readable subordinate copy; use plain sans unless the observed serif or handwritten contrast is explicitly selected.",
+        "font_identity_verified": false
+      },
+      "observed_evidence": {
+        "dimensions": [
+          1200,
+          1500
+        ],
+        "aspect_ratio": "4:5 (portrait)",
+        "visual_hierarchy": "Deep green graph-paper background surrounds a slightly rotated stack of pale paper sheets. A tall tightly set serif headline sits on the front page; restrained pastel word highlights and physical clips create depth.",
+        "medium_and_texture": "Visible paper grain, soft physical shadows, bent sheet edges, paperclip and binder-clip material detail.",
+        "measured_palette": [
+          {
+            "hex": "#08543D",
+            "share": 0.4933
+          },
+          {
+            "hex": "#DBDAD8",
+            "share": 0.3345
+          },
+          {
+            "hex": "#9C9893",
+            "share": 0.0494
+          },
+          {
+            "hex": "#C8CFC9",
+            "share": 0.0363
+          },
+          {
+            "hex": "#EDEDEA",
+            "share": 0.0325
+          },
+          {
+            "hex": "#1E4336",
+            "share": 0.0308
+          }
+        ],
+        "zone_balance": "Highest edge-activity cells: mid-center (0.2476), mid-right (0.1026), top-center (0.0899)",
+        "near_white_share": 0.0063
+      },
+      "reference_scope": "single-image",
+      "adaptation_notes": "Remove source handle, source question count and CTA. Swap orange folder decoration for a permitted accent; no copied wording.",
+      "output_palette": [
+        "#075E49",
+        "#F2F0E7",
+        "#281C1C",
+        "#A38CDF",
+        "#79BFA6"
+      ],
+      "style_spec_file": "skills/reg/references/style-specs/clipped-paper-editorial.json"
+    },
+    {
+      "id": "retro-browser-display",
+      "name": "Retro browser display",
+      "reference_file": "private-references/designs/13_retro-browser-display.jpg",
+      "image_policy": "optional",
+      "image_kinds": [
+        "type-led composition or original content-related object imagery when useful"
+      ],
+      "composition": "A single large outlined faux-window panel floats over a cream grid; giant rounded display lettering with a hard offset shadow dominates the blue interior. Minimal badges sit outside the panel.",
+      "prompt_dna": "Use a clearly illustrative outlined panel, enormous rounded lettering and hard graphic shadows over a quiet square grid. Treat the panel as a compositional device, never a real app screenshot.",
+      "do_not_copy": "Exclude all source headlines, body copy, claims, numbers, brands, logos, handles, QR codes, contacts, faces, characters, mascots, watermarks, UI chrome and promotion. Source yellow/orange letters and badges must be recolored. Remove font promotion, source credits and operating-system controls; retain only abstract framing, not copied UI chrome.",
+      "palette_examples": [
+        "#FDF3EA",
+        "#3D6FB6",
+        "#F2BF5C",
+        "#0E1520",
+        "#E3924C",
+        "#D2DAB8"
+      ],
+      "typography": {
+        "headline_anatomy": "Very heavy rounded retro display, short stacked words and a hard black extrusion; small condensed supporting line.",
+        "supporting_copy": "Short readable subordinate copy; use plain sans unless the observed serif or handwritten contrast is explicitly selected.",
+        "font_identity_verified": false
+      },
+      "observed_evidence": {
+        "dimensions": [
+          1200,
+          1200
+        ],
+        "aspect_ratio": "1:1 (square)",
+        "visual_hierarchy": "A single large outlined faux-window panel floats over a cream grid; giant rounded display lettering with a hard offset shadow dominates the blue interior. Minimal badges sit outside the panel.",
+        "medium_and_texture": "Flat poster colors, thick black contours, hard offset shadows, simple scalloped sticker silhouettes.",
+        "measured_palette": [
+          {
+            "hex": "#FDF3EA",
+            "share": 0.4662
+          },
+          {
+            "hex": "#3D6FB6",
+            "share": 0.1938
+          },
+          {
+            "hex": "#F2BF5C",
+            "share": 0.1209
+          },
+          {
+            "hex": "#0E1520",
+            "share": 0.0636
+          },
+          {
+            "hex": "#E3924C",
+            "share": 0.0545
+          },
+          {
+            "hex": "#D2DAB8",
+            "share": 0.0537
+          }
+        ],
+        "zone_balance": "Highest edge-activity cells: mid-center (0.1543), top-right (0.1334), mid-left (0.128)",
+        "near_white_share": 0.0258
+      },
+      "reference_scope": "single-image",
+      "adaptation_notes": "Source yellow/orange letters and badges must be recolored. Remove font promotion, source credits and operating-system controls; retain only abstract framing, not copied UI chrome.",
+      "output_palette": [
+        "#FBF2E9",
+        "#3E6DB2",
+        "#E9DFF5",
+        "#101010",
+        "#91CA74"
+      ],
+      "style_spec_file": "skills/reg/references/style-specs/retro-browser-display.json"
+    },
+    {
+      "id": "torn-notebook-stickers",
+      "name": "Torn notebook stickers",
+      "reference_file": "private-references/designs/14_torn-notebook-stickers.jpg",
+      "image_policy": "optional",
+      "image_kinds": [
+        "type-led composition or original content-related object imagery when useful"
+      ],
+      "composition": "A gently tilted cream sheet with a scalloped torn-notebook edge fills most of a cobalt canvas. Large black sans words dominate the page; sparse small stickers hug the outside edge and one handwritten support line sits beneath.",
+      "prompt_dna": "Build a bold notebook-poster composition with heavy readable type, one handwritten secondary line and a few original content-related edge stickers.",
+      "do_not_copy": "Exclude all source headlines, body copy, claims, numbers, brands, logos, handles, QR codes, contacts, faces, characters, mascots, watermarks, UI chrome and promotion. Remove source handle, sticker slogans, borrowed eyes/characters, editor selection boxes and arrow. Recreate paper edge and typographic rhythm only.",
+      "palette_examples": [
+        "#FFFDEA",
+        "#4D73FA",
+        "#1D1D1D",
+        "#B5BAB8",
+        "#41434F",
+        "#EDF2CA"
+      ],
+      "typography": {
+        "headline_anatomy": "Very heavy friendly sans with slight line tilt; a smaller loose handwritten supporting line.",
+        "supporting_copy": "Short readable subordinate copy; use plain sans unless the observed serif or handwritten contrast is explicitly selected.",
+        "font_identity_verified": false
+      },
+      "observed_evidence": {
+        "dimensions": [
+          1080,
+          1350
+        ],
+        "aspect_ratio": "4:5 (portrait)",
+        "visual_hierarchy": "A gently tilted cream sheet with a scalloped torn-notebook edge fills most of a cobalt canvas. Large black sans words dominate the page; sparse small stickers hug the outside edge and one handwritten support line sits beneath.",
+        "medium_and_texture": "Flat cobalt field, warm paper, restrained die-cut sticker treatments and minimal pen ticks.",
+        "measured_palette": [
+          {
+            "hex": "#FFFDEA",
+            "share": 0.5503
+          },
+          {
+            "hex": "#4D73FA",
+            "share": 0.31
+          },
+          {
+            "hex": "#1D1D1D",
+            "share": 0.0603
+          },
+          {
+            "hex": "#B5BAB8",
+            "share": 0.0301
+          },
+          {
+            "hex": "#41434F",
+            "share": 0.0204
+          },
+          {
+            "hex": "#EDF2CA",
+            "share": 0.0176
+          }
+        ],
+        "zone_balance": "Highest edge-activity cells: mid-center (0.2037), mid-left (0.1091), mid-right (0.1011)",
+        "near_white_share": 0.0319
+      },
+      "reference_scope": "single-image",
+      "adaptation_notes": "Remove source handle, sticker slogans, borrowed eyes/characters, editor selection boxes and arrow. Recreate paper edge and typographic rhythm only.",
+      "output_palette": [
+        "#4D70EE",
+        "#FFFBEA",
+        "#171717",
+        "#D3A6DA",
+        "#B7D77D"
+      ],
+      "style_spec_file": "skills/reg/references/style-specs/torn-notebook-stickers.json"
+    },
+    {
+      "id": "riso-photo-doodle",
+      "name": "Riso photo and doodle series",
+      "reference_file": "private-references/designs/carousel/01_riso-photo-doodle-board.jpg",
+      "image_policy": "required",
+      "image_kinds": [
+        "original content-related object illustration or photography"
+      ],
+      "composition": "Nine-panel 3-by-3 style board mixing solid color illustrated posters with full-bleed photographic panels. Individual panels use bold upper headings, a central black contour illustration or photo and short lower support.",
+      "prompt_dna": "Alternate grainy flat-color object illustrations and tactile photographic evidence/illustration while keeping a compact black display system and recurring label treatment.",
+      "do_not_copy": "Exclude all source headlines, body copy, claims, numbers, brands, logos, handles, QR codes, contacts, faces, characters, mascots, watermarks, UI chrome and promotion. This is a style board, not a verified swipe sequence. Replace source orange/yellow fields, food subjects, logos, watermarks and human illustrations with permitted colors and content-related original objects.",
+      "palette_examples": [
+        "#F77B2C",
+        "#CED539",
+        "#89A8F6",
+        "#F8F7F0",
+        "#090808",
+        "#798588"
+      ],
+      "typography": {
+        "headline_anatomy": "Compact heavy sans display with small utilitarian sans or typewriter-like supporting copy.",
+        "supporting_copy": "Short readable subordinate copy; use plain sans unless the observed serif or handwritten contrast is explicitly selected.",
+        "font_identity_verified": false
+      },
+      "observed_evidence": {
+        "dimensions": [
+          1080,
+          1350
+        ],
+        "aspect_ratio": "4:5 (portrait)",
+        "visual_hierarchy": "Nine-panel 3-by-3 style board mixing solid color illustrated posters with full-bleed photographic panels. Individual panels use bold upper headings, a central black contour illustration or photo and short lower support.",
+        "medium_and_texture": "Print-like grain, black contour drawings with halftone shading, tactile photography and simple die-cut tags.",
+        "measured_palette": [
+          {
+            "hex": "#F77B2C",
+            "share": 0.1625
+          },
+          {
+            "hex": "#CED539",
+            "share": 0.1564
+          },
+          {
+            "hex": "#89A8F6",
+            "share": 0.1556
+          },
+          {
+            "hex": "#F8F7F0",
+            "share": 0.1045
+          },
+          {
+            "hex": "#090808",
+            "share": 0.0691
+          },
+          {
+            "hex": "#798588",
+            "share": 0.0587
+          }
+        ],
+        "zone_balance": "Highest edge-activity cells: top-right (0.2467), top-left (0.2141), mid-right (0.2043)",
+        "near_white_share": 0.0526
+      },
+      "reference_scope": "style-board",
+      "reference_panels": {
+        "cover": "row 1, column 1: bold upper heading and lower black contour illustration",
+        "content": "row 3, column 1: full-bleed photograph with sparse tags",
+        "proof": "row 1, column 3: photograph with separate information labels",
+        "utility": "row 3, column 3: single contour object and short lower text",
+        "close": "row 2, column 3: bold heading and central contour illustration"
+      },
+      "carousel_system": {
+        "invariants": "Print grain; black contour weight; compact sans hierarchy; recurring simple tags. Alternate photographic and illustrated panels as content requires.",
+        "roles": {
+          "cover": "Short first-read headline, strongest relevant visual and generous breathing room.",
+          "second-cover": "A self-contained second entry point; preserve type system and change the visual.",
+          "content": "One teaching point with its own meaningful visual or clear type-led layout.",
+          "proof": "A source-labelled fact, verified artifact or clearly illustrative diagram; no fabricated metric.",
+          "utility": "A legible checklist, comparison or decision aid generated fresh from the research.",
+          "close": "One concise content-appropriate CTA; no copied source offer or unshipped product claim."
+        }
+      },
+      "adaptation_notes": "This is a style board, not a verified swipe sequence. Replace source orange/yellow fields, food subjects, logos, watermarks and human illustrations with permitted colors and content-related original objects.",
+      "output_palette": [
+        "#C8CDF2",
+        "#B7D77D",
+        "#F4F0E6",
+        "#161616"
+      ],
+      "style_spec_file": "skills/reg/references/style-specs/riso-photo-doodle.json"
+    },
+    {
+      "id": "monochrome-illustrated-cards",
+      "name": "Monochrome illustrated cards",
+      "reference_file": "private-references/designs/carousel/02_monochrome-illustrated-cards-board.jpg",
+      "image_policy": "required",
+      "image_kinds": [
+        "original content-related object illustration or photography"
+      ],
+      "composition": "Six-card 3-column by 2-row identity mockup. Each individual portrait card pairs small top-left type with a large black-and-white contour illustration occupying the lower field; slight card rotations belong to the presentation mockup.",
+      "prompt_dna": "Use a single flat poster field with original black-and-white object line illustration below sparse readable text. Keep illustration stroke weight consistent across a series.",
+      "do_not_copy": "Exclude all source headlines, body copy, claims, numbers, brands, logos, handles, QR codes, contacts, faces, characters, mascots, watermarks, UI chrome and promotion. Source people/cat characters, names, emails, logo and orange/yellow fields are excluded. Use original object illustrations and permitted fields. Generate one flat slide, not business cards in perspective.",
+      "palette_examples": [
+        "#FE5007",
+        "#FDAC15",
+        "#020202",
+        "#F4EEE0",
+        "#B27632",
+        "#DF9F34"
+      ],
+      "typography": {
+        "headline_anatomy": "Small friendly rounded sans labels with a restrained bold secondary line; occasional large rounded display treatment.",
+        "supporting_copy": "Short readable subordinate copy; use plain sans unless the observed serif or handwritten contrast is explicitly selected.",
+        "font_identity_verified": false
+      },
+      "observed_evidence": {
+        "dimensions": [
+          1200,
+          1500
+        ],
+        "aspect_ratio": "4:5 (portrait)",
+        "visual_hierarchy": "Six-card 3-column by 2-row identity mockup. Each individual portrait card pairs small top-left type with a large black-and-white contour illustration occupying the lower field; slight card rotations belong to the presentation mockup.",
+        "medium_and_texture": "Clean monochrome line illustration with solid black regions and flat field color; soft card shadows are mockup evidence only.",
+        "measured_palette": [
+          {
+            "hex": "#FE5007",
+            "share": 0.5441
+          },
+          {
+            "hex": "#FDAC15",
+            "share": 0.2954
+          },
+          {
+            "hex": "#020202",
+            "share": 0.062
+          },
+          {
+            "hex": "#F4EEE0",
+            "share": 0.0539
+          },
+          {
+            "hex": "#B27632",
+            "share": 0.0308
+          },
+          {
+            "hex": "#DF9F34",
+            "share": 0.0114
+          }
+        ],
+        "zone_balance": "Highest edge-activity cells: mid-center (0.1121), mid-right (0.1004), bottom-left (0.0871)",
+        "near_white_share": 0.0353
+      },
+      "reference_scope": "style-board",
+      "reference_panels": {
+        "cover": "row 1, column 1: large friendly display treatment and one illustration",
+        "content": "row 1, column 2: small upper text, large lower monochrome illustration",
+        "proof": "row 1, column 3: sparse top labels and large lower illustration",
+        "utility": "row 2, column 1: spare upper text and anchored lower illustration",
+        "close": "row 2, column 3: small headline above an original single illustration"
+      },
+      "carousel_system": {
+        "invariants": "One field color, black/white contour language, generous empty upper field, stable margins and simple sans labels.",
+        "roles": {
+          "cover": "Short first-read headline, strongest relevant visual and generous breathing room.",
+          "second-cover": "A self-contained second entry point; preserve type system and change the visual.",
+          "content": "One teaching point with its own meaningful visual or clear type-led layout.",
+          "proof": "A source-labelled fact, verified artifact or clearly illustrative diagram; no fabricated metric.",
+          "utility": "A legible checklist, comparison or decision aid generated fresh from the research.",
+          "close": "One concise content-appropriate CTA; no copied source offer or unshipped product claim."
+        }
+      },
+      "adaptation_notes": "Source people/cat characters, names, emails, logo and orange/yellow fields are excluded. Use original object illustrations and permitted fields. Generate one flat slide, not business cards in perspective.",
+      "output_palette": [
+        "#C9B5E4",
+        "#FFFFFF",
+        "#161616"
+      ],
+      "style_spec_file": "skills/reg/references/style-specs/monochrome-illustrated-cards.json"
+    },
+    {
+      "id": "purple-modular-editorial",
+      "name": "Purple modular editorial",
+      "reference_file": "private-references/designs/carousel/03_purple-modular-editorial-board.jpg",
+      "image_policy": "optional",
+      "image_kinds": [
+        "type-led composition or original content-related object imagery when useful"
+      ],
+      "composition": "Nine-panel 3-by-3 style board with purple and white fields; layouts vary between a large headline, horizontal data bands, cropped photo windows, comparison rows and one large graphic asterisk.",
+      "prompt_dna": "Use a modular purple/white editorial system with role-specific text, evidence and comparison layouts. Accent geometric forms must remain secondary to readable content.",
+      "do_not_copy": "Exclude all source headlines, body copy, claims, numbers, brands, logos, handles, QR codes, contacts, faces, characters, mascots, watermarks, UI chrome and promotion. Replace source fluorescent yellow/lime accent; no copied prices, percentages, rating, portraits, logos, testimonial or client claims. Use verified evidence or clearly illustrative object imagery.",
+      "palette_examples": [
+        "#06005A",
+        "#FFFFFF",
+        "#4028C8",
+        "#A69A93",
+        "#C9C7B8",
+        "#040A29"
+      ],
+      "typography": {
+        "headline_anatomy": "Neutral modern sans with even weight and open spacing; selectively oversized approved numerals.",
+        "supporting_copy": "Short readable subordinate copy; use plain sans unless the observed serif or handwritten contrast is explicitly selected.",
+        "font_identity_verified": false
+      },
+      "observed_evidence": {
+        "dimensions": [
+          1200,
+          1546
+        ],
+        "aspect_ratio": "600:773 (portrait)",
+        "visual_hierarchy": "Nine-panel 3-by-3 style board with purple and white fields; layouts vary between a large headline, horizontal data bands, cropped photo windows, comparison rows and one large graphic asterisk.",
+        "medium_and_texture": "Clean flat color, restrained rounded panel corners, photographic crops and bold geometric accents.",
+        "measured_palette": [
+          {
+            "hex": "#06005A",
+            "share": 0.2824
+          },
+          {
+            "hex": "#FFFFFF",
+            "share": 0.2151
+          },
+          {
+            "hex": "#4028C8",
+            "share": 0.207
+          },
+          {
+            "hex": "#A69A93",
+            "share": 0.0661
+          },
+          {
+            "hex": "#C9C7B8",
+            "share": 0.0597
+          },
+          {
+            "hex": "#040A29",
+            "share": 0.0448
+          }
+        ],
+        "zone_balance": "Highest edge-activity cells: mid-right (0.1804), top-right (0.1613), mid-left (0.1569)",
+        "near_white_share": 0.1943
+      },
+      "reference_scope": "style-board",
+      "reference_panels": {
+        "cover": "row 1, column 2: open purple field with upper-left headline",
+        "content": "row 2, column 1: upper image and plain lower text",
+        "proof": "row 1, column 1: aligned horizontal evidence rows",
+        "utility": "row 3, column 1: numbered comparison modules beside a supporting image",
+        "close": "row 2, column 2: spacious text and one large geometric accent"
+      },
+      "carousel_system": {
+        "invariants": "Purple/white field alternation; open neutral sans; stable outer margins; one concentrated accent; purposeful image windows.",
+        "roles": {
+          "cover": "Short first-read headline, strongest relevant visual and generous breathing room.",
+          "second-cover": "A self-contained second entry point; preserve type system and change the visual.",
+          "content": "One teaching point with its own meaningful visual or clear type-led layout.",
+          "proof": "A source-labelled fact, verified artifact or clearly illustrative diagram; no fabricated metric.",
+          "utility": "A legible checklist, comparison or decision aid generated fresh from the research.",
+          "close": "One concise content-appropriate CTA; no copied source offer or unshipped product claim."
+        }
+      },
+      "adaptation_notes": "Replace source fluorescent yellow/lime accent; no copied prices, percentages, rating, portraits, logos, testimonial or client claims. Use verified evidence or clearly illustrative object imagery.",
+      "output_palette": [
+        "#4729C7",
+        "#FFFFFF",
+        "#181818",
+        "#B8D99C"
+      ],
+      "style_spec_file": "skills/reg/references/style-specs/purple-modular-editorial.json"
+    },
+    {
+      "id": "cream-display-editorial",
+      "name": "Cream display editorial",
+      "reference_file": "private-references/designs/carousel/04_cream-display-editorial-board.jpg",
+      "image_policy": "optional",
+      "image_kinds": [
+        "type-led composition or original content-related object imagery when useful"
+      ],
+      "composition": "Six-panel 2-column by 3-row style board alternating warm cream and saturated accent fields. Giant compressed/rounded display headlines mix with object cutouts, simple graphic bursts and sparse small copy.",
+      "prompt_dna": "Alternate oversized typographic covers with restrained object-led teaching slides. Lock cream, dark ink and one permitted saturated accent while varying headline scale by role.",
+      "do_not_copy": "Exclude all source headlines, body copy, claims, numbers, brands, logos, handles, QR codes, contacts, faces, characters, mascots, watermarks, UI chrome and promotion. Source orange is allowed only for product posts; default adaptation uses cobalt. Omit copied promotion, discounts, dates, contact details, human faces/hands and all source claims.",
+      "palette_examples": [
+        "#FF6012",
+        "#FEF9F3",
+        "#E4DDD8",
+        "#FFE2D0",
+        "#38302E",
+        "#A98270"
+      ],
+      "typography": {
+        "headline_anatomy": "Very heavy rounded or compressed display for short headings; neutral bold sans support with occasional italic detail.",
+        "supporting_copy": "Short readable subordinate copy; use plain sans unless the observed serif or handwritten contrast is explicitly selected.",
+        "font_identity_verified": false
+      },
+      "observed_evidence": {
+        "dimensions": [
+          1200,
+          1697
+        ],
+        "aspect_ratio": "1200:1697 (portrait)",
+        "visual_hierarchy": "Six-panel 2-column by 3-row style board alternating warm cream and saturated accent fields. Giant compressed/rounded display headlines mix with object cutouts, simple graphic bursts and sparse small copy.",
+        "medium_and_texture": "Flat cream/accent blocks, crisp photographic object cutouts, sparse hand marks and mild paper texture.",
+        "measured_palette": [
+          {
+            "hex": "#FF6012",
+            "share": 0.261
+          },
+          {
+            "hex": "#FEF9F3",
+            "share": 0.2551
+          },
+          {
+            "hex": "#E4DDD8",
+            "share": 0.1892
+          },
+          {
+            "hex": "#FFE2D0",
+            "share": 0.1423
+          },
+          {
+            "hex": "#38302E",
+            "share": 0.0577
+          },
+          {
+            "hex": "#A98270",
+            "share": 0.0492
+          }
+        ],
+        "zone_balance": "Highest edge-activity cells: mid-center (0.2183), top-center (0.1826), bottom-center (0.1361)",
+        "near_white_share": 0.1675
+      },
+      "reference_scope": "style-board",
+      "reference_panels": {
+        "cover": "row 2, column 1: monumental stacked type with one object cutout",
+        "content": "row 2, column 2: offset object and lower-left teaching headline",
+        "proof": "row 1, column 1: spare high-contrast type with one highlighted term",
+        "utility": "row 3, column 1: readable typographic teaching panel",
+        "close": "row 3, column 2: short bold close with a simple object"
+      },
+      "carousel_system": {
+        "invariants": "Warm cream; oversized heavy display; one accent family; sparse cutout photography; compact support copy.",
+        "roles": {
+          "cover": "Short first-read headline, strongest relevant visual and generous breathing room.",
+          "second-cover": "A self-contained second entry point; preserve type system and change the visual.",
+          "content": "One teaching point with its own meaningful visual or clear type-led layout.",
+          "proof": "A source-labelled fact, verified artifact or clearly illustrative diagram; no fabricated metric.",
+          "utility": "A legible checklist, comparison or decision aid generated fresh from the research.",
+          "close": "One concise content-appropriate CTA; no copied source offer or unshipped product claim."
+        }
+      },
+      "adaptation_notes": "Source orange is allowed only for product posts; default adaptation uses cobalt. Omit copied promotion, discounts, dates, contact details, human faces/hands and all source claims.",
+      "output_palette": [
+        "#FFF9EB",
+        "#3F5DC5",
+        "#151515",
+        "#B5ABD7"
+      ],
+      "style_spec_file": "skills/reg/references/style-specs/cream-display-editorial.json"
+    },
+    {
+      "id": "photographic-editorial-series",
+      "name": "Photographic editorial series",
+      "reference_file": "private-references/designs/carousel/05_photographic-editorial-grid-board.jpg",
+      "image_policy": "required",
+      "image_kinds": [
+        "original content-related object illustration or photography"
+      ],
+      "composition": "Nine-panel 3-by-3 social-grid board mixing full-bleed photographic scenes, monochrome documentary crops, isolated everyday objects and large headlines. Fine grids and small caption bands recur selectively.",
+      "prompt_dna": "Create a varied photographic editorial series: alternate content-related object scenes, documentary-feeling faceless environments and sparse statement slides. Consistency comes from type and contrast, not repeating the same photo.",
+      "do_not_copy": "Exclude all source headlines, body copy, claims, numbers, brands, logos, handles, QR codes, contacts, faces, characters, mascots, watermarks, UI chrome and promotion. Board order is not a swipe sequence. Remove source brands, logos, prices, promotion and grid-selection dots. Substitute objects/environments for identifiable people, faces and hands; swap orange fields on non-product posts.",
+      "palette_examples": [
+        "#020204",
+        "#EDE6E0",
+        "#C9CAC7",
+        "#432E26",
+        "#6D7C7C",
+        "#D9853D"
+      ],
+      "typography": {
+        "headline_anatomy": "Heavy straightforward sans headings, occasional monospaced note text and compact caption treatments.",
+        "supporting_copy": "Short readable subordinate copy; use plain sans unless the observed serif or handwritten contrast is explicitly selected.",
+        "font_identity_verified": false
+      },
+      "observed_evidence": {
+        "dimensions": [
+          964,
+          1280
+        ],
+        "aspect_ratio": "241:320 (portrait)",
+        "visual_hierarchy": "Nine-panel 3-by-3 social-grid board mixing full-bleed photographic scenes, monochrome documentary crops, isolated everyday objects and large headlines. Fine grids and small caption bands recur selectively.",
+        "medium_and_texture": "Tactile documentary photography, selective monochrome, directional shadows, paper notes and lightly overlaid graphic grids.",
+        "measured_palette": [
+          {
+            "hex": "#020204",
+            "share": 0.1353
+          },
+          {
+            "hex": "#EDE6E0",
+            "share": 0.1058
+          },
+          {
+            "hex": "#C9CAC7",
+            "share": 0.0766
+          },
+          {
+            "hex": "#432E26",
+            "share": 0.0713
+          },
+          {
+            "hex": "#6D7C7C",
+            "share": 0.0654
+          },
+          {
+            "hex": "#D9853D",
+            "share": 0.065
+          }
+        ],
+        "zone_balance": "Highest edge-activity cells: mid-center (0.2037), bottom-center (0.2021), top-right (0.1986)",
+        "near_white_share": 0.0379
+      },
+      "reference_scope": "style-board",
+      "reference_panels": {
+        "cover": "row 1, column 2: sparse scene with large upper headline",
+        "content": "row 2, column 2: monochrome environmental photograph with quiet text zone",
+        "proof": "row 3, column 1: physical note device with readable short copy",
+        "utility": "row 3, column 2: isolated object with large heading",
+        "close": "row 2, column 3: directional-shadow scene with short high-contrast type"
+      },
+      "carousel_system": {
+        "invariants": "Heavy sans; tactile photographic materials; intentional contrast; varied meaningful objects and scenes; restrained grid/note details.",
+        "roles": {
+          "cover": "Short first-read headline, strongest relevant visual and generous breathing room.",
+          "second-cover": "A self-contained second entry point; preserve type system and change the visual.",
+          "content": "One teaching point with its own meaningful visual or clear type-led layout.",
+          "proof": "A source-labelled fact, verified artifact or clearly illustrative diagram; no fabricated metric.",
+          "utility": "A legible checklist, comparison or decision aid generated fresh from the research.",
+          "close": "One concise content-appropriate CTA; no copied source offer or unshipped product claim."
+        }
+      },
+      "adaptation_notes": "Board order is not a swipe sequence. Remove source brands, logos, prices, promotion and grid-selection dots. Substitute objects/environments for identifiable people, faces and hands; swap orange fields on non-product posts.",
+      "output_palette": [
+        "#F5F0E7",
+        "#161616",
+        "#2C6681",
+        "#A94664"
+      ],
+      "style_spec_file": "skills/reg/references/style-specs/photographic-editorial-series.json"
+    },
+    {
+      "id": "red-white-explainer",
+      "name": "Red and white explainer",
+      "reference_file": "private-references/designs/carousel/06_red-white-explainer-board.jpg",
+      "image_policy": "optional",
+      "image_kinds": [
+        "type-led composition or original content-related object imagery when useful"
+      ],
+      "composition": "Six-panel 2-column by 3-row explainer board alternating red graph-paper fields with white panels. Large left-aligned titles combine black rounded teaching blocks, monochrome photo windows and cream scribble motifs.",
+      "prompt_dna": "Build alternating red/white explainer slides with a stable bold sans system. Use rounded dark blocks for short comparisons and selective monochrome objects for evidence or context.",
+      "do_not_copy": "Exclude all source headlines, body copy, claims, numbers, brands, logos, handles, QR codes, contacts, faces, characters, mascots, watermarks, UI chrome and promotion. Do not reuse the source business claims, percentages, decorative letter logo, contacts, arrows or watermarks. Comparison content must come from fresh verified research; replace human photography with objects.",
+      "palette_examples": [
+        "#E0E0E0",
+        "#E10219",
+        "#FEFEFE",
+        "#202020",
+        "#CEC3BF",
+        "#AD8D90"
+      ],
+      "typography": {
+        "headline_anatomy": "Heavy compact neutral sans with short line lengths; small clear sans in aligned comparison modules.",
+        "supporting_copy": "Short readable subordinate copy; use plain sans unless the observed serif or handwritten contrast is explicitly selected.",
+        "font_identity_verified": false
+      },
+      "observed_evidence": {
+        "dimensions": [
+          736,
+          1214
+        ],
+        "aspect_ratio": "368:607 (portrait)",
+        "visual_hierarchy": "Six-panel 2-column by 3-row explainer board alternating red graph-paper fields with white panels. Large left-aligned titles combine black rounded teaching blocks, monochrome photo windows and cream scribble motifs.",
+        "medium_and_texture": "Flat red/white/black blocks, faint graph lines, monochrome photographic crops, thick outlined geometric emphasis and sparse cream marks.",
+        "measured_palette": [
+          {
+            "hex": "#E0E0E0",
+            "share": 0.3121
+          },
+          {
+            "hex": "#E10219",
+            "share": 0.2017
+          },
+          {
+            "hex": "#FEFEFE",
+            "share": 0.1916
+          },
+          {
+            "hex": "#202020",
+            "share": 0.1154
+          },
+          {
+            "hex": "#CEC3BF",
+            "share": 0.0733
+          },
+          {
+            "hex": "#AD8D90",
+            "share": 0.0605
+          }
+        ],
+        "zone_balance": "Highest edge-activity cells: top-left (0.1981), bottom-left (0.1684), top-right (0.1584)",
+        "near_white_share": 0.1875
+      },
+      "reference_scope": "style-board",
+      "reference_panels": {
+        "cover": "row 1, column 1: white field and strong upper-left title",
+        "content": "row 2, column 1: monochrome image and dark lower teaching block",
+        "proof": "row 1, column 2: red field with aligned explanation labels",
+        "utility": "row 2, column 2: heading above a three-column comparison module",
+        "close": "row 3, column 2: spare white statement panel with one geometric accent"
+      },
+      "carousel_system": {
+        "invariants": "Red/white alternation; compact bold sans; black teaching modules; faint grid; monochrome image treatment.",
+        "roles": {
+          "cover": "Short first-read headline, strongest relevant visual and generous breathing room.",
+          "second-cover": "A self-contained second entry point; preserve type system and change the visual.",
+          "content": "One teaching point with its own meaningful visual or clear type-led layout.",
+          "proof": "A source-labelled fact, verified artifact or clearly illustrative diagram; no fabricated metric.",
+          "utility": "A legible checklist, comparison or decision aid generated fresh from the research.",
+          "close": "One concise content-appropriate CTA; no copied source offer or unshipped product claim."
+        }
+      },
+      "adaptation_notes": "Do not reuse the source business claims, percentages, decorative letter logo, contacts, arrows or watermarks. Comparison content must come from fresh verified research; replace human photography with objects.",
+      "output_palette": [
+        "#D7082E",
+        "#FBFBF5",
+        "#151515",
+        "#DCD5C4"
+      ],
+      "style_spec_file": "skills/reg/references/style-specs/red-white-explainer.json"
+    },
+    {
+      "id": "purple-illustrated-story",
+      "name": "Purple illustrated story",
+      "reference_file": "private-references/designs/carousel/07_purple-illustrated-story-board.jpg",
+      "image_policy": "required",
+      "image_kinds": [
+        "original content-related object illustration or photography"
+      ],
+      "composition": "Nine-panel 3-by-3 board with deep purple fields, inset tonal rectangles, large colorful vector scenes below short headings and occasional italic emphasis. The repeated white footer contains source app badges.",
+      "prompt_dna": "Use original object-led illustrated scenes over a deep purple tonal field. Vary the scene to advance each slide point; keep type placement, texture and mint accents consistent.",
+      "do_not_copy": "Exclude all source headlines, body copy, claims, numbers, brands, logos, handles, QR codes, contacts, faces, characters, mascots, watermarks, UI chrome and promotion. Do not infer a confirmed sequence from this social board. Remove app-store badges, logos, source financial claims and UI. Replace source characters, hands, yellow/orange props and decorative arrows with original faceless objects and permitted accents.",
+      "palette_examples": [
+        "#814BBA",
+        "#40196C",
+        "#FEFDF6",
+        "#E1A687",
+        "#8B97A0",
+        "#522A7E"
+      ],
+      "typography": {
+        "headline_anatomy": "Readable modern sans with selective italic words and one mint-highlighted phrase; headings remain short.",
+        "supporting_copy": "Short readable subordinate copy; use plain sans unless the observed serif or handwritten contrast is explicitly selected.",
+        "font_identity_verified": false
+      },
+      "observed_evidence": {
+        "dimensions": [
+          1200,
+          1500
+        ],
+        "aspect_ratio": "4:5 (portrait)",
+        "visual_hierarchy": "Nine-panel 3-by-3 board with deep purple fields, inset tonal rectangles, large colorful vector scenes below short headings and occasional italic emphasis. The repeated white footer contains source app badges.",
+        "medium_and_texture": "Layered vector-like illustration, subtle paper/grain texture, purple tonal fields and high-contrast mint accents.",
+        "measured_palette": [
+          {
+            "hex": "#814BBA",
+            "share": 0.2737
+          },
+          {
+            "hex": "#40196C",
+            "share": 0.227
+          },
+          {
+            "hex": "#FEFDF6",
+            "share": 0.1081
+          },
+          {
+            "hex": "#E1A687",
+            "share": 0.0653
+          },
+          {
+            "hex": "#8B97A0",
+            "share": 0.0634
+          },
+          {
+            "hex": "#522A7E",
+            "share": 0.0623
+          }
+        ],
+        "zone_balance": "Highest edge-activity cells: bottom-left (0.152), bottom-center (0.132), top-right (0.1272)",
+        "near_white_share": 0.0616
+      },
+      "reference_scope": "style-board",
+      "reference_panels": {
+        "cover": "row 1, column 1: upper-left heading and large lower illustrated scene",
+        "content": "row 1, column 2: short heading above a large object scenario",
+        "proof": "row 2, column 1: clearly separated object scene and small evidence note",
+        "utility": "row 3, column 1: large object diagram with brief teaching labels",
+        "close": "row 3, column 3: original paper/message device as a short closing scene"
+      },
+      "carousel_system": {
+        "invariants": "Deep purple tonal fields; short sans with restrained italics; mint highlights; consistent vector/grain rendering; scene changes tied to content.",
+        "roles": {
+          "cover": "Short first-read headline, strongest relevant visual and generous breathing room.",
+          "second-cover": "A self-contained second entry point; preserve type system and change the visual.",
+          "content": "One teaching point with its own meaningful visual or clear type-led layout.",
+          "proof": "A source-labelled fact, verified artifact or clearly illustrative diagram; no fabricated metric.",
+          "utility": "A legible checklist, comparison or decision aid generated fresh from the research.",
+          "close": "One concise content-appropriate CTA; no copied source offer or unshipped product claim."
+        }
+      },
+      "adaptation_notes": "Do not infer a confirmed sequence from this social board. Remove app-store badges, logos, source financial claims and UI. Replace source characters, hands, yellow/orange props and decorative arrows with original faceless objects and permitted accents.",
+      "output_palette": [
+        "#40206A",
+        "#7947B1",
+        "#27D991",
+        "#FFF9EE",
+        "#BD94D3"
+      ],
+      "style_spec_file": "skills/reg/references/style-specs/purple-illustrated-story.json"
+    },
+    {
+      "id": "multicolor-object-explainer",
+      "name": "Multicolor object explainer",
+      "reference_file": "private-references/designs/carousel/08_multicolor-object-explainer-board.jpg",
+      "image_policy": "required",
+      "image_kinds": [
+        "original content-related object illustration or photography"
+      ],
+      "composition": "Nine-panel 3-by-3 overview with rounded individual panel silhouettes, upper-left titles, small repeated segmented progress marks and a large lower object/illustration. Field colors vary strongly across panels.",
+      "prompt_dna": "Coordinate multiple permitted field colors with a stable upper text grid and one large relevant lower object per slide. Add optional discreet segmented progress marks based on the new carousel length.",
+      "do_not_copy": "Exclude all source headlines, body copy, claims, numbers, brands, logos, handles, QR codes, contacts, faces, characters, mascots, watermarks, UI chrome and promotion. The overview suggests explanatory slide roles but does not prove a complete ordered source carousel. Source colors include yellow/orange: replace those under DealDock rules. Remove source logos, source event claims, social marks, depicted app UI and people/hands. Rounded corners belong to the board presentation, not exported slide gutters.",
+      "palette_examples": [
+        "#EFE7F2",
+        "#1E1B22",
+        "#F7BB48",
+        "#CC444E",
+        "#4B4965",
+        "#8EC08B"
+      ],
+      "typography": {
+        "headline_anatomy": "Plain modern sans, medium weight, tight heading leading and short readable supporting text.",
+        "supporting_copy": "Short readable subordinate copy; use plain sans unless the observed serif or handwritten contrast is explicitly selected.",
+        "font_identity_verified": false
+      },
+      "observed_evidence": {
+        "dimensions": [
+          1200,
+          1429
+        ],
+        "aspect_ratio": "1200:1429 (portrait)",
+        "visual_hierarchy": "Nine-panel 3-by-3 overview with rounded individual panel silhouettes, upper-left titles, small repeated segmented progress marks and a large lower object/illustration. Field colors vary strongly across panels.",
+        "medium_and_texture": "Tactile paper-cut or softly dimensional illustrated objects, subtle fine texture, flat vivid fields and pastel progress segments.",
+        "measured_palette": [
+          {
+            "hex": "#EFE7F2",
+            "share": 0.2139
+          },
+          {
+            "hex": "#1E1B22",
+            "share": 0.0927
+          },
+          {
+            "hex": "#F7BB48",
+            "share": 0.0893
+          },
+          {
+            "hex": "#CC444E",
+            "share": 0.0836
+          },
+          {
+            "hex": "#4B4965",
+            "share": 0.0689
+          },
+          {
+            "hex": "#8EC08B",
+            "share": 0.0678
+          }
+        ],
+        "zone_balance": "Highest edge-activity cells: mid-center (0.1696), mid-left (0.1686), mid-right (0.158)",
+        "near_white_share": 0.0806
+      },
+      "reference_scope": "style-board",
+      "reference_panels": {
+        "cover": "row 1, column 1: upper heading above a large geometric object",
+        "second-cover": "row 1, column 2: short explanation above an oversized notebook object",
+        "content": "row 1, column 3: spare upper title and large lower object",
+        "proof": "row 2, column 1: short explanation and one large symbolic object",
+        "utility": "row 3, column 2: compact teaching text over a cluster of relevant object forms",
+        "close": "row 3, column 3: short closing text and one clearly illustrative object"
+      },
+      "carousel_system": {
+        "invariants": "Shared upper text grid; short sans hierarchy; tactile object rendering; coordinated field variation; optional segmented progress positions.",
+        "roles": {
+          "cover": "Short first-read headline, strongest relevant visual and generous breathing room.",
+          "second-cover": "A self-contained second entry point; preserve type system and change the visual.",
+          "content": "One teaching point with its own meaningful visual or clear type-led layout.",
+          "proof": "A source-labelled fact, verified artifact or clearly illustrative diagram; no fabricated metric.",
+          "utility": "A legible checklist, comparison or decision aid generated fresh from the research.",
+          "close": "One concise content-appropriate CTA; no copied source offer or unshipped product claim."
+        }
+      },
+      "adaptation_notes": "The overview suggests explanatory slide roles but does not prove a complete ordered source carousel. Source colors include yellow/orange: replace those under DealDock rules. Remove source logos, source event claims, social marks, depicted app UI and people/hands. Rounded corners belong to the board presentation, not exported slide gutters.",
+      "output_palette": [
+        "#B7D594",
+        "#6638D0",
+        "#241E23",
+        "#F5F1F7",
+        "#BCD8ED",
+        "#C63459"
+      ],
+      "style_spec_file": "skills/reg/references/style-specs/multicolor-object-explainer.json"
     }
   ]
 }

@@ -1,0 +1,80 @@
+{
+  "id": "graph-paper-cutout",
+  "name": "Graph paper cutout",
+  "origin": "reverse-engineered",
+  "source": {
+    "reference_file": "private-references/designs/09_graph-paper-cutout.jpg",
+    "inspection_status": "visually inspected and measured on 2026-12-14",
+    "notes": "Owner supplied. Original image bytes retained; renamed descriptively. No source text imported."
+  },
+  "observed_evidence": {
+    "dimensions": [
+      1200,
+      1499
+    ],
+    "aspect_ratio": "1200:1499 (portrait)",
+    "visual_hierarchy": "Faint full-page graph lines, a bold upper headline, contrasting serif secondary line and a large split photographic cutout in the lower half; sparse hand-drawn emphasis.",
+    "medium_and_texture": "Monochrome photo with a thick irregular white sticker rim over graph paper; thin pen accents.",
+    "measured_palette": [
+      {
+        "hex": "#F2CF4D",
+        "share": 0.6994
+      },
+      {
+        "hex": "#292928",
+        "share": 0.123
+      },
+      {
+        "hex": "#EEE1AF",
+        "share": 0.0614
+      },
+      {
+        "hex": "#97907C",
+        "share": 0.0524
+      },
+      {
+        "hex": "#555147",
+        "share": 0.0459
+      },
+      {
+        "hex": "#CEBF89",
+        "share": 0.018
+      }
+    ],
+    "zone_balance": "Highest edge-activity cells: mid-right (0.1708), mid-center (0.1174), bottom-right (0.1135)",
+    "near_white_share": 0.0071
+  },
+  "image_policy": "required",
+  "image_kinds": [
+    "original content-related object illustration or photography"
+  ],
+  "composition": "Faint full-page graph lines, a bold upper headline, contrasting serif secondary line and a large split photographic cutout in the lower half; sparse hand-drawn emphasis.",
+  "typography": {
+    "headline_anatomy": "Heavy uppercase sans paired with a contrasting bookish serif; keep the reading order clear.",
+    "supporting_copy": "Short readable subordinate copy; use plain sans unless the observed serif or handwritten contrast is explicitly selected.",
+    "font_identity_verified": false
+  },
+  "palette": {
+    "background_role": "mid field (mean luma 174.2)",
+    "text_role": "Dark ink on light fields or light ink on dark fields; preserve readable contrast.",
+    "accent_role": "Measured source colors are observations. Use output_palette for the DealDock adaptation.",
+    "examples": [
+      "#F2CF4D",
+      "#292928",
+      "#EEE1AF",
+      "#97907C",
+      "#555147",
+      "#CEBF89"
+    ]
+  },
+  "prompt_dna": "Use graph-paper structure, one original object cutout separated into two meaningful parts, and contrasting sans/serif text. Doodle accents should clarify the new content.",
+  "do_not_copy": "Exclude all source headlines, body copy, claims, numbers, brands, logos, handles, QR codes, contacts, faces, characters, mascots, watermarks, UI chrome and promotion. Source yellow is observation only: replace it with a permitted pale blue or lavender field. Replace the identifiable source portrait with a content-related object; no copied face, hands, brand or share cue.",
+  "reference_scope": "single-image",
+  "adaptation_notes": "Source yellow is observation only: replace it with a permitted pale blue or lavender field. Replace the identifiable source portrait with a content-related object; no copied face, hands, brand or share cue.",
+  "output_palette": [
+    "#F8F5EC",
+    "#191919",
+    "#4666DD",
+    "#BFA6E8"
+  ]
+}

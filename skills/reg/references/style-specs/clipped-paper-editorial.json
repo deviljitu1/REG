@@ -1,0 +1,81 @@
+{
+  "id": "clipped-paper-editorial",
+  "name": "Clipped paper editorial",
+  "origin": "reverse-engineered",
+  "source": {
+    "reference_file": "private-references/designs/12_clipped-paper-editorial.jpg",
+    "inspection_status": "visually inspected and measured on 2026-12-14",
+    "notes": "Owner supplied. Original image bytes retained; renamed descriptively. No source text imported."
+  },
+  "observed_evidence": {
+    "dimensions": [
+      1200,
+      1500
+    ],
+    "aspect_ratio": "4:5 (portrait)",
+    "visual_hierarchy": "Deep green graph-paper background surrounds a slightly rotated stack of pale paper sheets. A tall tightly set serif headline sits on the front page; restrained pastel word highlights and physical clips create depth.",
+    "medium_and_texture": "Visible paper grain, soft physical shadows, bent sheet edges, paperclip and binder-clip material detail.",
+    "measured_palette": [
+      {
+        "hex": "#08543D",
+        "share": 0.4933
+      },
+      {
+        "hex": "#DBDAD8",
+        "share": 0.3345
+      },
+      {
+        "hex": "#9C9893",
+        "share": 0.0494
+      },
+      {
+        "hex": "#C8CFC9",
+        "share": 0.0363
+      },
+      {
+        "hex": "#EDEDEA",
+        "share": 0.0325
+      },
+      {
+        "hex": "#1E4336",
+        "share": 0.0308
+      }
+    ],
+    "zone_balance": "Highest edge-activity cells: mid-center (0.2476), mid-right (0.1026), top-center (0.0899)",
+    "near_white_share": 0.0063
+  },
+  "image_policy": "optional",
+  "image_kinds": [
+    "type-led composition or original content-related object imagery when useful"
+  ],
+  "composition": "Deep green graph-paper background surrounds a slightly rotated stack of pale paper sheets. A tall tightly set serif headline sits on the front page; restrained pastel word highlights and physical clips create depth.",
+  "typography": {
+    "headline_anatomy": "Tall high-contrast serif, tightly stacked mixed-case lines; subordinate serif support and sparse highlights.",
+    "supporting_copy": "Short readable subordinate copy; use plain sans unless the observed serif or handwritten contrast is explicitly selected.",
+    "font_identity_verified": false
+  },
+  "palette": {
+    "background_role": "mid field (mean luma 128.22)",
+    "text_role": "Dark ink on light fields or light ink on dark fields; preserve readable contrast.",
+    "accent_role": "Measured source colors are observations. Use output_palette for the DealDock adaptation.",
+    "examples": [
+      "#08543D",
+      "#DBDAD8",
+      "#9C9893",
+      "#C8CFC9",
+      "#EDEDEA",
+      "#1E4336"
+    ]
+  },
+  "prompt_dna": "Use tactile layered stationery, tightly composed editorial serif lettering and a few purposeful paper labels. Paper construction is the main visual rather than a source-topic illustration.",
+  "do_not_copy": "Exclude all source headlines, body copy, claims, numbers, brands, logos, handles, QR codes, contacts, faces, characters, mascots, watermarks, UI chrome and promotion. Remove source handle, source question count and CTA. Swap orange folder decoration for a permitted accent; no copied wording.",
+  "reference_scope": "single-image",
+  "adaptation_notes": "Remove source handle, source question count and CTA. Swap orange folder decoration for a permitted accent; no copied wording.",
+  "output_palette": [
+    "#075E49",
+    "#F2F0E7",
+    "#281C1C",
+    "#A38CDF",
+    "#79BFA6"
+  ]
+}

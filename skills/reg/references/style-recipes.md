@@ -2,6 +2,8 @@
 
 The owner is collecting design taste, not asking to copy screenshot subjects or write content now. Read the chosen source image and its `styles.json` record. Recipe percentages are starting estimates. Keep the approved content and selected visual grammar separate.
 
+This file documents the original seven recipes. See [added owner recipes](owner-design-recipes.md) and linked full specs for seven more individual references and eight layout boards. For carousel reference intake and generation use [carousel design](carousel-design.md).
+
 ## Decide imagery from the future content
 
 For each slide establish: what point it must communicate, what the audience needs to recognise, whether the image is evidence or illustration, the concrete subject/action/context, and the selected style's image policy. A screenshot used as evidence must be real and supplied/verified; generated UI is illustrative and must never be presented as an actual product screenshot or result.

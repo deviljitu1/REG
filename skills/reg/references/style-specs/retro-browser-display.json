@@ -1,0 +1,81 @@
+{
+  "id": "retro-browser-display",
+  "name": "Retro browser display",
+  "origin": "reverse-engineered",
+  "source": {
+    "reference_file": "private-references/designs/13_retro-browser-display.jpg",
+    "inspection_status": "visually inspected and measured on 2026-12-14",
+    "notes": "Owner supplied. Original image bytes retained; renamed descriptively. No source text imported."
+  },
+  "observed_evidence": {
+    "dimensions": [
+      1200,
+      1200
+    ],
+    "aspect_ratio": "1:1 (square)",
+    "visual_hierarchy": "A single large outlined faux-window panel floats over a cream grid; giant rounded display lettering with a hard offset shadow dominates the blue interior. Minimal badges sit outside the panel.",
+    "medium_and_texture": "Flat poster colors, thick black contours, hard offset shadows, simple scalloped sticker silhouettes.",
+    "measured_palette": [
+      {
+        "hex": "#FDF3EA",
+        "share": 0.4662
+      },
+      {
+        "hex": "#3D6FB6",
+        "share": 0.1938
+      },
+      {
+        "hex": "#F2BF5C",
+        "share": 0.1209
+      },
+      {
+        "hex": "#0E1520",
+        "share": 0.0636
+      },
+      {
+        "hex": "#E3924C",
+        "share": 0.0545
+      },
+      {
+        "hex": "#D2DAB8",
+        "share": 0.0537
+      }
+    ],
+    "zone_balance": "Highest edge-activity cells: mid-center (0.1543), top-right (0.1334), mid-left (0.128)",
+    "near_white_share": 0.0258
+  },
+  "image_policy": "optional",
+  "image_kinds": [
+    "type-led composition or original content-related object imagery when useful"
+  ],
+  "composition": "A single large outlined faux-window panel floats over a cream grid; giant rounded display lettering with a hard offset shadow dominates the blue interior. Minimal badges sit outside the panel.",
+  "typography": {
+    "headline_anatomy": "Very heavy rounded retro display, short stacked words and a hard black extrusion; small condensed supporting line.",
+    "supporting_copy": "Short readable subordinate copy; use plain sans unless the observed serif or handwritten contrast is explicitly selected.",
+    "font_identity_verified": false
+  },
+  "palette": {
+    "background_role": "mid field (mean luma 182.98)",
+    "text_role": "Dark ink on light fields or light ink on dark fields; preserve readable contrast.",
+    "accent_role": "Measured source colors are observations. Use output_palette for the DealDock adaptation.",
+    "examples": [
+      "#FDF3EA",
+      "#3D6FB6",
+      "#F2BF5C",
+      "#0E1520",
+      "#E3924C",
+      "#D2DAB8"
+    ]
+  },
+  "prompt_dna": "Use a clearly illustrative outlined panel, enormous rounded lettering and hard graphic shadows over a quiet square grid. Treat the panel as a compositional device, never a real app screenshot.",
+  "do_not_copy": "Exclude all source headlines, body copy, claims, numbers, brands, logos, handles, QR codes, contacts, faces, characters, mascots, watermarks, UI chrome and promotion. Source yellow/orange letters and badges must be recolored. Remove font promotion, source credits and operating-system controls; retain only abstract framing, not copied UI chrome.",
+  "reference_scope": "single-image",
+  "adaptation_notes": "Source yellow/orange letters and badges must be recolored. Remove font promotion, source credits and operating-system controls; retain only abstract framing, not copied UI chrome.",
+  "output_palette": [
+    "#FBF2E9",
+    "#3E6DB2",
+    "#E9DFF5",
+    "#101010",
+    "#91CA74"
+  ]
+}

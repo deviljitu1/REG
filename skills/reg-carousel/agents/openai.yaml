@@ -1,0 +1,4 @@
+interface:
+  display_name: "REG Carousel"
+  short_description: "DealDock carousel design from your visual references"
+  default_prompt: "Use $reg-carousel to create an original DealDock 4:5 carousel using verified research and my chosen visual reference."

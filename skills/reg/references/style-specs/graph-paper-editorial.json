@@ -1,0 +1,76 @@
+{
+  "id": "graph-paper-editorial",
+  "name": "Graph paper editorial",
+  "origin": "reverse-engineered",
+  "source": {
+    "reference_file": "private-references/designs/11_graph-paper-editorial.jpg",
+    "inspection_status": "visually inspected and measured on 2026-12-14",
+    "notes": "Owner supplied. Original image bytes retained; renamed descriptively. No source text imported."
+  },
+  "observed_evidence": {
+    "dimensions": [
+      1200,
+      1500
+    ],
+    "aspect_ratio": "4:5 (portrait)",
+    "visual_hierarchy": "Oversized centered lines alternate high-contrast serif and very heavy sans; one horizontal pastel band anchors the emphasized line. Small speech-bubble labels and tiny object stickers occupy edges.",
+    "medium_and_texture": "Light graph-paper texture, pastel bands and outlined labels with very sparse photographic stickers.",
+    "measured_palette": [
+      {
+        "hex": "#FFFFFF",
+        "share": 0.7821
+      },
+      {
+        "hex": "#0D0B0A",
+        "share": 0.0748
+      },
+      {
+        "hex": "#E5D5D2",
+        "share": 0.0617
+      },
+      {
+        "hex": "#BFAFAE",
+        "share": 0.048
+      },
+      {
+        "hex": "#403D3B",
+        "share": 0.0333
+      }
+    ],
+    "zone_balance": "Highest edge-activity cells: mid-center (0.2573), mid-right (0.1877), mid-left (0.1579)",
+    "near_white_share": 0.7717
+  },
+  "image_policy": "optional",
+  "image_kinds": [
+    "type-led composition or original content-related object imagery when useful"
+  ],
+  "composition": "Oversized centered lines alternate high-contrast serif and very heavy sans; one horizontal pastel band anchors the emphasized line. Small speech-bubble labels and tiny object stickers occupy edges.",
+  "typography": {
+    "headline_anatomy": "High-contrast editorial serif with tight oversized lines, interrupted by a dense bold sans phrase.",
+    "supporting_copy": "Short readable subordinate copy; use plain sans unless the observed serif or handwritten contrast is explicitly selected.",
+    "font_identity_verified": false
+  },
+  "palette": {
+    "background_role": "light field (mean luma 222.02)",
+    "text_role": "Dark ink on light fields or light ink on dark fields; preserve readable contrast.",
+    "accent_role": "Measured source colors are observations. Use output_palette for the DealDock adaptation.",
+    "examples": [
+      "#FFFFFF",
+      "#0D0B0A",
+      "#E5D5D2",
+      "#BFAFAE",
+      "#403D3B"
+    ]
+  },
+  "prompt_dna": "Pair dramatic serif scale with a single bold sans interruption over a pale graph-paper grid. Keep marginal stickers secondary and related to the content.",
+  "do_not_copy": "Exclude all source headlines, body copy, claims, numbers, brands, logos, handles, QR codes, contacts, faces, characters, mascots, watermarks, UI chrome and promotion. Omit browser/navigation chrome, cursors, wordmarks and decorative lightning marks. Do not import source community copy or sticker subjects.",
+  "reference_scope": "single-image",
+  "adaptation_notes": "Omit browser/navigation chrome, cursors, wordmarks and decorative lightning marks. Do not import source community copy or sticker subjects.",
+  "output_palette": [
+    "#FBFBF8",
+    "#171717",
+    "#ECC3D1",
+    "#B9D9DC",
+    "#B9CB85"
+  ]
+}

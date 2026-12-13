@@ -1,0 +1,101 @@
+{
+  "id": "multicolor-object-explainer",
+  "name": "Multicolor object explainer",
+  "origin": "reverse-engineered",
+  "source": {
+    "reference_file": "private-references/designs/carousel/08_multicolor-object-explainer-board.jpg",
+    "inspection_status": "visually inspected and measured on 2026-12-14",
+    "notes": "Owner supplied. Original image bytes retained; renamed descriptively. No source text imported."
+  },
+  "observed_evidence": {
+    "dimensions": [
+      1200,
+      1429
+    ],
+    "aspect_ratio": "1200:1429 (portrait)",
+    "visual_hierarchy": "Nine-panel 3-by-3 overview with rounded individual panel silhouettes, upper-left titles, small repeated segmented progress marks and a large lower object/illustration. Field colors vary strongly across panels.",
+    "medium_and_texture": "Tactile paper-cut or softly dimensional illustrated objects, subtle fine texture, flat vivid fields and pastel progress segments.",
+    "measured_palette": [
+      {
+        "hex": "#EFE7F2",
+        "share": 0.2139
+      },
+      {
+        "hex": "#1E1B22",
+        "share": 0.0927
+      },
+      {
+        "hex": "#F7BB48",
+        "share": 0.0893
+      },
+      {
+        "hex": "#CC444E",
+        "share": 0.0836
+      },
+      {
+        "hex": "#4B4965",
+        "share": 0.0689
+      },
+      {
+        "hex": "#8EC08B",
+        "share": 0.0678
+      }
+    ],
+    "zone_balance": "Highest edge-activity cells: mid-center (0.1696), mid-left (0.1686), mid-right (0.158)",
+    "near_white_share": 0.0806
+  },
+  "image_policy": "required",
+  "image_kinds": [
+    "original content-related object illustration or photography"
+  ],
+  "composition": "Nine-panel 3-by-3 overview with rounded individual panel silhouettes, upper-left titles, small repeated segmented progress marks and a large lower object/illustration. Field colors vary strongly across panels.",
+  "typography": {
+    "headline_anatomy": "Plain modern sans, medium weight, tight heading leading and short readable supporting text.",
+    "supporting_copy": "Short readable subordinate copy; use plain sans unless the observed serif or handwritten contrast is explicitly selected.",
+    "font_identity_verified": false
+  },
+  "palette": {
+    "background_role": "mid field (mean luma 146.11)",
+    "text_role": "Dark ink on light fields or light ink on dark fields; preserve readable contrast.",
+    "accent_role": "Measured source colors are observations. Use output_palette for the DealDock adaptation.",
+    "examples": [
+      "#EFE7F2",
+      "#1E1B22",
+      "#F7BB48",
+      "#CC444E",
+      "#4B4965",
+      "#8EC08B"
+    ]
+  },
+  "prompt_dna": "Coordinate multiple permitted field colors with a stable upper text grid and one large relevant lower object per slide. Add optional discreet segmented progress marks based on the new carousel length.",
+  "do_not_copy": "Exclude all source headlines, body copy, claims, numbers, brands, logos, handles, QR codes, contacts, faces, characters, mascots, watermarks, UI chrome and promotion. The overview suggests explanatory slide roles but does not prove a complete ordered source carousel. Source colors include yellow/orange: replace those under DealDock rules. Remove source logos, source event claims, social marks, depicted app UI and people/hands. Rounded corners belong to the board presentation, not exported slide gutters.",
+  "reference_scope": "style-board",
+  "adaptation_notes": "The overview suggests explanatory slide roles but does not prove a complete ordered source carousel. Source colors include yellow/orange: replace those under DealDock rules. Remove source logos, source event claims, social marks, depicted app UI and people/hands. Rounded corners belong to the board presentation, not exported slide gutters.",
+  "output_palette": [
+    "#B7D594",
+    "#6638D0",
+    "#241E23",
+    "#F5F1F7",
+    "#BCD8ED",
+    "#C63459"
+  ],
+  "reference_panels": {
+    "cover": "row 1, column 1: upper heading above a large geometric object",
+    "second-cover": "row 1, column 2: short explanation above an oversized notebook object",
+    "content": "row 1, column 3: spare upper title and large lower object",
+    "proof": "row 2, column 1: short explanation and one large symbolic object",
+    "utility": "row 3, column 2: compact teaching text over a cluster of relevant object forms",
+    "close": "row 3, column 3: short closing text and one clearly illustrative object"
+  },
+  "carousel_system": {
+    "invariants": "Shared upper text grid; short sans hierarchy; tactile object rendering; coordinated field variation; optional segmented progress positions.",
+    "roles": {
+      "cover": "Short first-read headline, strongest relevant visual and generous breathing room.",
+      "second-cover": "A self-contained second entry point; preserve type system and change the visual.",
+      "content": "One teaching point with its own meaningful visual or clear type-led layout.",
+      "proof": "A source-labelled fact, verified artifact or clearly illustrative diagram; no fabricated metric.",
+      "utility": "A legible checklist, comparison or decision aid generated fresh from the research.",
+      "close": "One concise content-appropriate CTA; no copied source offer or unshipped product claim."
+    }
+  }
+}

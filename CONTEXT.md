@@ -1,79 +1,45 @@
 # REG: handoff for another AI
 
-Updated 13 December 2026, Asia/Calcutta. Read this first, then `skills/reg/SKILL.md` and `skills/reg/references/reverse-engineering-protocol.md`. This is the current user's design-skill project, separate from the DealDock application repository.
+Updated 14 December 2026, Asia/Calcutta. Read this first, then `skills/reg/SKILL.md` and `skills/reg/references/dealdock/README.md`.
 
 ## Owner goal
 
-Build **REG (Reverse Engineer Graphics)**—an image-design equivalent of [Reverse Engineer Anything (REA)](https://github.com/NabilRFG12/Reverse-Engineer-anything)—stored in `C:/Users/Nahush Patel/Desktop/REG` (`skills/reg/`, frontmatter name `reg`, invocation `$reg`).
+Build **REG (Reverse Engineer Graphics)** as a **DealDock-only** content and **4:5 (`1080x1350`)** visual design skill for **OpenAI Codex (`$reg`)**, adapting [Reverse Engineer Anything (REA)](https://github.com/NabilRFG12/Reverse-Engineer-anything) for images.
 
-REG has two integrated capabilities:
-1. **Our own saved style library (Mode A):** Apply DealDock's 7 saved REG visual recipes (`references/styles.json`) and font taste pool (`private-references/fonts/`) to approved future content.
-2. **Reverse-engineer any supplied image style (Mode B):** When anyone supplies *any* reference image, run an evidence-first, clean-room reverse-engineering pipeline (`analyze_reference.py` -> visual deconstruction -> `style-spec.json` -> `prepare_plan.py` -> built-in ImageGen -> `analyze_reference.py --compare` + `visual-checks.md`) to regenerate original content in that exact visual treatment without copying source text, brands, or faces.
+REG combines:
+1. **DealDock-only content & truth rules (`skills/reg/references/dealdock/`):** Copied directly from `C:\Users\Nahush Patel\Desktop\DEALDOCK CONTENT MANAGER`, `D:\Documents\ChatGPT\DealDock APP\dealdock-app`, and the Obsidian vault `D:\Documents\DeltaResearch\Delta Research`.
+2. **Mode A — Saved REG styles (`references/styles.json`):** 22 catalogued styles: the original seven, seven added single-image references, and eight multi-panel boards. Saved whole-design styles require explicit owner selection for another post; no automatic rotation.
+3. **Mode B — Reverse-engineer any supplied image style:** Evidence-first measurement (`analyze_reference.py`) -> clean-room `style-spec.json` -> DealDock-linted `prepare_plan.py` -> ImageGen -> `analyze_reference.py --compare`.
+4. **Carousel entrypoint:** `skills/reg-carousel/SKILL.md` (`$reg-carousel`) uses the shared `skills/reg/references/carousel-design.md` workflow. The planner supports slide roles, board panel selection, and `approved_cover_path` binding. Both skills have local `.agents/skills/` junctions.
 
-Prepare the repo locally for GitHub; the owner will supply the destination GitHub repository link. Do not recreate the old `REI` name.
+## Owner reference intake (14 December 2026)
 
-## Owner instructions summary
+- Inspected and descriptively renamed 15 newly supplied images without changing their bytes: seven individual designs and eight multi-panel boards in `private-references/designs/carousel/`.
+- Original/new names, SHA-256 and dimensions: `skills/reg/references/design-reference-index.json`. All 15 hashes were checked after renaming.
+- Measured full specs: `skills/reg/references/style-specs/`; readable design-only recipes: `skills/reg/references/owner-design-recipes.md`. Source text/claims are not imported as content.
+- Boards supply layout families; they do not prove original swipe order. The new brief determines slide count and sequencing.
+- Validation: 20 unit tests pass, both skill entrypoints validate, all 15 full specs validate against their JSON schema, and all 22 saved-style briefs prepare successfully.
+- The earlier audit's unresolved issues are documented in local `projects/reference-intake/audit-findings.md`: leftover sample wording/stale workflow references and incomplete linter enforcement. Do not claim the whole knowledge pack is research-only or comprehensively validated.
 
-- Learn from existing design-system architecture (`huashu-design`, local `image-kit`) AND adapt the `NabilRFG12/Reverse-Engineer-anything` (REA) evidence-first, clean-room workflow for images.
-- Include our own REG taste/style pool AND support reverse-engineering & regenerating any image style anyone supplies.
-- Design-only setup scope: do not invent carousel topics, claims, captions, generated artwork, Telegram messages, or schedules during setup. Future content comes from approved briefs.
-- Maintain a clear handoff document (`CONTEXT.md`) so any AI resuming work immediately understands the architecture, rules, and verified state.
+## DealDock product & content rules (summary)
 
-## What has been examined
+- **What DealDock is:** Revenue recovery inbox for Instagram-first & email commerce creators (India ₹4L–₹40L/mo, global \$5K–\$50K/mo) and talent managers. Sorts DMs/emails by estimated value, separates spam, routes uncertain messages to Review, drafts replies in the creator's own voice, requires **human approval before every send** (never auto-sends), and records closed deals in a Revenue Ledger.
+- **Live pilot truth (`offer-and-claims.md`):** Live today: Instagram DMs + email (`"Instagram, email and more"`). Built but NOT live for pilot creators yet: invoices, payment reminders, follow-up nudges, scam warnings. **Never claim:** `"scam detection"`, `"coming soon"`, self-serve signup, open US signup, auto-send, or subscription prices (`₹4,000`/`\$49` in content; CTA is `"Comment PILOT"`).
+- **Content & copy (`anti-ai-slop.md`, `pillars.md`, `viral-human-playbook.md`):** ~90% creator education (craft/tools/psychology, fast news, brand-deal money/contracts) and ~10% DealDock/behind-the-build; cap DM-only ideas at 1 in 12. Automated `dealdock_lint.py` enforces zero AI slop words, zero em-dashes/arrows/emoji bullets, zero forbidden claims, and zero subscription prices.
+- **Visual & brand rules (`rejected-and-preferences.md`):**
+  - **Always 4:5 (`1080x1350`)** unless explicitly requested otherwise (`custom_size_requested: true`).
+  - **Unbranded & faceless artwork:** No `DealDock` wordmark/logo on artwork, no floating `Example` labels (disclose `"Example"` / `"AI-generated scene"` in captions), no founder faces/hands, no Manta Scout character.
+  - **Palette:** DealDock orange `#FF7A1A` ONLY on product/feature posts (`is_product_post: true`), never on non-product posts; never yellow `#F9D84A`.
+  - **Distinct imagery:** Every carousel slide needs a distinct content-relevant subject; never repeat the same desk photo.
+  - **Built-in ImageGen only:** Never draw artwork with HTML/CSS/SVG/canvas/Pillow or paid APIs. `analyze_reference.py` is read-only.
 
-- Existing DealDock image workflow: Huashu Design (`3.5.0`), DealDock image-post router, and local `VIDEO EDITOR/tools/image-kit/`.
-- `NabilRFG12/Reverse-Engineer-anything` (REA) architecture: scouting, evidence collection (separating hard facts from hypotheses), clean-room specification, reconstruction, and verification loop.
-- See `skills/reg/references/architecture-study.md` for full details and adaptations.
+## Why Markdown (`.md`) over OG `.html` / `.xlsx` source files
 
-## Saved design references and image rules (Mode A)
+The Obsidian vault's original exports (`dealdock-instagram-research.html` 927 KB, `.xlsx` workbook, `.csv`) remain untouched in `D:\Documents\DeltaResearch\Delta Research\Instagram\Source files\`. REG stores the structured `.md` files in `references/dealdock/` because Markdown is compact, zero-noise, and directly readable by Codex without binary parsing.
 
-Raw screenshot files are unchanged under `private-references/designs/` (excluded from Git). `references/styles.json`, `style-recipes.md`, and `sources.json` contain portable recipes and provenance.
+## Git & Verification status
 
-| ID | Original image | What to preserve | Image requirement and kind |
-| --- | --- | --- | --- |
-| micro-doodle-photo | 01_micro-doodles-board.png | tactile photograph plus small interactive ink marks | required: actual content-related object photograph; sparse contextual doodles; not four-panel board |
-| editorial-cutout | 02_editorial-cutout.png | bold sans hierarchy, white space, oversized isolated diagonal cutout | required: original relevant object/equipment/faceless cutout; source seated figure/book not default |
-| newsprint-collage | 03_newsprint-cutout.png | faint print texture, bold stacked hierarchy, accent disk, paper-edge cutout | required: relevant monochrome object/illustration; source face/count/topic not default |
-| retro-editorial | 04_retro-editorial.png | heavy sans with thin italic serif, grainy monochrome, paired lower subjects | conditional: relevant object pairing/story scene; type-only valid if brief asks; source portraits not default |
-| jumbo-type | 05_jumbo-type.png | huge rounded letters, controlled tilts/overlap, cream/deep field | none: type is the hero; do not force a stock photo or copied CTA/part number |
-| cinematic-composite | 06_cinematic-composite.png | expressive type, dramatic original hero, coherent scene lighting/depth | required: relevant original photo composite; no automatic helmet/ocean/birds |
-| playful-display | 07_playful-type.png | wide heavy sculptural lettering, irregular baseline, dark field | optional: type-only or tiny meaning-bearing object illustration; no automatic cartoon eyes/mascot/orange |
-
-Three uninspected Instagram links are saved in `references/sources.json` (`DeFTomlkZyP`, `Db8y5rFAhT9`, `DdDrRzzCMBo`). Direct web access failed; do not invent unseen slides.
-
-## Typography references
-
-Five supplied screenshots are preserved at `private-references/fonts/` (`01_fun-fonts-overview.png`, `02_molen-friend-demo.png`, `03_aloha-nineties.png`, `04_lova-bold.png`, `05_mocka-labelled-specimen.png`). They are visual references only—no font binaries installed, no commercial licences verified. Do not claim an ImageGen raster proves a loaded font file.
-
-## Current authorisation and taste
-
-- Use **built-in ImageGen** for all actual artwork/edits/composites; no code-drawn HTML/CSS/SVG/canvas/Pillow artwork, paid-image API, or CLI fallback. `scripts/analyze_reference.py` uses Pillow purely read-only for measurements and visual diffing.
-- Saveable images; ordered Telegram album plus native review/change card when delivery is requested/standing-authorised, no ZIPs. Do not send anything during skill setup.
-- **Default 4:5 canvas rule:** All designs must stay **4:5 (`1080x1350`)** by default; only change dimensions/aspect ratio when the owner explicitly requests another size (`custom_size_requested: true` in `brief.json`).
-- **Taste modes in `prepare_plan.py`:**
-  - `reg-default`: No `DealDock` name/logo/watermark on art; no floating `Example` labels; faceless preference and non-product yellow/orange restrictions enforced.
-  - `clean-room-external`: Used when a user wants a faithful clean-room reproduction of an external reference image's style without DealDock-specific palette blocks—still strictly strips source headlines, brands, handles, watermarks, and unverified claims.
-- Sparse copy, expressive typography, context-relevant images. Distinct images per carousel slide; never repeat the same creator desk photo on every slide.
-- Whole-design favourites remain dormant for other posts unless explicitly requested.
-- A cover pick or explicit full-build instruction authorises the full planned build without another design question; new cover choice requests use four distinct options + numbered preview board (1–4). Never approve or publish for the owner.
-
-The prior five-slide video-reuse carousel is already complete (Telegram Review card 883, album 884–888). Do not resend or rebuild it as part of REG setup.
-
-## Implementation status and verification
-
-Implemented:
-- Skill entrypoint (`skills/reg/SKILL.md`), Codex UI metadata (`skills/reg/agents/openai.yaml`).
-- REA-for-Images protocol (`skills/reg/references/reverse-engineering-protocol.md`), custom style-spec schema (`skills/reg/references/style-spec-schema.json`), dual-mode brief schema (`skills/reg/references/brief-schema.json`), Mode A/B JSON examples (`skills/reg/references/examples/`), updated `visual-checks.md` and `architecture-study.md`.
-- Seven house style recipes (`styles.json`, `style-recipes.md`), `sources.json`, `typography.md`.
-- Read-only image analyzer, clean-room spec scaffolder, and `--compare` diff helper (`skills/reg/scripts/analyze_reference.py`).
-- Dual-mode brief validator & prompt builder (`skills/reg/scripts/prepare_plan.py`) supporting both `style_id` and custom `style_spec` / `style_spec_path`.
-- Style catalogue promoter (`skills/reg/scripts/catalogue_style.py`) to save verified reverse-engineered styles into `styles.json`.
-- Automated unit & CLI tests (`skills/reg/scripts/test_prepare_plan.py`).
-
-Verified on 13 December 2026:
-- `python -m unittest discover -s skills/reg/scripts -p "test_*.py" -v` — 15 tests ran and passed (`OK`).
-- Read-only smoke test of `analyze_reference.py` against `private-references/designs/02_editorial-cutout.png` — returned exact dimensions `[622, 745]`, clustered palette (`#FEFEFE`, `#151412`, `#7B7774`, `#E53B2D`, `#CDCBC9`, `#312F2D`), `near_white_share` `0.7702`, and 3x3 spatial activity grid.
-- Local Git repository initialized (`git init`) with remote `https://github.com/deviljitu1/REG.git`, with `.gitignore` excluding `.agents/`, `pyrefly.toml`, `private-references/`, `projects/`, and caches.
-
-Pending:
-- Link `skills/reg` into Codex (`.agents/skills/reg` for this repo and/or `%USERPROFILE%\.codex\skills\reg` globally — Windows junction creation requires running outside the sandbox).
+- Git remote: `https://github.com/deviljitu1/REG.git` (`main`). `.gitignore` excludes `.agents/`, `pyrefly.toml`, `private-references/`, `projects/`, and caches.
+- Smoke test sample generated under `projects/reg-smoke-test/` (`slide-01-v1.jpg`, `864x1152` `3:4` due to `generate_image` preset limit; documented honestly in `quality-review.md`).
+- Local discovery: `.agents/skills/reg` and `.agents/skills/reg-carousel` point to this checkout. Global skill links were not added. Raw images remain Git-ignored and must be restored separately on a fresh checkout.
+- Pending: commit & push integration updates to `https://github.com/deviljitu1/REG.git` when requested.

@@ -1,0 +1,79 @@
+{
+  "id": "red-cartoon-display",
+  "name": "Red cartoon display",
+  "origin": "reverse-engineered",
+  "source": {
+    "reference_file": "private-references/designs/08_red-cartoon-display.jpg",
+    "inspection_status": "visually inspected and measured on 2026-12-14",
+    "notes": "Owner supplied. Original image bytes retained; renamed descriptively. No source text imported."
+  },
+  "observed_evidence": {
+    "dimensions": [
+      720,
+      900
+    ],
+    "aspect_ratio": "4:5 (portrait)",
+    "visual_hierarchy": "Huge tightly stacked sans headline above a lower band of outlined illustrations; oval labels sit at the headline edges. White field and a very limited red/black palette.",
+    "medium_and_texture": "Flat red fills, black pen contours and sparse halftone dots; no photographic lighting.",
+    "measured_palette": [
+      {
+        "hex": "#F4F4F4",
+        "share": 0.6377
+      },
+      {
+        "hex": "#E4023E",
+        "share": 0.205
+      },
+      {
+        "hex": "#5B3B40",
+        "share": 0.0492
+      },
+      {
+        "hex": "#C9B6BB",
+        "share": 0.0489
+      },
+      {
+        "hex": "#900326",
+        "share": 0.0363
+      },
+      {
+        "hex": "#C62953",
+        "share": 0.0228
+      }
+    ],
+    "zone_balance": "Highest edge-activity cells: bottom-center (0.1851), mid-center (0.1545), mid-right (0.1456)",
+    "near_white_share": 0.6075
+  },
+  "image_policy": "optional",
+  "image_kinds": [
+    "type-led composition or original content-related object imagery when useful"
+  ],
+  "composition": "Huge tightly stacked sans headline above a lower band of outlined illustrations; oval labels sit at the headline edges. White field and a very limited red/black palette.",
+  "typography": {
+    "headline_anatomy": "Extra-heavy rounded grotesk, oversized mixed-case words, compact leading; small bold oval labels.",
+    "supporting_copy": "Short readable subordinate copy; use plain sans unless the observed serif or handwritten contrast is explicitly selected.",
+    "font_identity_verified": false
+  },
+  "palette": {
+    "background_role": "light field (mean luma 187.87)",
+    "text_role": "Dark ink on light fields or light ink on dark fields; preserve readable contrast.",
+    "accent_role": "Measured source colors are observations. Use output_palette for the DealDock adaptation.",
+    "examples": [
+      "#F4F4F4",
+      "#E4023E",
+      "#5B3B40",
+      "#C9B6BB",
+      "#900326",
+      "#C62953"
+    ]
+  },
+  "prompt_dna": "Combine monumental rounded lettering with a few original object illustrations in black contour and red fill. Preserve ample white around the outer silhouette.",
+  "do_not_copy": "Exclude all source headlines, body copy, claims, numbers, brands, logos, handles, QR codes, contacts, faces, characters, mascots, watermarks, UI chrome and promotion. The source cartoon animals are not reusable characters. Use original faceless object illustrations; remove source labels, credits and arrow marks.",
+  "reference_scope": "single-image",
+  "adaptation_notes": "The source cartoon animals are not reusable characters. Use original faceless object illustrations; remove source labels, credits and arrow marks.",
+  "output_palette": [
+    "#F5F5F2",
+    "#151515",
+    "#D6003C"
+  ]
+}

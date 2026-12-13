@@ -1,42 +1,41 @@
-# REG (Reverse Engineer Graphics)
+# REG — DealDock Content & Visual Design Skill
 
-An **image-design equivalent of [Reverse Engineer Anything (REA)](https://github.com/NabilRFG12/Reverse-Engineer-anything)** built for **OpenAI Codex (`$reg`)**. It combines DealDock's own saved visual styles **with** an evidence-first, clean-room pipeline to reverse-engineer and regenerate *any* user-supplied image style.
+A **DealDock-only** content and **4:5 (`1080x1350`)** image-design skill for **OpenAI Codex (`$reg`)**, adapting the evidence-first, clean-room methodology of [Reverse Engineer Anything (REA)](https://github.com/NabilRFG12/Reverse-Engineer-anything) to social graphics and carousels.
 
-## Dual Capabilities
+## What REG Does for DealDock
 
-1. **Mode A — REG's Own Saved Styles:** Seven curated house visual treatments (`micro-doodle-photo`, `editorial-cutout`, `newsprint-collage`, `retro-editorial`, `jumbo-type`, `cinematic-composite`, `playful-display`) paired with the owner's typography taste pool.
-2. **Mode B — Reverse-Engineer Any Supplied Image:** Pass any reference screenshot through REG's 5-phase REA-for-Images loop:
-   - **Phase 1 (Scout & Measure):** `scripts/analyze_reference.py` extracts native dimensions, aspect ratio, dominant hex palette, luminance spread, and a 3x3 spatial activity grid.
-   - **Phase 2 (Visual Deconstruction):** Separate observed pixel/layout/type facts from design hypotheses.
-   - **Phase 3 (Clean-Room Spec):** Scaffold and complete a validated `style-spec.json` (`references/style-spec-schema.json`) that keeps visual grammar while stripping source text, logos, handles, faces, and watermarks (`do_not_copy`). Optionally promote it into `references/styles.json` via `scripts/catalogue_style.py`.
-   - **Phase 4 (Regenerate):** `scripts/prepare_plan.py` combines either a saved `style_id` or custom `style_spec` / `style_spec_path` with a new content brief (`reg-default` or `clean-room-external` taste mode) for built-in ImageGen.
-   - **Phase 5 (Verify & Diff):** `scripts/analyze_reference.py --compare` + `references/visual-checks.md` verify dimensions, palette distance, whitespace balance, and zero clean-room leakage.
+1. **DealDock Content & Claims Engine (`references/dealdock/`):**
+   - Grounded in DealDock's live pilot truth (`offer-and-claims.md`, `product/workflow-and-functionality-review.md`, `product/DealDock_Product_PRD.md`), voice (`brand-voice.md`), audience (`audience.md`), content pillars (`pillars.md`), anti-AI-slop rules (`anti-ai-slop.md`), 4:5 carousel playbook (`viral-human-playbook.md`), dated owner preferences (`rejected-and-preferences.md`), and **DeltaResearch Obsidian research** (`obsidian/`).
+   - `scripts/dealdock_lint.py` automatically blocks AI-slop tells, em-dashes, emoji bullets, forbidden claims (`scam detection`, `coming soon`, `auto-send`), subscription prices, `DealDock` on-art text, and orange/yellow accents on non-product posts.
+2. **Mode A — REG's Saved Styles:** 22 catalogued treatments: the original seven, seven added single-image references, and eight multi-panel layout boards. Use saved whole-design styles only on explicit owner selection. [Added owner recipes](skills/reg/references/owner-design-recipes.md) describe the new visual systems; [the rename index](skills/reg/references/design-reference-index.json) preserves original filenames and image hashes.
+3. **Mode B — Reverse-Engineer Any Supplied Style:** Pass any reference image through REG's 5-phase REA-for-Images loop:
+   - **Scout & Measure:** `scripts/analyze_reference.py` extracts dimensions, aspect ratio, dominant hex palette, luminance, and a 3x3 spatial activity grid.
+   - **Visual Deconstruction & Clean-Room Spec:** Scaffold and complete a validated `style-spec.json` (`references/style-spec-schema.json`) while stripping source text, brands, handles, faces, and watermarks (`do_not_copy`). Optionally promote into `references/styles.json` with `scripts/catalogue_style.py`.
+   - **Prompt Prep & Regeneration:** `scripts/prepare_plan.py` locks **4:5 (`1080x1350`)** by default, runs `dealdock_lint.py`, and generates ImageGen prompts.
+   - **Verify & Diff:** `scripts/analyze_reference.py --compare` + `references/visual-checks.md`.
+4. **REG Carousel (`$reg-carousel`):** Dedicated [carousel skill](skills/reg-carousel/SKILL.md) and [shared design workflow](skills/reg/references/carousel-design.md) for reference intake, cover/body layouts, distinct slide visuals and ordered review. The planner supports slide roles, selected board panels and `approved_cover_path` for cover-to-body consistency. A style board is not a confirmed source carousel sequence.
 
 ## Using with Codex (`$reg`)
 
-Codex discovers skills from `.agents/skills/` inside the active repository or from `$HOME/.codex/skills/` globally (`SKILL.md` + `agents/openai.yaml`). Keep this repository on disk and link `skills/reg`—never copy detached files, so relative references and `private-references/` stay connected:
+Codex discovers skills from `.agents/skills/` inside the active repository or `$HOME/.codex/skills/` globally (`SKILL.md` + `agents/openai.yaml`). Keep this repository on disk and link `skills/reg`:
 
-* **Repo-local Codex discovery** (link `.agents/skills/reg`, gitignored):
-  * Windows PowerShell: `New-Item -ItemType Directory -Force .agents\skills | Out-Null; New-Item -ItemType Junction -Path .agents\skills\reg -Target "$PWD\skills\reg"`
-* **Global Codex discovery** (use `$reg` from any workspace, such as the DealDock repo):
+* **Global Codex discovery** (recommended so `$reg` works from any repo):
   * Windows PowerShell: `New-Item -ItemType Directory -Force "$env:USERPROFILE\.codex\skills" | Out-Null; New-Item -ItemType Junction -Path "$env:USERPROFILE\.codex\skills\reg" -Target "C:\Users\Nahush Patel\Desktop\REG\skills\reg"`
   * macOS / Linux: `mkdir -p "$HOME/.codex/skills" && ln -s "$PWD/skills/reg" "$HOME/.codex/skills/reg"`
+* **Repo-local Codex discovery** (`.agents/` is gitignored):
+  * Windows PowerShell: `New-Item -ItemType Directory -Force .agents\skills | Out-Null; New-Item -ItemType Junction -Path .agents\skills\reg -Target "$PWD\skills\reg"`
 
-Invoke with `$reg` in Codex. Actual artwork uses Codex's built-in ImageGen (`SKILL.md` forbids code-drawn HTML/CSS/SVG/canvas/Pillow artwork). `analyze_reference.py` only inspects images read-only.
+Actual artwork uses built-in ImageGen (`SKILL.md` forbids code-drawn HTML/CSS/SVG/canvas/Pillow artwork). `analyze_reference.py` only inspects images read-only.
 
 ## Structure
 
 - `skills/reg/SKILL.md`: Codex skill entrypoint (`$reg`).
-- `skills/reg/agents/openai.yaml`: Codex UI metadata (`display_name`, `short_description`, `default_prompt`).
-- `skills/reg/references/`: reverse-engineering protocol, style-spec & brief schemas, Mode A/B JSON examples (`examples/`), seven house recipes, font notes, source records, visual QA checks, and architecture study.
-- `skills/reg/scripts/analyze_reference.py`: read-only Pillow analyzer, clean-room spec scaffolder, and reference-vs-generated diff helper.
-- `skills/reg/scripts/prepare_plan.py`: dual-mode brief validator and ImageGen prompt builder (no image rendering or external API calls).
-- `skills/reg/scripts/catalogue_style.py`: validates and promotes a reverse-engineered `style-spec.json` into `references/styles.json`.
-- `skills/reg/scripts/test_prepare_plan.py`: automated unit & CLI tests.
-- `private-references/designs/`: seven owner-supplied design screenshots, saved locally and excluded from Git.
-- `private-references/fonts/`: five font reference screenshots, saved locally and excluded from Git (no font binaries installed).
-- `projects/`: local work and validation output, excluded from Git.
+- `skills/reg-carousel/SKILL.md`: carousel-specific entrypoint (`$reg-carousel`), installed alongside `reg`.
+- `skills/reg/agents/openai.yaml`: Codex UI metadata.
+- `skills/reg/references/dealdock/`: DealDock brand, claims, voice, anti-AI-slop, carousel playbook, Obsidian research (`obsidian/`), and app docs (`product/`).
+- `skills/reg/references/`: reverse-engineering protocol, schemas, examples, 7 house recipes, typography notes, sources, visual checks, and architecture study.
+- `skills/reg/references/style-specs/`: full measured specs for 15 added references; carousel design and owner recipe guides are linked from the skill.
+- `skills/reg/scripts/`: `analyze_reference.py`, `prepare_plan.py`, `dealdock_lint.py`, `catalogue_style.py`, `test_prepare_plan.py`.
+- `private-references/` & `projects/`: local raw screenshots and generated work, excluded from Git.
 
-## GitHub preparation
-
-The skill and documentation are prepared locally; `.gitignore` excludes `.agents/`, `private-references/`, `projects/`, credentials, and caches. No screenshots, generated client work, credentials, or font binaries are staged for upload. See `skills/reg/references/architecture-study.md` for studied sources and adaptations.
+Both skill entrypoints are linked under this repository's `.agents/skills/` for local Codex discovery. To install globally, link both skill folders side by side. Raw reference images remain local and Git-ignored: a fresh checkout needs those images restored at the catalogue paths before close matching.
