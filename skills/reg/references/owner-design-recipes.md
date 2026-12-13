@@ -1,6 +1,6 @@
 # Added owner design references
 
-Visually inspected 14 December 2026. Read the chosen image and full style spec before use. These references do not supply topics, hooks, claims, scripts or CTAs. Saved whole-design styles are used on explicit owner request.
+Visually inspected 14 December 2026. Read the chosen image and full style spec before use. These references do not supply topics, hooks, claims, scripts or CTAs. Latest owner update: choose/reuse suitable saved REG styles for DealDock, attaching their actual reference images; no fresh/unregistered directions.
 
 The eight files under `private-references/designs/carousel/` are multi-panel boards. They provide layout families, not verified original slide order. Never render a whole board as one final slide.
 
@@ -101,7 +101,7 @@ The eight files under `private-references/designs/carousel/` are multi-panel boa
 - Layout: Six-panel 2-column by 3-row style board alternating warm cream and saturated accent fields. Giant compressed/rounded display headlines mix with object cutouts, simple graphic bursts and sparse small copy.
 - Typography: Very heavy rounded or compressed display for short headings; neutral bold sans support with occasional italic detail.
 - Treatment: Flat cream/accent blocks, crisp photographic object cutouts, sparse hand marks and mild paper texture.
-- Adaptation: Source orange is allowed only for product posts; default adaptation uses cobalt. Omit copied promotion, discounts, dates, contact details, human faces/hands and all source claims.
+- Adaptation: Use a neutral-led palette with subtle brand-orange details or pale peach tints; avoid a saturated orange full field. Omit copied promotion, discounts, dates, contact details, human faces/hands and all source claims.
 
 ## Photographic editorial series (`photographic-editorial-series`)
 
@@ -110,7 +110,7 @@ The eight files under `private-references/designs/carousel/` are multi-panel boa
 - Layout: Nine-panel 3-by-3 social-grid board mixing full-bleed photographic scenes, monochrome documentary crops, isolated everyday objects and large headlines. Fine grids and small caption bands recur selectively.
 - Typography: Heavy straightforward sans headings, occasional monospaced note text and compact caption treatments.
 - Treatment: Tactile documentary photography, selective monochrome, directional shadows, paper notes and lightly overlaid graphic grids.
-- Adaptation: Board order is not a swipe sequence. Remove source brands, logos, prices, promotion and grid-selection dots. Substitute objects/environments for identifiable people, faces and hands; swap orange fields on non-product posts.
+- Adaptation: Board order is not a swipe sequence. Remove source brands, logos, prices, promotion and grid-selection dots. Substitute objects/environments for identifiable people, faces and hands; soften saturated orange fields into pale peach/neutral mixes with small brand-orange accents.
 
 ## Red and white explainer (`red-white-explainer`)
 

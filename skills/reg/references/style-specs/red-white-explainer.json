@@ -75,7 +75,9 @@
     "#D7082E",
     "#FBFBF5",
     "#151515",
-    "#DCD5C4"
+    "#DCD5C4",
+    "#F2D5C3",
+    "#FF7A1A"
   ],
   "reference_panels": {
     "cover": "row 1, column 1: white field and strong upper-left title",
@@ -90,7 +92,7 @@
       "cover": "Short first-read headline, strongest relevant visual and generous breathing room.",
       "second-cover": "A self-contained second entry point; preserve type system and change the visual.",
       "content": "One teaching point with its own meaningful visual or clear type-led layout.",
-      "proof": "A source-labelled fact, verified artifact or clearly illustrative diagram; no fabricated metric.",
+      "proof": "A verified fact, artifact or clearly illustrative diagram; no fabricated metric. Keep source attribution in caption/research notes, never on artwork.",
       "utility": "A legible checklist, comparison or decision aid generated fresh from the research.",
       "close": "One concise content-appropriate CTA; no copied source offer or unshipped product claim."
     }

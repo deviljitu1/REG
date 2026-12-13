@@ -1,4 +1,4 @@
 interface:
   display_name: "REG (DealDock)"
   short_description: "DealDock content, single posts and 4:5 carousel design"
-  default_prompt: "Use $reg to create DealDock-compliant 4:5 social content and artwork using REG's saved styles or by reverse-engineering a supplied reference image."
+  default_prompt: "Use $reg to create DealDock content and 4:5 artwork strictly from saved REG styles and their actual owner-supplied reference images. Never use outside or independently invented designs."

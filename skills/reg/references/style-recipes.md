@@ -60,10 +60,10 @@ Use surreal scale only if it improves the idea. The source helmet/ocean/birds ar
 
 **Image optional.** Huge wide heavy letters and an irregular baseline carry most of the composition. A tiny integrated illustration is useful only when it carries the approved point. A type-only result is equally valid. Keep supporting copy small in quantity and plain in form.
 
-Source eyes/face and orange fill are optional visual features of that example, not a change to DealDock's current faceless/non-product colour rules. Adapt the letter anatomy and energetic arrangement with the permitted palette. Do not turn it into a recurring mascot.
+Source eyes/face and orange fill are optional visual features of that example, not a change to DealDock's current faceless/subtle-brand-color rules. Adapt the letter anatomy and energetic arrangement with the permitted palette. Do not turn it into a recurring mascot.
 
 ## Typography, palette and series fidelity
 
 Headlines may be experimental; body copy stays readable. Saved font screenshots are candidates, not proof of an exact loaded font. Lock a small type system per carousel. Change photos and slide compositions while retaining the chosen treatment. Use coordinated background variants when the owner requests them; exact same background on every slide is not required for consistency.
 
-A five-slide count was the owner's selection for the completed video-reuse carousel, not a permanent rule for every future piece. The current brief determines length. Saved whole-design styles are reused for another post only on explicit owner request.
+Owner update, 14 December 2026: default carousels contain 4–5 slides total, including cover and close. More than five requires an explicit request, for both content drafts and artwork. Reference-board size does not determine carousel length. Latest owner update: all DealDock designs use saved REG catalogue styles and actual reference images. Select by content when no style is specified; no fresh/unregistered fallback.

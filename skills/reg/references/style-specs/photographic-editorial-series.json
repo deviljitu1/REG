@@ -68,14 +68,16 @@
     ]
   },
   "prompt_dna": "Create a varied photographic editorial series: alternate content-related object scenes, documentary-feeling faceless environments and sparse statement slides. Consistency comes from type and contrast, not repeating the same photo.",
-  "do_not_copy": "Exclude all source headlines, body copy, claims, numbers, brands, logos, handles, QR codes, contacts, faces, characters, mascots, watermarks, UI chrome and promotion. Board order is not a swipe sequence. Remove source brands, logos, prices, promotion and grid-selection dots. Substitute objects/environments for identifiable people, faces and hands; swap orange fields on non-product posts.",
+  "do_not_copy": "Exclude all source headlines, body copy, claims, numbers, brands, logos, handles, QR codes, contacts, faces, characters, mascots, watermarks, UI chrome and promotion. Board order is not a swipe sequence. Remove source brands, logos, prices, promotion and grid-selection dots. Substitute objects/environments for identifiable people, faces and hands; soften saturated orange fields into pale peach/neutral mixes with small brand-orange accents.",
   "reference_scope": "style-board",
-  "adaptation_notes": "Board order is not a swipe sequence. Remove source brands, logos, prices, promotion and grid-selection dots. Substitute objects/environments for identifiable people, faces and hands; swap orange fields on non-product posts.",
+  "adaptation_notes": "Board order is not a swipe sequence. Remove source brands, logos, prices, promotion and grid-selection dots. Substitute objects/environments for identifiable people, faces and hands; soften saturated orange fields into pale peach/neutral mixes with small brand-orange accents.",
   "output_palette": [
     "#F5F0E7",
     "#161616",
     "#2C6681",
-    "#A94664"
+    "#A94664",
+    "#F2D5C3",
+    "#FF7A1A"
   ],
   "reference_panels": {
     "cover": "row 1, column 2: sparse scene with large upper headline",
@@ -90,7 +92,7 @@
       "cover": "Short first-read headline, strongest relevant visual and generous breathing room.",
       "second-cover": "A self-contained second entry point; preserve type system and change the visual.",
       "content": "One teaching point with its own meaningful visual or clear type-led layout.",
-      "proof": "A source-labelled fact, verified artifact or clearly illustrative diagram; no fabricated metric.",
+      "proof": "A verified fact, artifact or clearly illustrative diagram; no fabricated metric. Keep source attribution in caption/research notes, never on artwork.",
       "utility": "A legible checklist, comparison or decision aid generated fresh from the research.",
       "close": "One concise content-appropriate CTA; no copied source offer or unshipped product claim."
     }

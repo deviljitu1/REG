@@ -18,7 +18,8 @@ REG combines:
 - Original/new names, SHA-256 and dimensions: `skills/reg/references/design-reference-index.json`. All 15 hashes were checked after renaming.
 - Measured full specs: `skills/reg/references/style-specs/`; readable design-only recipes: `skills/reg/references/owner-design-recipes.md`. Source text/claims are not imported as content.
 - Boards supply layout families; they do not prove original swipe order. The new brief determines slide count and sequencing.
-- Validation: 20 unit tests pass, both skill entrypoints validate, all 15 full specs validate against their JSON schema, and all 22 saved-style briefs prepare successfully.
+- Latest carousel-length rule: default to 4–5 slides total, including cover and close. More than five content sections or image slides requires an explicit owner request (`more_slides_requested: true`). This applies before design too; shared validator: `prepare_plan.validate_slide_count`.
+- Validation: 25 unit tests pass, both skill entrypoints validate, all 15 full specs validate against their JSON schema, and all 22 saved-style briefs prepare successfully.
 - The earlier audit's unresolved issues are documented in local `projects/reference-intake/audit-findings.md`: leftover sample wording/stale workflow references and incomplete linter enforcement. Do not claim the whole knowledge pack is research-only or comprehensively validated.
 
 ## DealDock product & content rules (summary)
@@ -29,7 +30,7 @@ REG combines:
 - **Visual & brand rules (`rejected-and-preferences.md`):**
   - **Always 4:5 (`1080x1350`)** unless explicitly requested otherwise (`custom_size_requested: true`).
   - **Unbranded & faceless artwork:** No `DealDock` wordmark/logo on artwork, no floating `Example` labels (disclose `"Example"` / `"AI-generated scene"` in captions), no founder faces/hands, no Manta Scout character.
-  - **Palette:** DealDock orange `#FF7A1A` ONLY on product/feature posts (`is_product_post: true`), never on non-product posts; never yellow `#F9D84A`.
+  - **Palette:** Use restrained DealDock orange `#FF7A1A` accents or pale peach/neutral mixes across content, adapted to the style. Avoid saturated full orange fields; never yellow `#F9D84A`. No source names/citations on artwork; keep sources in captions/research notes (owner update, 14 Dec 2026).
   - **Distinct imagery:** Every carousel slide needs a distinct content-relevant subject; never repeat the same desk photo.
   - **Built-in ImageGen only:** Never draw artwork with HTML/CSS/SVG/canvas/Pillow or paid APIs. `analyze_reference.py` is read-only.
 
@@ -43,3 +44,7 @@ The Obsidian vault's original exports (`dealdock-instagram-research.html` 927 KB
 - Smoke test sample generated under `projects/reg-smoke-test/` (`slide-01-v1.jpg`, `864x1152` `3:4` due to `generate_image` preset limit; documented honestly in `quality-review.md`).
 - Local discovery: `.agents/skills/reg` and `.agents/skills/reg-carousel` point to this checkout. Global skill links were not added. Raw images remain Git-ignored and must be restored separately on a fresh checkout.
 - Pending: commit & push integration updates to `https://github.com/deviljitu1/REG.git` when requested.
+
+Palette clarification (14 Dec 2026): other coordinated colors may lead when they suit the design. DealDock orange is an optional restrained accent or tint, not mandatory on every slide. Keep the overall series and brand tone consistent.
+
+Latest design-source rule (14 Dec 2026): all DealDock designs use saved REG catalogue styles and their actual reference images. Select a suitable catalogue style when none is specified. No fresh/unregistered fallback; add new owner references to REG before generation. This supersedes earlier explicit-only reuse/fresh-direction guidance.

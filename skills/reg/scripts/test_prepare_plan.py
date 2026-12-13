@@ -6,12 +6,13 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from PIL import Image
 
 from analyze_reference import analyze_image, compare_images, scaffold_style_spec
 from catalogue_style import promote_style
-from prepare_plan import REPO, SKILL, prepare
+from prepare_plan import REPO, SKILL, prepare, validate_slide_count
 
 SAMPLE_REF = REPO / 'private-references/designs/02_editorial-cutout.png'
 SCRIPTS_DIR = SKILL / 'scripts'
@@ -31,7 +32,7 @@ class PlanTests(unittest.TestCase):
 
     def custom_spec(self, reference_file='private-references/designs/02_editorial-cutout.png'):
         return {
-            'id': 'custom-poster',
+            'id': 'editorial-cutout',
             'name': 'Custom Poster Style',
             'origin': 'reverse-engineered',
             'source': {
@@ -80,8 +81,10 @@ class PlanTests(unittest.TestCase):
         self.assertEqual(len(house_plan['slides']), 2)
 
         spec_path = SKILL / 'references/examples/reverse-engineered-spec.example.json'
+        registered_spec = json.loads(spec_path.read_text(encoding='utf-8'))
+        registered_spec['id'] = 'editorial-cutout'
         rev_plan = prepare({
-            'style_spec_path': str(spec_path),
+            'style_spec': registered_spec,
             'taste_mode': 'clean-room-external',
             'canvas': {'width': 1080, 'height': 1350},
             'slides': [{
@@ -151,16 +154,38 @@ class PlanTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Approved cover image missing'):
             prepare(brief)
 
+    def test_more_than_five_slides_needs_explicit_request(self):
+        brief = self.brief()
+        brief['slides'] = [
+            {**brief['slides'][0], 'image_description': f'Original content-related object number {i}.'}
+            for i in range(6)
+        ]
+        with self.assertRaisesRegex(ValueError, 'explicit user request'):
+            prepare(brief)
+        brief['more_slides_requested'] = True
+        self.assertEqual(len(prepare(brief)['slides']), 6)
+        brief['more_slides_requested'] = 'yes'
+        with self.assertRaisesRegex(ValueError, 'must be a boolean'):
+            prepare(brief)
+
+    def test_content_only_count_gate_needs_no_design_reference(self):
+        for count in (4, 5):
+            validate_slide_count([{'headline': 'Draft content'} for _ in range(count)])
+        with self.assertRaisesRegex(ValueError, 'including content-only drafts'):
+            validate_slide_count([{'headline': 'Draft content'} for _ in range(7)])
+        validate_slide_count([{'headline': 'Draft content'} for _ in range(7)], True)
+
     def test_board_without_panel_selection_is_rejected(self):
         spec = self.custom_spec()
         spec['reference_scope'] = 'style-board'
         brief = self.brief()
         brief.pop('style_id')
         brief['style_spec'] = spec
-        with self.assertRaisesRegex(ValueError, 'choose reference_panel'):
-            prepare(brief)
-        brief['slides'][0]['reference_panel'] = 'row 1, column 1: single object-led panel'
-        result = prepare(brief)
+        with patch('prepare_plan._resolve_style', return_value=(spec, SAMPLE_REF, 'reg-house')):
+            with self.assertRaisesRegex(ValueError, 'choose reference_panel'):
+                prepare(brief)
+            brief['slides'][0]['reference_panel'] = 'row 1, column 1: single object-led panel'
+            result = prepare(brief)
         self.assertIn('row 1, column 1', result['slides'][0]['prompt'])
 
     def test_catalogued_specs_retain_full_visual_system(self):
@@ -195,7 +220,7 @@ class PlanTests(unittest.TestCase):
             }],
         }
         result = prepare(brief)
-        self.assertEqual(result['style_id'], 'custom-poster')
+        self.assertEqual(result['style_id'], 'editorial-cutout')
         self.assertEqual(result['style_origin'], 'reverse-engineered')
         self.assertEqual(result['taste_mode'], 'clean-room-external')
         self.assertIn('External style-match mode', result['slides'][0]['prompt'])
@@ -221,7 +246,30 @@ class PlanTests(unittest.TestCase):
             spec['prompt_dna'] = 'Crisp editorial cutout with sharp directional shadow.'
             spec_path.write_text(json.dumps(spec), encoding='utf-8')
             result = prepare(brief)
-            self.assertEqual(result['style_id'], 'custom-poster')
+            self.assertEqual(result['style_id'], 'editorial-cutout')
+
+    def test_unregistered_design_or_replaced_reference_is_rejected(self):
+        spec = self.custom_spec()
+        spec['id'] = 'fresh-unregistered-direction'
+        brief = self.brief()
+        brief.pop('style_id')
+        brief['style_spec'] = spec
+        with self.assertRaisesRegex(ValueError, 'REG catalogue styles only'):
+            prepare(brief)
+        spec['id'] = 'editorial-cutout'
+        spec['source']['reference_file'] = 'private-references/designs/05_jumbo-type.png'
+        with self.assertRaisesRegex(ValueError, 'does not match'):
+            prepare(brief)
+
+    def test_registered_spec_cannot_replace_the_canonical_design_recipe(self):
+        spec = self.custom_spec()
+        spec['prompt_dna'] = 'Invent a completely different unrelated design.'
+        brief = self.brief()
+        brief.pop('style_id')
+        brief['style_spec'] = spec
+        result = prepare(brief)
+        self.assertNotIn(spec['prompt_dna'], result['slides'][0]['prompt'])
+        self.assertIn('REG catalogue design only', result['slides'][0]['prompt'])
 
     def test_multiple_style_selectors_rejected(self):
         brief = self.brief()
@@ -252,7 +300,7 @@ class PlanTests(unittest.TestCase):
         self.assertEqual(allowed['requested_canvas'], {'width': 1080, 'height': 1080})
         self.assertIn('explicitly requested custom size', allowed['slides'][0]['prompt'])
 
-    def test_dealdock_lint_enforces_slop_claims_prices_and_product_orange(self):
+    def test_dealdock_lint_enforces_copy_and_restrained_brand_backgrounds(self):
         # Banned AI slop word
         bad_slop = self.brief()
         bad_slop['slides'][0]['headline'] = 'Unlock more brand deals'
@@ -277,7 +325,7 @@ class PlanTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             prepare(bad_price)
 
-        # Orange #FF7A1A blocked on non-product posts, allowed when is_product_post=True
+        # Saturated orange is not a full-canvas field, for either content type.
         non_product = self.brief()
         non_product['slides'][0]['background'] = '#FF7A1A'
         with self.assertRaises(ValueError):
@@ -287,9 +335,27 @@ class PlanTests(unittest.TestCase):
         product_post['is_product_post'] = True
         product_post['pillar'] = 'dealdock-build'
         product_post['slides'][0]['background'] = '#FF7A1A'
+        with self.assertRaises(ValueError):
+            prepare(product_post)
+        product_post['slides'][0]['background'] = '#F2D5C3'
         result = prepare(product_post)
         self.assertTrue(result['is_product_post'])
-        self.assertIn('DealDock orange (#FF7A1A) accent is permitted', result['slides'][0]['prompt'])
+        self.assertIn('small accents or pale peach tints', result['slides'][0]['prompt'])
+        non_product['slides'][0]['background'] = '#F2D5C3'
+        result = prepare(non_product)
+        self.assertIn('subtle brand-orange accents and pale tints are permitted', result['slides'][0]['prompt'])
+
+    def test_source_attribution_stays_off_artwork_in_both_modes(self):
+        for mode in ('reg-default', 'clean-room-external'):
+            for footer in ('Source: FTC', 'Sources: research report', 'References: report link'):
+                brief = self.brief()
+                brief['taste_mode'] = mode
+                brief['slides'][0]['body'] = footer
+                with self.assertRaisesRegex(ValueError, 'never on artwork'):
+                    prepare(brief)
+        brief = self.brief()
+        result = prepare(brief)
+        self.assertIn('No source names, citations', result['slides'][0]['prompt'])
 
 
 class AnalyzerAndCatalogueTests(unittest.TestCase):
@@ -321,7 +387,7 @@ class AnalyzerAndCatalogueTests(unittest.TestCase):
                     str(SCRIPTS_DIR / 'analyze_reference.py'),
                     str(SAMPLE_REF),
                     '--scaffold', str(spec_path),
-                    '--id', 'cli-style',
+                    '--id', 'editorial-cutout',
                     '--name', 'CLI Style',
                 ],
                 check=True,
@@ -363,7 +429,7 @@ class AnalyzerAndCatalogueTests(unittest.TestCase):
                 text=True,
             )
             prompts = json.loads(prompts_path.read_text(encoding='utf-8'))
-            self.assertEqual(prompts['style_id'], 'cli-style')
+            self.assertEqual(prompts['style_id'], 'editorial-cutout')
             self.assertEqual(prompts['style_origin'], 'reverse-engineered')
 
     def test_promote_style_into_catalogue_and_reject_duplicate(self):

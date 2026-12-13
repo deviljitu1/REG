@@ -6,7 +6,7 @@ A **DealDock-only** content and **4:5 (`1080x1350`)** image-design skill for **O
 
 1. **DealDock Content & Claims Engine (`references/dealdock/`):**
    - Grounded in DealDock's live pilot truth (`offer-and-claims.md`, `product/workflow-and-functionality-review.md`, `product/DealDock_Product_PRD.md`), voice (`brand-voice.md`), audience (`audience.md`), content pillars (`pillars.md`), anti-AI-slop rules (`anti-ai-slop.md`), 4:5 carousel playbook (`viral-human-playbook.md`), dated owner preferences (`rejected-and-preferences.md`), and **DeltaResearch Obsidian research** (`obsidian/`).
-   - `scripts/dealdock_lint.py` automatically blocks AI-slop tells, em-dashes, emoji bullets, forbidden claims (`scam detection`, `coming soon`, `auto-send`), subscription prices, `DealDock` on-art text, and orange/yellow accents on non-product posts.
+   - `scripts/dealdock_lint.py` automatically blocks AI-slop tells, em-dashes, emoji bullets, forbidden claims (`scam detection`, `coming soon`, `auto-send`), subscription prices, `DealDock` on-art text, explicit source-attribution labels, and saturated orange/yellow full-canvas backgrounds. Brand orange is now used subtly across content through small accents or pale peach/neutral mixes; source attribution belongs in captions/research notes only.
 2. **Mode A — REG's Saved Styles:** 22 catalogued treatments: the original seven, seven added single-image references, and eight multi-panel layout boards. Use saved whole-design styles only on explicit owner selection. [Added owner recipes](skills/reg/references/owner-design-recipes.md) describe the new visual systems; [the rename index](skills/reg/references/design-reference-index.json) preserves original filenames and image hashes.
 3. **Mode B — Reverse-Engineer Any Supplied Style:** Pass any reference image through REG's 5-phase REA-for-Images loop:
    - **Scout & Measure:** `scripts/analyze_reference.py` extracts dimensions, aspect ratio, dominant hex palette, luminance, and a 3x3 spatial activity grid.
@@ -14,6 +14,8 @@ A **DealDock-only** content and **4:5 (`1080x1350`)** image-design skill for **O
    - **Prompt Prep & Regeneration:** `scripts/prepare_plan.py` locks **4:5 (`1080x1350`)** by default, runs `dealdock_lint.py`, and generates ImageGen prompts.
    - **Verify & Diff:** `scripts/analyze_reference.py --compare` + `references/visual-checks.md`.
 4. **REG Carousel (`$reg-carousel`):** Dedicated [carousel skill](skills/reg-carousel/SKILL.md) and [shared design workflow](skills/reg/references/carousel-design.md) for reference intake, cover/body layouts, distinct slide visuals and ordered review. The planner supports slide roles, selected board panels and `approved_cover_path` for cover-to-body consistency. A style board is not a confirmed source carousel sequence.
+
+Carousel content and artwork default to **4–5 slides total**, including cover and close. More than five requires an explicit user request (`more_slides_requested: true`). The shared `prepare_plan.validate_slide_count` helper also checks content-only drafts before any design is selected.
 
 ## Using with Codex (`$reg`)
 
@@ -39,3 +41,7 @@ Actual artwork uses built-in ImageGen (`SKILL.md` forbids code-drawn HTML/CSS/SV
 - `private-references/` & `projects/`: local raw screenshots and generated work, excluded from Git.
 
 Both skill entrypoints are linked under this repository's `.agents/skills/` for local Codex discovery. To install globally, link both skill folders side by side. Raw reference images remain local and Git-ignored: a fresh checkout needs those images restored at the catalogue paths before close matching.
+
+Palette clarification (14 Dec 2026): other coordinated colors may lead when they suit the design. DealDock orange is an optional restrained accent or tint, not mandatory on every slide. Keep the overall series and brand tone consistent.
+
+Latest design-source rule (14 Dec 2026): all DealDock designs use saved REG catalogue styles and their actual reference images. Select a suitable catalogue style when none is specified. No fresh/unregistered fallback; add new owner references to REG before generation. This supersedes earlier explicit-only reuse/fresh-direction guidance.

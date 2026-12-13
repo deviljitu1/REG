@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 import re
 
-from dealdock_lint import lint_dealdock_slide
+from dealdock_lint import lint_dealdock_slide, lint_on_art_sources
 
 SKILL = Path(__file__).resolve().parents[1]
 REPO = SKILL.parents[1]
@@ -98,6 +98,7 @@ def _resolve_style(brief: dict, base_dir: Path | None = None) -> tuple[dict, Pat
         if not style:
             raise ValueError('Select one known REG style_id.')
         ref_path = REPO / style['reference_file']
+        _require_owner_reference(ref_path)
         if not ref_path.is_file():
             raise ValueError('Restore the owner reference at ' + style['reference_file'] + ' before close matching.')
         return style, ref_path, 'reg-house'
@@ -111,28 +112,50 @@ def _resolve_style(brief: dict, base_dir: Path | None = None) -> tuple[dict, Pat
             raise ValueError(f'style_spec_path not found: {raw_spec_path}')
         spec = json.loads(spec_path.read_text(encoding='utf-8-sig'))
         validated, ref_path = _validate_style_spec(spec, base_dir=spec_path.parent)
-        return validated, ref_path, 'reverse-engineered'
+        return _registered_spec_style(validated, ref_path)
 
     validated, ref_path = _validate_style_spec(brief['style_spec'], base_dir=base_dir)
-    return validated, ref_path, 'reverse-engineered'
+    return _registered_spec_style(validated, ref_path)
+
+
+def _registered_spec_style(spec: dict, reference: Path) -> tuple[dict, Path, str]:
+    """Specs may select a registered style, never bypass its canonical recipe/reference."""
+    styles = json.loads((SKILL / 'references/styles.json').read_text(encoding='utf-8'))['styles']
+    saved = next((s for s in styles if s['id'] == spec['id']), None)
+    if saved is None:
+        raise ValueError('DealDock designs must use REG catalogue styles only. Catalogue this reference first, then select its style_id.')
+    canonical_reference = REPO / saved['reference_file']
+    _require_owner_reference(canonical_reference)
+    if canonical_reference.resolve() != reference.resolve():
+        raise ValueError('The style spec reference does not match its registered REG reference image.')
+    return saved, canonical_reference, 'reverse-engineered'
+
+
+def _require_owner_reference(reference: Path) -> None:
+    allowed = (REPO / 'private-references/designs').resolve()
+    if not reference.resolve().is_relative_to(allowed):
+        raise ValueError('DealDock design references must be the owner-supplied images under private-references/designs/ (including carousel/). No external or generated style fallback.')
 
 
 def _guardrail_lines(taste_mode: str, style_origin: str, is_product_post: bool) -> list[str]:
     lines = [
+        'REG catalogue design only: use the attached registered reference and its canonical visual grammar; do not invent a new unrelated direction.',
         'Clean-room rule: preserve visual grammar only; omit source headlines, brand marks, copied credits/handles, page UI, option/page numbers, Example labels and watermarks. No invented metrics/testimonials.',
+        'No source names, citations, attribution footers, source URLs or source credits on ANY artwork. Keep provenance in captions and research notes only.',
+        'Current brand palette: subtly connect the design to DealDock orange (#FF7A1A) using small accents or pale peach tints blended with neutrals and the selected style. Avoid a saturated orange full-canvas field or heavy orange cast. Other coordinated colors may lead when they suit the design; orange is optional, not mandatory on every slide. Maintain an overall brand connection through tone, type and consistent craft. Do not force everything orange. Never use yellow (#F9D84A).',
     ]
     if taste_mode == 'reg-default':
         if is_product_post:
             lines.append(
-                'DealDock product-post mode: omit DealDock wordmarks/logos from artwork; DealDock orange (#FF7A1A) accent is permitted; never use yellow (#F9D84A); faceless only (no founder faces, hands, or Manta Scout character); label product UI context as sample data in captions.'
+                'DealDock product-post mode: omit DealDock wordmarks/logos from artwork; faceless only (no founder faces, hands, or Manta Scout character); label product UI context as sample data in captions.'
             )
         else:
             lines.append(
-                'DealDock non-product mode: omit DealDock from on-art text; NEVER use DealDock orange (#FF7A1A) or yellow (#F9D84A) accents; faceless only (no founder faces, hands, mascots, or Manta Scout character).'
+                'DealDock non-product mode: omit DealDock from on-art text; subtle brand-orange accents and pale tints are permitted; faceless only (no founder faces, hands, mascots, or Manta Scout character).'
             )
     else:
         lines.append(
-            'External style-match mode: follow the reverse-engineered style palette/medium faithfully for the requested brief while keeping output original and clean-room.'
+            'External style-match mode: follow the reverse-engineered medium and visual grammar, adapting its palette to the current owner rules and keeping output original and clean-room.'
         )
     if style_origin == 'reverse-engineered':
         lines.append(
@@ -207,6 +230,16 @@ DEFAULT_ASPECT_RATIO = 4 / 5
 ASPECT_TOLERANCE = 0.01
 
 
+def validate_slide_count(slides: list, more_slides_requested: bool = False) -> None:
+    """Shared count gate for content-only drafts and artwork briefs."""
+    if not isinstance(more_slides_requested, bool):
+        raise ValueError('more_slides_requested must be a boolean.')
+    if not isinstance(slides, list) or not 1 <= len(slides) <= 20:
+        raise ValueError('Provide 1–20 slide objects; default carousels contain 4–5 slides.')
+    if len(slides) > 5 and not more_slides_requested:
+        raise ValueError('More than five slides requires an explicit user request. Set more_slides_requested: true only for that request, including content-only drafts.')
+
+
 def _resolve_canvas(brief: dict) -> tuple[dict, list[int]]:
     raw_canvas = brief.get('canvas')
     if raw_canvas is None:
@@ -261,8 +294,8 @@ def prepare(brief: dict, base_dir: Path | None = None) -> dict:
     canvas, dims = _resolve_canvas(brief)
 
     slides = brief.get('slides')
-    if not isinstance(slides, list) or not 1 <= len(slides) <= 20:
-        raise ValueError('Provide 1–20 slide objects; the current brief determines count.')
+    more_slides_requested = brief.get('more_slides_requested', False)
+    validate_slide_count(slides, more_slides_requested)
 
     format_name = brief.get('format', 'carousel' if len(slides) > 1 else 'single')
     if format_name not in {'single', 'carousel'}:
@@ -315,6 +348,10 @@ def prepare(brief: dict, base_dir: Path | None = None) -> dict:
             )
             if lint_errors:
                 raise ValueError(f'Slide {number}: ' + ' '.join(lint_errors))
+        else:
+            citation_errors = lint_on_art_sources(headline, body)
+            if citation_errors:
+                raise ValueError(f'Slide {number}: ' + ' '.join(citation_errors))
         photo = slide.get('image_description', '')
         if not isinstance(photo, str):
             raise ValueError('image_description must be a string.')
@@ -353,6 +390,7 @@ def prepare(brief: dict, base_dir: Path | None = None) -> dict:
     return {
         'style_id': style['id'],
         'format': format_name,
+        'more_slides_requested': more_slides_requested,
         'style_origin': style_origin,
         'taste_mode': taste_mode,
         'is_product_post': is_product_post,

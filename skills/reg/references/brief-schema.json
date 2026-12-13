@@ -23,9 +23,17 @@
     }
   ],
   "properties": {
+    "more_slides_requested": {
+      "type": "boolean",
+      "default": false,
+      "description": "Set true only when the user explicitly requests more than five slides. Applies to content drafts and artwork; do not infer permission from topic complexity or reference boards."
+    },
     "format": {
       "type": "string",
-      "enum": ["single", "carousel"],
+      "enum": [
+        "single",
+        "carousel"
+      ],
       "description": "Inferred from slide count when omitted. A carousel needs at least two slides."
     },
     "approved_cover_path": {
@@ -60,12 +68,13 @@
       ]
     },
     "style_spec": {
-      "$ref": "style-spec-schema.json"
+      "$ref": "style-spec-schema.json",
+      "description": "Selects a registered REG style only: id and actual reference must match the catalogue. The canonical saved recipe is used; unregistered specs must be catalogued first."
     },
     "style_spec_path": {
       "type": "string",
       "minLength": 1,
-      "description": "Path (absolute or relative to brief/repo) to a reverse-engineered style-spec JSON file."
+      "description": "Path to a spec for an already registered REG style. Its ID and actual reference image must match the catalogue."
     },
     "taste_mode": {
       "type": "string",
@@ -79,7 +88,7 @@
     "is_product_post": {
       "type": "boolean",
       "default": false,
-      "description": "Set true only when the post is about DealDock the product/feature (~10% of mix); permits DealDock orange (#FF7A1A)."
+      "description": "True for DealDock product/feature posts (~10% of mix). Palette no longer depends on this flag: use subtle brand-orange accents or pale tints across content."
     },
     "pillar": {
       "type": "string",
@@ -125,6 +134,7 @@
     },
     "slides": {
       "type": "array",
+      "description": "Default carousel: 4–5 slides total, including cover/close. Above five requires an explicit user request recorded by more_slides_requested. An explicit shorter request is allowed.",
       "minItems": 1,
       "maxItems": 20,
       "items": {
@@ -135,7 +145,14 @@
         ],
         "properties": {
           "role": {
-            "enum": ["cover", "second-cover", "content", "proof", "utility", "close"],
+            "enum": [
+              "cover",
+              "second-cover",
+              "content",
+              "proof",
+              "utility",
+              "close"
+            ],
             "description": "Selects the chosen style's role-specific carousel treatment."
           },
           "reference_panel": {
@@ -167,5 +184,27 @@
         }
       }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "more_slides_requested"
+        ],
+        "properties": {
+          "more_slides_requested": {
+            "const": true
+          }
+        }
+      },
+      "then": {},
+      "else": {
+        "properties": {
+          "slides": {
+            "maxItems": 5
+          }
+        }
+      }
+    }
+  ]
 }

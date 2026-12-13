@@ -6,8 +6,8 @@ REG adapts the evidence-first, clean-room methodology of **Reverse Engineer Anyt
 
 | Mode | When to use | Style source | Guardrails |
 | :--- | :--- | :--- | :--- |
-| **Mode A: Saved REG Styles** | Owner explicitly selects or requests a saved whole-design style | `references/styles.json` + `private-references/designs/` | Full REG house defaults (unbranded, faceless, permitted palette, `references/typography.md`); no automatic reuse |
-| **Mode B: Reverse-Engineer Any Image** | User supplies a new reference image/style to match or absorb | Phase 1–3 output (`style-spec.json`) + the supplied image | Clean-room boundary always enforced; apply `reg-default` house rules unless brief specifies `clean-room-external` |
+| **Mode A: Saved REG Styles** | Owner selects a style, or choose a suitable registered style by content | `references/styles.json` + `private-references/designs/` | Full REG house defaults (unbranded, faceless, permitted palette, `references/typography.md`); REG catalogue only |
+| **Mode B: Owner Reference Intake** | Owner supplies a new design to add to REG | Inspect/measure the owner's file, complete its spec, and catalogue it before generation | No independently sourced or invented styles; generate only after registration with the actual reference attached |
 
 ---
 
@@ -37,14 +37,14 @@ Translate Phase 2 evidence into a portable `style-spec.json` conforming to [styl
 - **Keep:** layout geometry, typographic contrast, scale ratios, medium/texture treatment, lighting logic, negative space discipline, and color relationships.
 - **Strip (`do_not_copy`):** source headlines, claims, statistics, numbers, brand names, logos, advertiser marks, social handles, QR codes, UI chrome/arrows, watermarks, floating `Example` tags, and recognizable source faces/mascots.
 
-If the owner wants to keep this reverse-engineered style permanently, save its reference screenshot locally under `private-references/designs/` and add a corresponding entry to [styles.json](styles.json) and [style-recipes.md](style-recipes.md).
+Before using a new owner-supplied design for DealDock, save its reference screenshot locally under `private-references/designs/` and add a corresponding entry to [styles.json](styles.json) and [style-recipes.md](style-recipes.md).
 
 ### Phase 4: Content Binding & Regeneration
 1. **Decide imagery from the new brief's content** (never reuse the reference's subject just because it was in the screenshot). Each carousel slide needs a distinct `image_description` tied to that slide's point.
 2. **Lock 4:5 canvas (`1080x1350`) by default:** Adapt the reference layout cleanly to 4:5 portrait unless the user explicitly requests a different size (`custom_size_requested: true` in the brief).
 3. **Choose the brief's `taste_mode`:**
    - `reg-default` (default for DealDock/REG work): enforces no `DealDock` on-art text, faceless preference, and REG's non-product color guardrails while borrowing the target's layout/type/medium grammar.
-   - `clean-room-external`: faithful style match for any user-supplied image style (allows the reference's color family or requested subject types while still enforcing clean-room removal of source copy, brands, handles, and watermarks).
+   - `clean-room-external`: legacy compatibility selector for an already registered owner-reference style. It is not permission to source or invent an outside design. For DealDock work use `reg-default` and current owner rules.
 4. **Prepare prompts** via `scripts/prepare_plan.py <brief.json> --out <prompts.json>`.
 5. **Invoke built-in ImageGen** with both the prepared prompt and the actual reference image(s). If generating a carousel after cover approval, pass both the style reference and the approved cover image.
 

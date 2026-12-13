@@ -204,7 +204,9 @@
       "output_palette": [
         "#F5F5F2",
         "#151515",
-        "#D6003C"
+        "#D6003C",
+        "#F2D5C3",
+        "#FF7A1A"
       ],
       "style_spec_file": "skills/reg/references/style-specs/red-cartoon-display.json"
     },
@@ -275,7 +277,9 @@
         "#F8F5EC",
         "#191919",
         "#4666DD",
-        "#BFA6E8"
+        "#BFA6E8",
+        "#F2D5C3",
+        "#FF7A1A"
       ],
       "style_spec_file": "skills/reg/references/style-specs/graph-paper-cutout.json"
     },
@@ -346,7 +350,9 @@
         "#F8F5EC",
         "#191919",
         "#4666DD",
-        "#BFA6E8"
+        "#BFA6E8",
+        "#F2D5C3",
+        "#FF7A1A"
       ],
       "style_spec_file": "skills/reg/references/style-specs/floating-labels.json"
     },
@@ -413,7 +419,9 @@
         "#171717",
         "#ECC3D1",
         "#B9D9DC",
-        "#B9CB85"
+        "#B9CB85",
+        "#F2D5C3",
+        "#FF7A1A"
       ],
       "style_spec_file": "skills/reg/references/style-specs/graph-paper-editorial.json"
     },
@@ -485,7 +493,9 @@
         "#F2F0E7",
         "#281C1C",
         "#A38CDF",
-        "#79BFA6"
+        "#79BFA6",
+        "#F2D5C3",
+        "#FF7A1A"
       ],
       "style_spec_file": "skills/reg/references/style-specs/clipped-paper-editorial.json"
     },
@@ -557,7 +567,9 @@
         "#3E6DB2",
         "#E9DFF5",
         "#101010",
-        "#91CA74"
+        "#91CA74",
+        "#F2D5C3",
+        "#FF7A1A"
       ],
       "style_spec_file": "skills/reg/references/style-specs/retro-browser-display.json"
     },
@@ -629,7 +641,9 @@
         "#FFFBEA",
         "#171717",
         "#D3A6DA",
-        "#B7D77D"
+        "#B7D77D",
+        "#F2D5C3",
+        "#FF7A1A"
       ],
       "style_spec_file": "skills/reg/references/style-specs/torn-notebook-stickers.json"
     },
@@ -708,7 +722,7 @@
           "cover": "Short first-read headline, strongest relevant visual and generous breathing room.",
           "second-cover": "A self-contained second entry point; preserve type system and change the visual.",
           "content": "One teaching point with its own meaningful visual or clear type-led layout.",
-          "proof": "A source-labelled fact, verified artifact or clearly illustrative diagram; no fabricated metric.",
+          "proof": "A verified fact, artifact or clearly illustrative diagram; no fabricated metric. Keep source attribution in caption/research notes, never on artwork.",
           "utility": "A legible checklist, comparison or decision aid generated fresh from the research.",
           "close": "One concise content-appropriate CTA; no copied source offer or unshipped product claim."
         }
@@ -718,7 +732,9 @@
         "#C8CDF2",
         "#B7D77D",
         "#F4F0E6",
-        "#161616"
+        "#161616",
+        "#F2D5C3",
+        "#FF7A1A"
       ],
       "style_spec_file": "skills/reg/references/style-specs/riso-photo-doodle.json"
     },
@@ -797,7 +813,7 @@
           "cover": "Short first-read headline, strongest relevant visual and generous breathing room.",
           "second-cover": "A self-contained second entry point; preserve type system and change the visual.",
           "content": "One teaching point with its own meaningful visual or clear type-led layout.",
-          "proof": "A source-labelled fact, verified artifact or clearly illustrative diagram; no fabricated metric.",
+          "proof": "A verified fact, artifact or clearly illustrative diagram; no fabricated metric. Keep source attribution in caption/research notes, never on artwork.",
           "utility": "A legible checklist, comparison or decision aid generated fresh from the research.",
           "close": "One concise content-appropriate CTA; no copied source offer or unshipped product claim."
         }
@@ -806,7 +822,9 @@
       "output_palette": [
         "#C9B5E4",
         "#FFFFFF",
-        "#161616"
+        "#161616",
+        "#F2D5C3",
+        "#FF7A1A"
       ],
       "style_spec_file": "skills/reg/references/style-specs/monochrome-illustrated-cards.json"
     },
@@ -885,7 +903,7 @@
           "cover": "Short first-read headline, strongest relevant visual and generous breathing room.",
           "second-cover": "A self-contained second entry point; preserve type system and change the visual.",
           "content": "One teaching point with its own meaningful visual or clear type-led layout.",
-          "proof": "A source-labelled fact, verified artifact or clearly illustrative diagram; no fabricated metric.",
+          "proof": "A verified fact, artifact or clearly illustrative diagram; no fabricated metric. Keep source attribution in caption/research notes, never on artwork.",
           "utility": "A legible checklist, comparison or decision aid generated fresh from the research.",
           "close": "One concise content-appropriate CTA; no copied source offer or unshipped product claim."
         }
@@ -895,7 +913,9 @@
         "#4729C7",
         "#FFFFFF",
         "#181818",
-        "#B8D99C"
+        "#B8D99C",
+        "#F2D5C3",
+        "#FF7A1A"
       ],
       "style_spec_file": "skills/reg/references/style-specs/purple-modular-editorial.json"
     },
@@ -909,7 +929,7 @@
       ],
       "composition": "Six-panel 2-column by 3-row style board alternating warm cream and saturated accent fields. Giant compressed/rounded display headlines mix with object cutouts, simple graphic bursts and sparse small copy.",
       "prompt_dna": "Alternate oversized typographic covers with restrained object-led teaching slides. Lock cream, dark ink and one permitted saturated accent while varying headline scale by role.",
-      "do_not_copy": "Exclude all source headlines, body copy, claims, numbers, brands, logos, handles, QR codes, contacts, faces, characters, mascots, watermarks, UI chrome and promotion. Source orange is allowed only for product posts; default adaptation uses cobalt. Omit copied promotion, discounts, dates, contact details, human faces/hands and all source claims.",
+      "do_not_copy": "Exclude all source headlines, body copy, claims, numbers, brands, logos, handles, QR codes, contacts, faces, characters, mascots, watermarks, UI chrome and promotion. Use a neutral-led palette with subtle brand-orange details or pale peach tints; avoid a saturated orange full field. Omit copied promotion, discounts, dates, contact details, human faces/hands and all source claims.",
       "palette_examples": [
         "#FF6012",
         "#FEF9F3",
@@ -974,17 +994,19 @@
           "cover": "Short first-read headline, strongest relevant visual and generous breathing room.",
           "second-cover": "A self-contained second entry point; preserve type system and change the visual.",
           "content": "One teaching point with its own meaningful visual or clear type-led layout.",
-          "proof": "A source-labelled fact, verified artifact or clearly illustrative diagram; no fabricated metric.",
+          "proof": "A verified fact, artifact or clearly illustrative diagram; no fabricated metric. Keep source attribution in caption/research notes, never on artwork.",
           "utility": "A legible checklist, comparison or decision aid generated fresh from the research.",
           "close": "One concise content-appropriate CTA; no copied source offer or unshipped product claim."
         }
       },
-      "adaptation_notes": "Source orange is allowed only for product posts; default adaptation uses cobalt. Omit copied promotion, discounts, dates, contact details, human faces/hands and all source claims.",
+      "adaptation_notes": "Use a neutral-led palette with subtle brand-orange details or pale peach tints; avoid a saturated orange full field. Omit copied promotion, discounts, dates, contact details, human faces/hands and all source claims.",
       "output_palette": [
         "#FFF9EB",
         "#3F5DC5",
         "#151515",
-        "#B5ABD7"
+        "#B5ABD7",
+        "#F2D5C3",
+        "#FF7A1A"
       ],
       "style_spec_file": "skills/reg/references/style-specs/cream-display-editorial.json"
     },
@@ -998,7 +1020,7 @@
       ],
       "composition": "Nine-panel 3-by-3 social-grid board mixing full-bleed photographic scenes, monochrome documentary crops, isolated everyday objects and large headlines. Fine grids and small caption bands recur selectively.",
       "prompt_dna": "Create a varied photographic editorial series: alternate content-related object scenes, documentary-feeling faceless environments and sparse statement slides. Consistency comes from type and contrast, not repeating the same photo.",
-      "do_not_copy": "Exclude all source headlines, body copy, claims, numbers, brands, logos, handles, QR codes, contacts, faces, characters, mascots, watermarks, UI chrome and promotion. Board order is not a swipe sequence. Remove source brands, logos, prices, promotion and grid-selection dots. Substitute objects/environments for identifiable people, faces and hands; swap orange fields on non-product posts.",
+      "do_not_copy": "Exclude all source headlines, body copy, claims, numbers, brands, logos, handles, QR codes, contacts, faces, characters, mascots, watermarks, UI chrome and promotion. Board order is not a swipe sequence. Remove source brands, logos, prices, promotion and grid-selection dots. Substitute objects/environments for identifiable people, faces and hands; soften saturated orange fields into pale peach/neutral mixes with small brand-orange accents.",
       "palette_examples": [
         "#020204",
         "#EDE6E0",
@@ -1063,17 +1085,19 @@
           "cover": "Short first-read headline, strongest relevant visual and generous breathing room.",
           "second-cover": "A self-contained second entry point; preserve type system and change the visual.",
           "content": "One teaching point with its own meaningful visual or clear type-led layout.",
-          "proof": "A source-labelled fact, verified artifact or clearly illustrative diagram; no fabricated metric.",
+          "proof": "A verified fact, artifact or clearly illustrative diagram; no fabricated metric. Keep source attribution in caption/research notes, never on artwork.",
           "utility": "A legible checklist, comparison or decision aid generated fresh from the research.",
           "close": "One concise content-appropriate CTA; no copied source offer or unshipped product claim."
         }
       },
-      "adaptation_notes": "Board order is not a swipe sequence. Remove source brands, logos, prices, promotion and grid-selection dots. Substitute objects/environments for identifiable people, faces and hands; swap orange fields on non-product posts.",
+      "adaptation_notes": "Board order is not a swipe sequence. Remove source brands, logos, prices, promotion and grid-selection dots. Substitute objects/environments for identifiable people, faces and hands; soften saturated orange fields into pale peach/neutral mixes with small brand-orange accents.",
       "output_palette": [
         "#F5F0E7",
         "#161616",
         "#2C6681",
-        "#A94664"
+        "#A94664",
+        "#F2D5C3",
+        "#FF7A1A"
       ],
       "style_spec_file": "skills/reg/references/style-specs/photographic-editorial-series.json"
     },
@@ -1152,7 +1176,7 @@
           "cover": "Short first-read headline, strongest relevant visual and generous breathing room.",
           "second-cover": "A self-contained second entry point; preserve type system and change the visual.",
           "content": "One teaching point with its own meaningful visual or clear type-led layout.",
-          "proof": "A source-labelled fact, verified artifact or clearly illustrative diagram; no fabricated metric.",
+          "proof": "A verified fact, artifact or clearly illustrative diagram; no fabricated metric. Keep source attribution in caption/research notes, never on artwork.",
           "utility": "A legible checklist, comparison or decision aid generated fresh from the research.",
           "close": "One concise content-appropriate CTA; no copied source offer or unshipped product claim."
         }
@@ -1162,7 +1186,9 @@
         "#D7082E",
         "#FBFBF5",
         "#151515",
-        "#DCD5C4"
+        "#DCD5C4",
+        "#F2D5C3",
+        "#FF7A1A"
       ],
       "style_spec_file": "skills/reg/references/style-specs/red-white-explainer.json"
     },
@@ -1241,7 +1267,7 @@
           "cover": "Short first-read headline, strongest relevant visual and generous breathing room.",
           "second-cover": "A self-contained second entry point; preserve type system and change the visual.",
           "content": "One teaching point with its own meaningful visual or clear type-led layout.",
-          "proof": "A source-labelled fact, verified artifact or clearly illustrative diagram; no fabricated metric.",
+          "proof": "A verified fact, artifact or clearly illustrative diagram; no fabricated metric. Keep source attribution in caption/research notes, never on artwork.",
           "utility": "A legible checklist, comparison or decision aid generated fresh from the research.",
           "close": "One concise content-appropriate CTA; no copied source offer or unshipped product claim."
         }
@@ -1252,7 +1278,9 @@
         "#7947B1",
         "#27D991",
         "#FFF9EE",
-        "#BD94D3"
+        "#BD94D3",
+        "#F2D5C3",
+        "#FF7A1A"
       ],
       "style_spec_file": "skills/reg/references/style-specs/purple-illustrated-story.json"
     },
@@ -1332,7 +1360,7 @@
           "cover": "Short first-read headline, strongest relevant visual and generous breathing room.",
           "second-cover": "A self-contained second entry point; preserve type system and change the visual.",
           "content": "One teaching point with its own meaningful visual or clear type-led layout.",
-          "proof": "A source-labelled fact, verified artifact or clearly illustrative diagram; no fabricated metric.",
+          "proof": "A verified fact, artifact or clearly illustrative diagram; no fabricated metric. Keep source attribution in caption/research notes, never on artwork.",
           "utility": "A legible checklist, comparison or decision aid generated fresh from the research.",
           "close": "One concise content-appropriate CTA; no copied source offer or unshipped product claim."
         }
@@ -1344,7 +1372,9 @@
         "#241E23",
         "#F5F1F7",
         "#BCD8ED",
-        "#C63459"
+        "#C63459",
+        "#F2D5C3",
+        "#FF7A1A"
       ],
       "style_spec_file": "skills/reg/references/style-specs/multicolor-object-explainer.json"
     }

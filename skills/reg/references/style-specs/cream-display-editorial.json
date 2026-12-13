@@ -68,14 +68,16 @@
     ]
   },
   "prompt_dna": "Alternate oversized typographic covers with restrained object-led teaching slides. Lock cream, dark ink and one permitted saturated accent while varying headline scale by role.",
-  "do_not_copy": "Exclude all source headlines, body copy, claims, numbers, brands, logos, handles, QR codes, contacts, faces, characters, mascots, watermarks, UI chrome and promotion. Source orange is allowed only for product posts; default adaptation uses cobalt. Omit copied promotion, discounts, dates, contact details, human faces/hands and all source claims.",
+  "do_not_copy": "Exclude all source headlines, body copy, claims, numbers, brands, logos, handles, QR codes, contacts, faces, characters, mascots, watermarks, UI chrome and promotion. Use a neutral-led palette with subtle brand-orange details or pale peach tints; avoid a saturated orange full field. Omit copied promotion, discounts, dates, contact details, human faces/hands and all source claims.",
   "reference_scope": "style-board",
-  "adaptation_notes": "Source orange is allowed only for product posts; default adaptation uses cobalt. Omit copied promotion, discounts, dates, contact details, human faces/hands and all source claims.",
+  "adaptation_notes": "Use a neutral-led palette with subtle brand-orange details or pale peach tints; avoid a saturated orange full field. Omit copied promotion, discounts, dates, contact details, human faces/hands and all source claims.",
   "output_palette": [
     "#FFF9EB",
     "#3F5DC5",
     "#151515",
-    "#B5ABD7"
+    "#B5ABD7",
+    "#F2D5C3",
+    "#FF7A1A"
   ],
   "reference_panels": {
     "cover": "row 2, column 1: monumental stacked type with one object cutout",
@@ -90,7 +92,7 @@
       "cover": "Short first-read headline, strongest relevant visual and generous breathing room.",
       "second-cover": "A self-contained second entry point; preserve type system and change the visual.",
       "content": "One teaching point with its own meaningful visual or clear type-led layout.",
-      "proof": "A source-labelled fact, verified artifact or clearly illustrative diagram; no fabricated metric.",
+      "proof": "A verified fact, artifact or clearly illustrative diagram; no fabricated metric. Keep source attribution in caption/research notes, never on artwork.",
       "utility": "A legible checklist, comparison or decision aid generated fresh from the research.",
       "close": "One concise content-appropriate CTA; no copied source offer or unshipped product claim."
     }
