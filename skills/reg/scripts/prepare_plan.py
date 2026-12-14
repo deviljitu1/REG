@@ -170,7 +170,7 @@ def _guardrail_lines(taste_mode: str, style_origin: str, is_product_post: bool) 
          if style_origin == 'original' else
          'REG catalogue design only: use the attached registered reference and its canonical visual grammar; do not invent a new unrelated direction.'),
         'Clean-room rule: reference images, when present, supply visual grammar only. Omit source headlines, brand marks, copied credits/handles, page UI, option/page numbers, Example labels and watermarks. No invented metrics/testimonials.',
-        'No source names, citations, attribution footers, source URLs or source credits on ANY artwork. Keep provenance in captions and research notes only.',
+        'No legal or tax disclaimers, source or reference names, citations, attribution footers, source URLs or credits on ANY artwork. Put required disclaimers in captions and keep provenance in captions or research notes.',
         'Current brand palette: subtly connect the design to DealDock orange (#FF7A1A) using small accents or pale peach tints blended with neutrals and the selected style. Avoid a saturated orange full-canvas field or heavy orange cast. Other coordinated colors may lead when they suit the design; orange is optional, not mandatory on every slide. Maintain an overall brand connection through tone, type and consistent craft. Do not force everything orange. Never use yellow (#F9D84A).',
     ]
     if taste_mode == 'reg-default':

@@ -430,7 +430,7 @@ class PlanTests(unittest.TestCase):
 
     def test_source_attribution_stays_off_artwork_in_both_modes(self):
         for mode in ('reg-default', 'clean-room-external'):
-            for footer in ('Source: FTC', 'Sources: research report', 'References: report link'):
+            for footer in ('Source: FTC', 'Sources: research report', 'References: report link', 'From: research report', 'Not legal advice', 'Not legal or tax advice', 'Not tax advice'):
                 brief = self.brief()
                 brief['taste_mode'] = mode
                 brief['slides'][0]['body'] = footer
@@ -438,7 +438,7 @@ class PlanTests(unittest.TestCase):
                     prepare(brief)
         brief = self.brief()
         result = prepare(brief)
-        self.assertIn('No source names, citations', result['slides'][0]['prompt'])
+        self.assertIn('No legal or tax disclaimers, source or reference names', result['slides'][0]['prompt'])
 
 
 class AnalyzerAndCatalogueTests(unittest.TestCase):
