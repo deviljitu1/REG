@@ -1,8 +1,8 @@
-"""Prepare built-in ImageGen prompts from a REG brief (saved style or reverse-engineered style spec).
+"""Prepare built-in ImageGen prompts from a REG artwork brief.
 
 Supports Mode A (saved style_id in references/styles.json) and Mode B
-(custom reverse-engineered style_spec or style_spec_path). No artwork or
-network calls.
+(registered owner style_spec or style_spec_path), plus explicitly requested
+original designs. No artwork or network calls.
 """
 
 import argparse
@@ -38,6 +38,13 @@ def _resolve_reference_path(raw_path: str, base_dir: Path | None = None) -> Path
         from_base = base_dir / candidate
         if from_base.is_file():
             return from_base
+    # A copied skill must not depend on its old repository location or cwd.
+    normalized = candidate.as_posix()
+    if normalized.startswith('skills/reg/'):
+        return SKILL / normalized.removeprefix('skills/reg/')
+    from_skill = SKILL / candidate
+    if from_skill.is_file():
+        return from_skill
     return REPO / candidate
 
 
@@ -87,20 +94,39 @@ def _validate_style_spec(spec: dict, base_dir: Path | None = None) -> tuple[dict
     return spec, ref_path
 
 
-def _resolve_style(brief: dict, base_dir: Path | None = None) -> tuple[dict, Path, str]:
-    selectors = [k for k in ('style_id', 'style_spec', 'style_spec_path') if brief.get(k) is not None]
+def _resolve_style(brief: dict, base_dir: Path | None = None) -> tuple[dict, Path | None, str]:
+    selectors = [k for k in ('style_id', 'style_spec', 'style_spec_path', 'original_design') if brief.get(k) is not None]
     if len(selectors) != 1:
-        raise ValueError('Specify exactly one of style_id, style_spec, or style_spec_path.')
+        raise ValueError('Specify exactly one of style_id, style_spec, style_spec_path, or original_design.')
+    original_requested = brief.get('original_design_requested', False)
+    if not isinstance(original_requested, bool):
+        raise ValueError('original_design_requested must be a boolean.')
+    if original_requested != ('original_design' in selectors):
+        raise ValueError('An original design requires an explicit user choice recorded as original_design_requested: true and an original_design object.')
+    if 'original_design' in selectors:
+        if brief.get('taste_mode', 'reg-default') != 'reg-default':
+            raise ValueError('Original DealDock designs require taste_mode: reg-default.')
+        design = brief['original_design']
+        if not isinstance(design, dict):
+            raise ValueError('original_design must be an object.')
+        for key in ('name', 'composition', 'prompt_dna', 'do_not_copy'):
+            if not isinstance(design.get(key), str) or not design[key].strip():
+                raise ValueError(f'original_design requires non-empty string "{key}".')
+        if design.get('image_policy') not in VALID_IMAGE_POLICIES or _contains_todo(design):
+            raise ValueError('original_design needs a valid image_policy and completed design direction.')
+        if any(key in design for key in ('source', 'reference_file', 'reference_scope', 'style_spec_file')):
+            raise ValueError('An original design must not claim a saved or inspected reference.')
+        return {key: design[key] for key in ('name', 'composition', 'prompt_dna', 'do_not_copy', 'image_policy')} | {'id': 'original-design'}, None, 'original'
 
     if 'style_id' in selectors:
         styles = json.loads((SKILL / 'references/styles.json').read_text(encoding='utf-8'))['styles']
         style = next((s for s in styles if s['id'] == brief.get('style_id')), None)
         if not style:
             raise ValueError('Select one known REG style_id.')
-        ref_path = REPO / style['reference_file']
+        ref_path = _resolve_reference_path(style['reference_file'])
         _require_owner_reference(ref_path)
         if not ref_path.is_file():
-            raise ValueError('Restore the owner reference at ' + style['reference_file'] + ' before close matching.')
+            raise ValueError('Selected REG reference missing at ' + style['reference_file'] + '. Check bundled/legacy files, then offer saved REG, explicit original design, or an owner reference; do not demand a re-upload by default.')
         return style, ref_path, 'reg-house'
 
     if 'style_spec_path' in selectors:
@@ -124,7 +150,7 @@ def _registered_spec_style(spec: dict, reference: Path) -> tuple[dict, Path, str
     saved = next((s for s in styles if s['id'] == spec['id']), None)
     if saved is None:
         raise ValueError('DealDock designs must use REG catalogue styles only. Catalogue this reference first, then select its style_id.')
-    canonical_reference = REPO / saved['reference_file']
+    canonical_reference = _resolve_reference_path(saved['reference_file'])
     _require_owner_reference(canonical_reference)
     if canonical_reference.resolve() != reference.resolve():
         raise ValueError('The style spec reference does not match its registered REG reference image.')
@@ -132,15 +158,18 @@ def _registered_spec_style(spec: dict, reference: Path) -> tuple[dict, Path, str
 
 
 def _require_owner_reference(reference: Path) -> None:
-    allowed = (REPO / 'private-references/designs').resolve()
-    if not reference.resolve().is_relative_to(allowed):
-        raise ValueError('DealDock design references must be the owner-supplied images under private-references/designs/ (including carousel/). No external or generated style fallback.')
+    allowed = ((SKILL / 'assets/design-references').resolve(),
+               (REPO / 'private-references/designs').resolve())
+    if not any(reference.resolve().is_relative_to(folder) for folder in allowed):
+        raise ValueError('Saved REG references must be owner-supplied images under the bundled assets/design-references/ or legacy private-references/designs/ folder. Original designs require the explicit original-design route.')
 
 
 def _guardrail_lines(taste_mode: str, style_origin: str, is_product_post: bool) -> list[str]:
     lines = [
-        'REG catalogue design only: use the attached registered reference and its canonical visual grammar; do not invent a new unrelated direction.',
-        'Clean-room rule: preserve visual grammar only; omit source headlines, brand marks, copied credits/handles, page UI, option/page numbers, Example labels and watermarks. No invented metrics/testimonials.',
+        ('Owner explicitly chose an original DealDock design for this creative. Develop the recorded design direction; do not claim a saved-template match.'
+         if style_origin == 'original' else
+         'REG catalogue design only: use the attached registered reference and its canonical visual grammar; do not invent a new unrelated direction.'),
+        'Clean-room rule: reference images, when present, supply visual grammar only. Omit source headlines, brand marks, copied credits/handles, page UI, option/page numbers, Example labels and watermarks. No invented metrics/testimonials.',
         'No source names, citations, attribution footers, source URLs or source credits on ANY artwork. Keep provenance in captions and research notes only.',
         'Current brand palette: subtly connect the design to DealDock orange (#FF7A1A) using small accents or pale peach tints blended with neutrals and the selected style. Avoid a saturated orange full-canvas field or heavy orange cast. Other coordinated colors may lead when they suit the design; orange is optional, not mandatory on every slide. Maintain an overall brand connection through tone, type and consistent craft. Do not force everything orange. Never use yellow (#F9D84A).',
     ]
@@ -161,7 +190,7 @@ def _guardrail_lines(taste_mode: str, style_origin: str, is_product_post: bool) 
         lines.append(
             'Apply the attached reference image and its reverse-engineered spec traits directly rather than substituting generic defaults.'
         )
-    else:
+    elif style_origin != 'original':
         lines.append(
             'Use the attached reference image itself, not just this style label.'
         )
@@ -184,7 +213,11 @@ def _build_slide_prompt(
     photo = slide.get('image_description', '')
     text = {'headline': headline, 'body': body}
 
-    default_type_note = 'Follow the chosen reference letterform treatment; plain readable supporting copy.'
+    default_type_note = (
+        'Use the recorded original design direction with deliberate headline hierarchy and readable supporting copy.'
+        if style_origin == 'original' else
+        'Follow the chosen reference letterform treatment; plain readable supporting copy.'
+    )
     if 'typography' in style:
         typo = style['typography']
         default_type_note = (
@@ -195,7 +228,9 @@ def _build_slide_prompt(
     ratio_label = '4:5 portrait (REG default)' if abs((dims[0] / dims[1]) - DEFAULT_ASPECT_RATIO) <= ASPECT_TOLERANCE else 'explicitly requested custom size'
 
     lines = [
-        'Create one original final postable social image using the attached reference image for VISUAL TREATMENT only.',
+        ('Create one original final postable DealDock social image from the owner-authorized design direction.'
+         if style_origin == 'original' else
+         'Create one original final postable social image using the attached reference image for VISUAL TREATMENT only.'),
         f'Requested canvas: {dims[0]}x{dims[1]} ({ratio_label}); preserve this aspect ratio. Actual native output dimensions must be verified separately.',
         f"Style ({style_origin}): {style['name']}. {style['prompt_dna']}",
         f"Composition: {style['composition']}",
@@ -373,9 +408,9 @@ def prepare(brief: dict, base_dir: Path | None = None) -> dict:
             slide=slide,
             series_notes=brief.get('series_notes', ''),
         )
-        references = [str(reference)]
+        references = [str(reference)] if reference is not None else []
         if approved_cover and number > 1:
-            if approved_cover.resolve() != reference.resolve():
+            if reference is None or approved_cover.resolve() != reference.resolve():
                 references.append(str(approved_cover))
             prompt += '\nThe last attached image is the approved cover: preserve its type family, spacing, texture and palette relationships; create this slide\'s distinct layout and visual rather than duplicating the cover.'
         output.append({
@@ -392,12 +427,13 @@ def prepare(brief: dict, base_dir: Path | None = None) -> dict:
         'format': format_name,
         'more_slides_requested': more_slides_requested,
         'style_origin': style_origin,
+        'original_design_requested': style_origin == 'original',
         'taste_mode': taste_mode,
         'is_product_post': is_product_post,
         'requested_canvas': canvas,
         'slides': output,
         'status': 'prompts prepared; no artwork generated or delivered',
-        'next': 'Inspect references, invoke built-in ImageGen, inspect every raster (and run analyze_reference.py --compare) before saving final outputs.',
+        'next': 'Honor the selected design route, inspect any actual references, invoke built-in ImageGen, then verify every raster. Compare against a reference only for reference-based designs.',
     }
 
 

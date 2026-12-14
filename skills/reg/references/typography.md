@@ -1,6 +1,6 @@
 # Owner typography taste
 
-The supplied specimen screenshots are saved locally at repository-root `private-references/fonts/`. They guide future selection and letterform treatment. The earlier five-slide video-reuse carousel retains its selected editorial type; the owner requested these specimens for future work.
+The supplied specimen screenshots are bundled in Git at `skills/reg/assets/font-references/`. They guide future selection and letterform treatment. The earlier five-slide video-reuse carousel retains its selected editorial type; the owner requested these specimens for future work.
 
 | Visible specimen label | Visual properties | Local reference |
 | --- | --- | --- |

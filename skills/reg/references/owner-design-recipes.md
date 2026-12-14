@@ -1,12 +1,12 @@
 # Added owner design references
 
-Visually inspected 14 December 2026. Read the chosen image and full style spec before use. These references do not supply topics, hooks, claims, scripts or CTAs. Latest owner update: choose/reuse suitable saved REG styles for DealDock, attaching their actual reference images; no fresh/unregistered directions.
+Visually inspected 14 December 2026. Read the chosen image and full style spec before use. These references do not supply topics, hooks, claims, scripts or CTAs. For the saved REG route, attach the actual bundled image. The latest [design-choice rule](design-choice.md) also permits an original design only when explicitly chosen for the creative; these recipes do not authorize an automatic original-design fallback.
 
-The eight files under `private-references/designs/carousel/` are multi-panel boards. They provide layout families, not verified original slide order. Never render a whole board as one final slide.
+The eight files under `skills/reg/assets/design-references/carousel/` are multi-panel boards. They provide layout families, not verified original slide order. Never render a whole board as one final slide.
 
 ## Red cartoon display (`red-cartoon-display`)
 
-- Reference: [`08_red-cartoon-display.jpg`](../../../private-references/designs/08_red-cartoon-display.jpg)
+- Reference: [`08_red-cartoon-display.jpg`](../assets/design-references/08_red-cartoon-display.jpg)
 - Full spec: [visual evidence and recipe](style-specs/red-cartoon-display.json)
 - Layout: Huge tightly stacked sans headline above a lower band of outlined illustrations; oval labels sit at the headline edges. White field and a very limited red/black palette.
 - Typography: Extra-heavy rounded grotesk, oversized mixed-case words, compact leading; small bold oval labels.
@@ -15,7 +15,7 @@ The eight files under `private-references/designs/carousel/` are multi-panel boa
 
 ## Graph paper cutout (`graph-paper-cutout`)
 
-- Reference: [`09_graph-paper-cutout.jpg`](../../../private-references/designs/09_graph-paper-cutout.jpg)
+- Reference: [`09_graph-paper-cutout.jpg`](../assets/design-references/09_graph-paper-cutout.jpg)
 - Full spec: [visual evidence and recipe](style-specs/graph-paper-cutout.json)
 - Layout: Faint full-page graph lines, a bold upper headline, contrasting serif secondary line and a large split photographic cutout in the lower half; sparse hand-drawn emphasis.
 - Typography: Heavy uppercase sans paired with a contrasting bookish serif; keep the reading order clear.
@@ -24,7 +24,7 @@ The eight files under `private-references/designs/carousel/` are multi-panel boa
 
 ## Floating labels (`floating-labels`)
 
-- Reference: [`10_floating-labels.jpg`](../../../private-references/designs/10_floating-labels.jpg)
+- Reference: [`10_floating-labels.jpg`](../assets/design-references/10_floating-labels.jpg)
 - Full spec: [visual evidence and recipe](style-specs/floating-labels.json)
 - Layout: Quiet white graph-paper field, centered headline with one tilted highlight, short supporting text and a lower cluster of staggered rounded labels with soft shadows.
 - Typography: Clean neutral sans, medium-weight lead-in, one bold highlighted word group; plain readable label text.
@@ -33,7 +33,7 @@ The eight files under `private-references/designs/carousel/` are multi-panel boa
 
 ## Graph paper editorial (`graph-paper-editorial`)
 
-- Reference: [`11_graph-paper-editorial.jpg`](../../../private-references/designs/11_graph-paper-editorial.jpg)
+- Reference: [`11_graph-paper-editorial.jpg`](../assets/design-references/11_graph-paper-editorial.jpg)
 - Full spec: [visual evidence and recipe](style-specs/graph-paper-editorial.json)
 - Layout: Oversized centered lines alternate high-contrast serif and very heavy sans; one horizontal pastel band anchors the emphasized line. Small speech-bubble labels and tiny object stickers occupy edges.
 - Typography: High-contrast editorial serif with tight oversized lines, interrupted by a dense bold sans phrase.
@@ -42,7 +42,7 @@ The eight files under `private-references/designs/carousel/` are multi-panel boa
 
 ## Clipped paper editorial (`clipped-paper-editorial`)
 
-- Reference: [`12_clipped-paper-editorial.jpg`](../../../private-references/designs/12_clipped-paper-editorial.jpg)
+- Reference: [`12_clipped-paper-editorial.jpg`](../assets/design-references/12_clipped-paper-editorial.jpg)
 - Full spec: [visual evidence and recipe](style-specs/clipped-paper-editorial.json)
 - Layout: Deep green graph-paper background surrounds a slightly rotated stack of pale paper sheets. A tall tightly set serif headline sits on the front page; restrained pastel word highlights and physical clips create depth.
 - Typography: Tall high-contrast serif, tightly stacked mixed-case lines; subordinate serif support and sparse highlights.
@@ -51,7 +51,7 @@ The eight files under `private-references/designs/carousel/` are multi-panel boa
 
 ## Retro browser display (`retro-browser-display`)
 
-- Reference: [`13_retro-browser-display.jpg`](../../../private-references/designs/13_retro-browser-display.jpg)
+- Reference: [`13_retro-browser-display.jpg`](../assets/design-references/13_retro-browser-display.jpg)
 - Full spec: [visual evidence and recipe](style-specs/retro-browser-display.json)
 - Layout: A single large outlined faux-window panel floats over a cream grid; giant rounded display lettering with a hard offset shadow dominates the blue interior. Minimal badges sit outside the panel.
 - Typography: Very heavy rounded retro display, short stacked words and a hard black extrusion; small condensed supporting line.
@@ -60,7 +60,7 @@ The eight files under `private-references/designs/carousel/` are multi-panel boa
 
 ## Torn notebook stickers (`torn-notebook-stickers`)
 
-- Reference: [`14_torn-notebook-stickers.jpg`](../../../private-references/designs/14_torn-notebook-stickers.jpg)
+- Reference: [`14_torn-notebook-stickers.jpg`](../assets/design-references/14_torn-notebook-stickers.jpg)
 - Full spec: [visual evidence and recipe](style-specs/torn-notebook-stickers.json)
 - Layout: A gently tilted cream sheet with a scalloped torn-notebook edge fills most of a cobalt canvas. Large black sans words dominate the page; sparse small stickers hug the outside edge and one handwritten support line sits beneath.
 - Typography: Very heavy friendly sans with slight line tilt; a smaller loose handwritten supporting line.
@@ -69,7 +69,7 @@ The eight files under `private-references/designs/carousel/` are multi-panel boa
 
 ## Riso photo and doodle series (`riso-photo-doodle`)
 
-- Reference: [`01_riso-photo-doodle-board.jpg`](../../../private-references/designs/carousel/01_riso-photo-doodle-board.jpg)
+- Reference: [`01_riso-photo-doodle-board.jpg`](../assets/design-references/carousel/01_riso-photo-doodle-board.jpg)
 - Full spec: [visual evidence and recipe](style-specs/riso-photo-doodle.json)
 - Layout: Nine-panel 3-by-3 style board mixing solid color illustrated posters with full-bleed photographic panels. Individual panels use bold upper headings, a central black contour illustration or photo and short lower support.
 - Typography: Compact heavy sans display with small utilitarian sans or typewriter-like supporting copy.
@@ -78,7 +78,7 @@ The eight files under `private-references/designs/carousel/` are multi-panel boa
 
 ## Monochrome illustrated cards (`monochrome-illustrated-cards`)
 
-- Reference: [`02_monochrome-illustrated-cards-board.jpg`](../../../private-references/designs/carousel/02_monochrome-illustrated-cards-board.jpg)
+- Reference: [`02_monochrome-illustrated-cards-board.jpg`](../assets/design-references/carousel/02_monochrome-illustrated-cards-board.jpg)
 - Full spec: [visual evidence and recipe](style-specs/monochrome-illustrated-cards.json)
 - Layout: Six-card 3-column by 2-row identity mockup. Each individual portrait card pairs small top-left type with a large black-and-white contour illustration occupying the lower field; slight card rotations belong to the presentation mockup.
 - Typography: Small friendly rounded sans labels with a restrained bold secondary line; occasional large rounded display treatment.
@@ -87,7 +87,7 @@ The eight files under `private-references/designs/carousel/` are multi-panel boa
 
 ## Purple modular editorial (`purple-modular-editorial`)
 
-- Reference: [`03_purple-modular-editorial-board.jpg`](../../../private-references/designs/carousel/03_purple-modular-editorial-board.jpg)
+- Reference: [`03_purple-modular-editorial-board.jpg`](../assets/design-references/carousel/03_purple-modular-editorial-board.jpg)
 - Full spec: [visual evidence and recipe](style-specs/purple-modular-editorial.json)
 - Layout: Nine-panel 3-by-3 style board with purple and white fields; layouts vary between a large headline, horizontal data bands, cropped photo windows, comparison rows and one large graphic asterisk.
 - Typography: Neutral modern sans with even weight and open spacing; selectively oversized approved numerals.
@@ -96,7 +96,7 @@ The eight files under `private-references/designs/carousel/` are multi-panel boa
 
 ## Cream display editorial (`cream-display-editorial`)
 
-- Reference: [`04_cream-display-editorial-board.jpg`](../../../private-references/designs/carousel/04_cream-display-editorial-board.jpg)
+- Reference: [`04_cream-display-editorial-board.jpg`](../assets/design-references/carousel/04_cream-display-editorial-board.jpg)
 - Full spec: [visual evidence and recipe](style-specs/cream-display-editorial.json)
 - Layout: Six-panel 2-column by 3-row style board alternating warm cream and saturated accent fields. Giant compressed/rounded display headlines mix with object cutouts, simple graphic bursts and sparse small copy.
 - Typography: Very heavy rounded or compressed display for short headings; neutral bold sans support with occasional italic detail.
@@ -105,7 +105,7 @@ The eight files under `private-references/designs/carousel/` are multi-panel boa
 
 ## Photographic editorial series (`photographic-editorial-series`)
 
-- Reference: [`05_photographic-editorial-grid-board.jpg`](../../../private-references/designs/carousel/05_photographic-editorial-grid-board.jpg)
+- Reference: [`05_photographic-editorial-grid-board.jpg`](../assets/design-references/carousel/05_photographic-editorial-grid-board.jpg)
 - Full spec: [visual evidence and recipe](style-specs/photographic-editorial-series.json)
 - Layout: Nine-panel 3-by-3 social-grid board mixing full-bleed photographic scenes, monochrome documentary crops, isolated everyday objects and large headlines. Fine grids and small caption bands recur selectively.
 - Typography: Heavy straightforward sans headings, occasional monospaced note text and compact caption treatments.
@@ -114,7 +114,7 @@ The eight files under `private-references/designs/carousel/` are multi-panel boa
 
 ## Red and white explainer (`red-white-explainer`)
 
-- Reference: [`06_red-white-explainer-board.jpg`](../../../private-references/designs/carousel/06_red-white-explainer-board.jpg)
+- Reference: [`06_red-white-explainer-board.jpg`](../assets/design-references/carousel/06_red-white-explainer-board.jpg)
 - Full spec: [visual evidence and recipe](style-specs/red-white-explainer.json)
 - Layout: Six-panel 2-column by 3-row explainer board alternating red graph-paper fields with white panels. Large left-aligned titles combine black rounded teaching blocks, monochrome photo windows and cream scribble motifs.
 - Typography: Heavy compact neutral sans with short line lengths; small clear sans in aligned comparison modules.
@@ -123,7 +123,7 @@ The eight files under `private-references/designs/carousel/` are multi-panel boa
 
 ## Purple illustrated story (`purple-illustrated-story`)
 
-- Reference: [`07_purple-illustrated-story-board.jpg`](../../../private-references/designs/carousel/07_purple-illustrated-story-board.jpg)
+- Reference: [`07_purple-illustrated-story-board.jpg`](../assets/design-references/carousel/07_purple-illustrated-story-board.jpg)
 - Full spec: [visual evidence and recipe](style-specs/purple-illustrated-story.json)
 - Layout: Nine-panel 3-by-3 board with deep purple fields, inset tonal rectangles, large colorful vector scenes below short headings and occasional italic emphasis. The repeated white footer contains source app badges.
 - Typography: Readable modern sans with selective italic words and one mint-highlighted phrase; headings remain short.
@@ -132,7 +132,7 @@ The eight files under `private-references/designs/carousel/` are multi-panel boa
 
 ## Multicolor object explainer (`multicolor-object-explainer`)
 
-- Reference: [`08_multicolor-object-explainer-board.jpg`](../../../private-references/designs/carousel/08_multicolor-object-explainer-board.jpg)
+- Reference: [`08_multicolor-object-explainer-board.jpg`](../assets/design-references/carousel/08_multicolor-object-explainer-board.jpg)
 - Full spec: [visual evidence and recipe](style-specs/multicolor-object-explainer.json)
 - Layout: Nine-panel 3-by-3 overview with rounded individual panel silhouettes, upper-left titles, small repeated segmented progress marks and a large lower object/illustration. Field colors vary strongly across panels.
 - Typography: Plain modern sans, medium weight, tight heading leading and short readable supporting text.

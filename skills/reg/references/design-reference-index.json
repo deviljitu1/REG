@@ -6,7 +6,7 @@
       "style_id": "red-cartoon-display",
       "name": "Red cartoon display",
       "original_file": "6123020830653486121.jpg",
-      "file": "private-references/designs/08_red-cartoon-display.jpg",
+      "file": "skills/reg/assets/design-references/08_red-cartoon-display.jpg",
       "scope": "single-image",
       "sha256": "9999285d627b030186593d08119050433b32bfdb5418aafffbd77798965c11b6",
       "dimensions": [
@@ -19,7 +19,7 @@
       "style_id": "graph-paper-cutout",
       "name": "Graph paper cutout",
       "original_file": "6123020830653486132.jpg",
-      "file": "private-references/designs/09_graph-paper-cutout.jpg",
+      "file": "skills/reg/assets/design-references/09_graph-paper-cutout.jpg",
       "scope": "single-image",
       "sha256": "f4799af9cb4d026ba89f2fcf02b27f25b95f6a4d182c230139241d2a4d04a8da",
       "dimensions": [
@@ -32,7 +32,7 @@
       "style_id": "floating-labels",
       "name": "Floating labels",
       "original_file": "6123020830653486133.jpg",
-      "file": "private-references/designs/10_floating-labels.jpg",
+      "file": "skills/reg/assets/design-references/10_floating-labels.jpg",
       "scope": "single-image",
       "sha256": "e2339892d01ac1bef36f1a4241b7b178de2b0437e9705ef51d3d041b3487b244",
       "dimensions": [
@@ -45,7 +45,7 @@
       "style_id": "graph-paper-editorial",
       "name": "Graph paper editorial",
       "original_file": "6123020830653486134.jpg",
-      "file": "private-references/designs/11_graph-paper-editorial.jpg",
+      "file": "skills/reg/assets/design-references/11_graph-paper-editorial.jpg",
       "scope": "single-image",
       "sha256": "56b760ce19a0809884fc6c729103d2c227254336d93a21bd9e53acc9703a3fe8",
       "dimensions": [
@@ -58,7 +58,7 @@
       "style_id": "clipped-paper-editorial",
       "name": "Clipped paper editorial",
       "original_file": "6123020830653486135.jpg",
-      "file": "private-references/designs/12_clipped-paper-editorial.jpg",
+      "file": "skills/reg/assets/design-references/12_clipped-paper-editorial.jpg",
       "scope": "single-image",
       "sha256": "4a46937dbc99718f9a33870236ee5ca1fa6554db5d37386f13a69f841b2514ac",
       "dimensions": [
@@ -71,7 +71,7 @@
       "style_id": "retro-browser-display",
       "name": "Retro browser display",
       "original_file": "6123020830653486138.jpg",
-      "file": "private-references/designs/13_retro-browser-display.jpg",
+      "file": "skills/reg/assets/design-references/13_retro-browser-display.jpg",
       "scope": "single-image",
       "sha256": "cb5cd095d6f3803dc4bd399ef085729f058dc27935dd96c99eaa355d6fc87692",
       "dimensions": [
@@ -84,7 +84,7 @@
       "style_id": "torn-notebook-stickers",
       "name": "Torn notebook stickers",
       "original_file": "6123020830653486139.jpg",
-      "file": "private-references/designs/14_torn-notebook-stickers.jpg",
+      "file": "skills/reg/assets/design-references/14_torn-notebook-stickers.jpg",
       "scope": "single-image",
       "sha256": "cb86bc38688cf5bd513961c03cb652c9a0d141a72c8adf3413a05f338949acc4",
       "dimensions": [
@@ -97,7 +97,7 @@
       "style_id": "riso-photo-doodle",
       "name": "Riso photo and doodle series",
       "original_file": "carousel/1.jpg",
-      "file": "private-references/designs/carousel/01_riso-photo-doodle-board.jpg",
+      "file": "skills/reg/assets/design-references/carousel/01_riso-photo-doodle-board.jpg",
       "scope": "style-board",
       "sha256": "d7531bd81d001ae0680482404a6d84e1dee6054ba2af4b1a953f9b2d61ace9cc",
       "dimensions": [
@@ -110,7 +110,7 @@
       "style_id": "monochrome-illustrated-cards",
       "name": "Monochrome illustrated cards",
       "original_file": "carousel/2.jpg",
-      "file": "private-references/designs/carousel/02_monochrome-illustrated-cards-board.jpg",
+      "file": "skills/reg/assets/design-references/carousel/02_monochrome-illustrated-cards-board.jpg",
       "scope": "style-board",
       "sha256": "e9e21f5718fcc974f1aa4b45c07d91d0d6b6bd11a94e2aaa198002ba6c220aef",
       "dimensions": [
@@ -123,7 +123,7 @@
       "style_id": "purple-modular-editorial",
       "name": "Purple modular editorial",
       "original_file": "carousel/3.jpg",
-      "file": "private-references/designs/carousel/03_purple-modular-editorial-board.jpg",
+      "file": "skills/reg/assets/design-references/carousel/03_purple-modular-editorial-board.jpg",
       "scope": "style-board",
       "sha256": "0d9cc2aeaed635fe99626d7446bf45900f776ce8b30850bb602ee0f9e2bcdced",
       "dimensions": [
@@ -136,7 +136,7 @@
       "style_id": "cream-display-editorial",
       "name": "Cream display editorial",
       "original_file": "carousel/4.jpg",
-      "file": "private-references/designs/carousel/04_cream-display-editorial-board.jpg",
+      "file": "skills/reg/assets/design-references/carousel/04_cream-display-editorial-board.jpg",
       "scope": "style-board",
       "sha256": "0250343a49d86417b8bc73c269ecfded018f53f4fcb59168f725a3f12532a61f",
       "dimensions": [
@@ -149,7 +149,7 @@
       "style_id": "photographic-editorial-series",
       "name": "Photographic editorial series",
       "original_file": "carousel/5.jpg",
-      "file": "private-references/designs/carousel/05_photographic-editorial-grid-board.jpg",
+      "file": "skills/reg/assets/design-references/carousel/05_photographic-editorial-grid-board.jpg",
       "scope": "style-board",
       "sha256": "e2d5033d27d169c3350844643b8f00ea345e12b39469e55c9675c007dfc01378",
       "dimensions": [
@@ -162,7 +162,7 @@
       "style_id": "red-white-explainer",
       "name": "Red and white explainer",
       "original_file": "carousel/6.jpg",
-      "file": "private-references/designs/carousel/06_red-white-explainer-board.jpg",
+      "file": "skills/reg/assets/design-references/carousel/06_red-white-explainer-board.jpg",
       "scope": "style-board",
       "sha256": "3b3bef3a49224a8765bdc206594941f72583cc5c92eb32cbd921e8efa78522eb",
       "dimensions": [
@@ -175,7 +175,7 @@
       "style_id": "purple-illustrated-story",
       "name": "Purple illustrated story",
       "original_file": "carousel/7.jpg",
-      "file": "private-references/designs/carousel/07_purple-illustrated-story-board.jpg",
+      "file": "skills/reg/assets/design-references/carousel/07_purple-illustrated-story-board.jpg",
       "scope": "style-board",
       "sha256": "8a41761bbaea3f5969196ffca15f7d6a4b16d2ac5c666e487823488c1a69a065",
       "dimensions": [
@@ -188,7 +188,7 @@
       "style_id": "multicolor-object-explainer",
       "name": "Multicolor object explainer",
       "original_file": "carousel/6123020830653486137.jpg",
-      "file": "private-references/designs/carousel/08_multicolor-object-explainer-board.jpg",
+      "file": "skills/reg/assets/design-references/carousel/08_multicolor-object-explainer-board.jpg",
       "scope": "style-board",
       "sha256": "a03c359da6f03727290326f06bd13320e8c389cba3a06cb1c7668f74a39aec0d",
       "dimensions": [

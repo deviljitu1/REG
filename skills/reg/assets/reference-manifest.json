@@ -1,0 +1,170 @@
+{
+  "note": "Original owner reference bytes, uploaded with explicit owner authorization. HEIC frames are pending style registration; font screenshots are visual evidence, not installed font files.",
+  "images": [
+    {
+      "file": "assets/design-references/01_micro-doodles-board.png",
+      "sha256": "676bc984a61f74cfc5de4f948b80e18ff38e1d74a8c8565aa2f2353bf05b22ad",
+      "bytes": 516211
+    },
+    {
+      "file": "assets/design-references/02_editorial-cutout.png",
+      "sha256": "20c4540ac52a508b554733ccc9814035191e5c57b8f2573d9cca30b661425c43",
+      "bytes": 273668
+    },
+    {
+      "file": "assets/design-references/03_newsprint-cutout.png",
+      "sha256": "7e698bba82eec68b5cbfc8a3606175784eabd07fec23669e8f857da1005eca45",
+      "bytes": 449570
+    },
+    {
+      "file": "assets/design-references/04_retro-editorial.png",
+      "sha256": "10f12bc1daa4e6674670048ce782c5578395a7696e39be6b71a50a9c390963d2",
+      "bytes": 446485
+    },
+    {
+      "file": "assets/design-references/05_jumbo-type.png",
+      "sha256": "001264bcb28029169629028a77de6f149d215fef74f06351047c09bf457c4429",
+      "bytes": 165730
+    },
+    {
+      "file": "assets/design-references/06_cinematic-composite.png",
+      "sha256": "d932a6e299a75777294e0fa29da2255497efe66cd14162fef252f8814f901837",
+      "bytes": 458105
+    },
+    {
+      "file": "assets/design-references/07_playful-type.png",
+      "sha256": "ba2d723285038bc564dd0225bd28e4cde6d8bbe0a145c1f9efafc3636a1ddeac",
+      "bytes": 163286
+    },
+    {
+      "file": "assets/design-references/08_red-cartoon-display.jpg",
+      "sha256": "9999285d627b030186593d08119050433b32bfdb5418aafffbd77798965c11b6",
+      "bytes": 56984
+    },
+    {
+      "file": "assets/design-references/09_graph-paper-cutout.jpg",
+      "sha256": "f4799af9cb4d026ba89f2fcf02b27f25b95f6a4d182c230139241d2a4d04a8da",
+      "bytes": 138093
+    },
+    {
+      "file": "assets/design-references/10_floating-labels.jpg",
+      "sha256": "e2339892d01ac1bef36f1a4241b7b178de2b0437e9705ef51d3d041b3487b244",
+      "bytes": 115538
+    },
+    {
+      "file": "assets/design-references/11_graph-paper-editorial.jpg",
+      "sha256": "56b760ce19a0809884fc6c729103d2c227254336d93a21bd9e53acc9703a3fe8",
+      "bytes": 174410
+    },
+    {
+      "file": "assets/design-references/12_clipped-paper-editorial.jpg",
+      "sha256": "4a46937dbc99718f9a33870236ee5ca1fa6554db5d37386f13a69f841b2514ac",
+      "bytes": 191052
+    },
+    {
+      "file": "assets/design-references/13_retro-browser-display.jpg",
+      "sha256": "cb5cd095d6f3803dc4bd399ef085729f058dc27935dd96c99eaa355d6fc87692",
+      "bytes": 93140
+    },
+    {
+      "file": "assets/design-references/14_torn-notebook-stickers.jpg",
+      "sha256": "cb86bc38688cf5bd513961c03cb652c9a0d141a72c8adf3413a05f338949acc4",
+      "bytes": 72206
+    },
+    {
+      "file": "assets/design-references/carousel/01_riso-photo-doodle-board.jpg",
+      "sha256": "d7531bd81d001ae0680482404a6d84e1dee6054ba2af4b1a953f9b2d61ace9cc",
+      "bytes": 274427
+    },
+    {
+      "file": "assets/design-references/carousel/02_monochrome-illustrated-cards-board.jpg",
+      "sha256": "e9e21f5718fcc974f1aa4b45c07d91d0d6b6bd11a94e2aaa198002ba6c220aef",
+      "bytes": 100589
+    },
+    {
+      "file": "assets/design-references/carousel/03_purple-modular-editorial-board.jpg",
+      "sha256": "0d9cc2aeaed635fe99626d7446bf45900f776ce8b30850bb602ee0f9e2bcdced",
+      "bytes": 180506
+    },
+    {
+      "file": "assets/design-references/carousel/04_cream-display-editorial-board.jpg",
+      "sha256": "0250343a49d86417b8bc73c269ecfded018f53f4fcb59168f725a3f12532a61f",
+      "bytes": 174547
+    },
+    {
+      "file": "assets/design-references/carousel/05_photographic-editorial-grid-board.jpg",
+      "sha256": "e2d5033d27d169c3350844643b8f00ea345e12b39469e55c9675c007dfc01378",
+      "bytes": 157095
+    },
+    {
+      "file": "assets/design-references/carousel/06_red-white-explainer-board.jpg",
+      "sha256": "3b3bef3a49224a8765bdc206594941f72583cc5c92eb32cbd921e8efa78522eb",
+      "bytes": 95493
+    },
+    {
+      "file": "assets/design-references/carousel/07_purple-illustrated-story-board.jpg",
+      "sha256": "8a41761bbaea3f5969196ffca15f7d6a4b16d2ac5c666e487823488c1a69a065",
+      "bytes": 177620
+    },
+    {
+      "file": "assets/design-references/carousel/08_multicolor-object-explainer-board.jpg",
+      "sha256": "a03c359da6f03727290326f06bd13320e8c389cba3a06cb1c7668f74a39aec0d",
+      "bytes": 203716
+    },
+    {
+      "file": "assets/design-references/carousel/incoming/carousel-1/1.heic",
+      "sha256": "36f7e2fe4985305737886973df323a6daead1c675fe4baaf4e469a74ebf8ddd6",
+      "bytes": 268211
+    },
+    {
+      "file": "assets/design-references/carousel/incoming/carousel-1/2.heic",
+      "sha256": "a2f69fcffc48a2f88732a83e119eb9de7cad0345a99b21d319b2b58445284bc8",
+      "bytes": 206003
+    },
+    {
+      "file": "assets/design-references/carousel/incoming/carousel-1/3.heic",
+      "sha256": "dc84956fd968608955426aa632183eeefe080bc1da6d3a15f0d2dd1a8d3d8226",
+      "bytes": 202580
+    },
+    {
+      "file": "assets/design-references/carousel/incoming/carousel-1/4.heic",
+      "sha256": "60a9ea14b653aa20aae534d741547b1f7313e4a89ca20128f78e629a5e2d802d",
+      "bytes": 201695
+    },
+    {
+      "file": "assets/design-references/carousel/incoming/carousel-1/5.heic",
+      "sha256": "3947b22cd11af4ae2f800bc6839353c2f964d0b99caa538e711d6b210279f18d",
+      "bytes": 238322
+    },
+    {
+      "file": "assets/design-references/carousel/incoming/carousel-1/6.heic",
+      "sha256": "fb3b802c0464c1c6ff881553a067f251056678a872abe37381d72c5291914df6",
+      "bytes": 286515
+    },
+    {
+      "file": "assets/font-references/01_fun-fonts-overview.png",
+      "sha256": "f4501ba509ac33bbe8b2c554791688cef3441190822bd66dd28873969aacd5dd",
+      "bytes": 530369
+    },
+    {
+      "file": "assets/font-references/02_molen-friend-demo.png",
+      "sha256": "5627aa6f283470312d16f85e8750c29b7298154ce079a85bc3135309f1ccf0fd",
+      "bytes": 527361
+    },
+    {
+      "file": "assets/font-references/03_aloha-nineties.png",
+      "sha256": "506a2c1aedf012fadb08bab75cc041485b1d50976b5d4f53c597a72f1c8e7de0",
+      "bytes": 523569
+    },
+    {
+      "file": "assets/font-references/04_lova-bold.png",
+      "sha256": "fbc241db873aaad9b86414bdd4687f7b549289b1b4e9cae7edb3790214325fe3",
+      "bytes": 446236
+    },
+    {
+      "file": "assets/font-references/05_mocka-labelled-specimen.png",
+      "sha256": "fd1c16e8739a961b2463f0dc98c4973245799b87af4bc558b7bae994b3e25aac",
+      "bytes": 541435
+    }
+  ]
+}

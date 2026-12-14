@@ -1,7 +1,9 @@
 """Validate REG's dual-mode prompt planner, reference analyzer, catalogue promoter, and examples."""
 
 import json
+import copy
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -14,11 +16,92 @@ from analyze_reference import analyze_image, compare_images, scaffold_style_spec
 from catalogue_style import promote_style
 from prepare_plan import REPO, SKILL, prepare, validate_slide_count
 
-SAMPLE_REF = REPO / 'private-references/designs/02_editorial-cutout.png'
+SAMPLE_REF = REPO / 'skills/reg/assets/design-references/02_editorial-cutout.png'
 SCRIPTS_DIR = SKILL / 'scripts'
 
 
 class PlanTests(unittest.TestCase):
+    def original_brief(self):
+        brief = self.brief()
+        brief.pop('style_id')
+        brief.update({
+            'original_design_requested': True,
+            'original_design': {
+                'name': 'Original creator education direction',
+                'image_policy': 'required',
+                'composition': 'Clear upper heading with one lower object-led visual.',
+                'prompt_dna': 'Quiet blue paper, strong readable type and an original photographic object.',
+                'do_not_copy': 'No brand marks, screenshot wording, source credits or fabricated metrics.',
+            },
+        })
+        return brief
+
+    def test_original_design_requires_explicit_choice_and_no_saved_selector(self):
+        brief = self.original_brief()
+        for invalid in (None, False, 'yes'):
+            candidate = copy.deepcopy(brief)
+            if invalid is None:
+                candidate.pop('original_design_requested')
+            else:
+                candidate['original_design_requested'] = invalid
+            with self.assertRaises(ValueError):
+                prepare(candidate)
+        brief['style_id'] = 'editorial-cutout'
+        with self.assertRaisesRegex(ValueError, 'exactly one'):
+            prepare(brief)
+        candidate = self.brief()
+        candidate['original_design_requested'] = True
+        with self.assertRaisesRegex(ValueError, 'explicit user choice'):
+            prepare(candidate)
+
+    def test_original_design_has_no_fictional_reference_and_binds_carousel_cover(self):
+        brief = self.original_brief()
+        result = prepare(brief)
+        self.assertEqual(result['style_origin'], 'original')
+        self.assertTrue(result['original_design_requested'])
+        self.assertEqual(result['slides'][0]['referenced_image_paths'], [])
+        self.assertNotIn('attached reference', result['slides'][0]['prompt'])
+        self.assertNotIn('REG catalogue design only', result['slides'][0]['prompt'])
+        brief['slides'].append({**brief['slides'][0], 'image_description': 'A different original contract-page object.'})
+        brief['approved_cover_path'] = str(SAMPLE_REF)
+        result = prepare(brief)
+        self.assertEqual(result['slides'][0]['referenced_image_paths'], [])
+        self.assertEqual(result['slides'][1]['referenced_image_paths'], [str(SAMPLE_REF)])
+        self.assertIn('approved cover', result['slides'][1]['prompt'])
+        brief['original_design']['source'] = {'reference_file': str(SAMPLE_REF)}
+        with self.assertRaisesRegex(ValueError, 'must not claim'):
+            prepare(brief)
+
+    def test_original_design_keeps_claims_sources_ratio_and_slide_count_checks(self):
+        changes = [
+            {'taste_mode': 'clean-room-external'},
+            {'canvas': {'width': 1080, 'height': 1080}},
+            {'slides': [{'headline': 'Scam detection', 'background': '#FFFFFF', 'image_description': 'Original object.'}]},
+            {'slides': [{'headline': 'Creator education', 'body': 'Source: FTC', 'background': '#FFFFFF', 'image_description': 'Original object.'}]},
+            {'slides': [{'headline': 'Creator education', 'background': '#FF7A1A', 'image_description': 'Original object.'}]},
+            {'slides': [{'headline': 'Creator education', 'background': '#FFFFFF', 'image_description': f'Original object {i}.'} for i in range(6)]},
+        ]
+        for change in changes:
+            with self.subTest(change=change):
+                brief = self.original_brief() | change
+                with self.assertRaises(ValueError):
+                    prepare(brief)
+
+    def test_copied_skill_resolves_all_bundled_styles_without_private_folder(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            installed = Path(tmp) / 'installed-elsewhere'
+            shutil.copytree(SKILL, installed, ignore=shutil.ignore_patterns('__pycache__'))
+            styles = json.loads((installed / 'references/styles.json').read_text(encoding='utf-8'))['styles']
+            with patch('prepare_plan.SKILL', installed), patch('prepare_plan.REPO', Path(tmp) / 'absent-repo'):
+                for style in styles:
+                    brief = self.brief(style['id'])
+                    if style['image_policy'] == 'none':
+                        brief['slides'][0].pop('image_description')
+                    plan = prepare(brief)
+                    reference = Path(plan['slides'][0]['referenced_image_paths'][0])
+                    self.assertTrue(reference.is_relative_to(installed))
+                    self.assertTrue(reference.is_file())
+
     def brief(self, style='editorial-cutout'):
         return {
             'style_id': style,
@@ -30,7 +113,7 @@ class PlanTests(unittest.TestCase):
             }],
         }
 
-    def custom_spec(self, reference_file='private-references/designs/02_editorial-cutout.png'):
+    def custom_spec(self, reference_file='skills/reg/assets/design-references/02_editorial-cutout.png'):
         return {
             'id': 'editorial-cutout',
             'name': 'Custom Poster Style',
@@ -257,7 +340,7 @@ class PlanTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'REG catalogue styles only'):
             prepare(brief)
         spec['id'] = 'editorial-cutout'
-        spec['source']['reference_file'] = 'private-references/designs/05_jumbo-type.png'
+        spec['source']['reference_file'] = 'skills/reg/assets/design-references/05_jumbo-type.png'
         with self.assertRaisesRegex(ValueError, 'does not match'):
             prepare(brief)
 

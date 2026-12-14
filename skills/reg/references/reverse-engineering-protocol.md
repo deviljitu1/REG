@@ -2,11 +2,13 @@
 
 REG adapts the evidence-first, clean-room methodology of **Reverse Engineer Anything (REA)** to visual design and social graphics. Instead of reverse-engineering compiled binaries with Ghidra, REG reverse-engineers **any reference image** into a structured, verifiable style specification, strips away proprietary/source content, and regenerates original artwork via ImageGen—either in **REG's own house taste** or in a **clean-room match of a supplied style**.
 
-## Two operating modes
+Before artwork, follow [design-choice.md](design-choice.md): ask once with buttons/free text unless the owner already chose. This protocol covers the two reference routes; an explicitly chosen original route skips reference analysis and uses its recorded direction with `original_design_requested: true`.
+
+## Reference operating modes
 
 | Mode | When to use | Style source | Guardrails |
 | :--- | :--- | :--- | :--- |
-| **Mode A: Saved REG Styles** | Owner selects a style, or choose a suitable registered style by content | `references/styles.json` + `private-references/designs/` | Full REG house defaults (unbranded, faceless, permitted palette, `references/typography.md`); REG catalogue only |
+| **Mode A: Saved REG Styles** | Owner selects the saved route; choose a suitable registered style by content if unnamed | `references/styles.json` + `skills/reg/assets/design-references/` | Full REG house defaults (unbranded, faceless, permitted palette, `references/typography.md`); REG catalogue only |
 | **Mode B: Owner Reference Intake** | Owner supplies a new design to add to REG | Inspect/measure the owner's file, complete its spec, and catalogue it before generation | No independently sourced or invented styles; generate only after registration with the actual reference attached |
 
 ---
@@ -37,7 +39,7 @@ Translate Phase 2 evidence into a portable `style-spec.json` conforming to [styl
 - **Keep:** layout geometry, typographic contrast, scale ratios, medium/texture treatment, lighting logic, negative space discipline, and color relationships.
 - **Strip (`do_not_copy`):** source headlines, claims, statistics, numbers, brand names, logos, advertiser marks, social handles, QR codes, UI chrome/arrows, watermarks, floating `Example` tags, and recognizable source faces/mascots.
 
-Before using a new owner-supplied design for DealDock, save its reference screenshot locally under `private-references/designs/` and add a corresponding entry to [styles.json](styles.json) and [style-recipes.md](style-recipes.md).
+Before using a new owner-supplied design for DealDock, save its reference screenshot under `skills/reg/assets/design-references/` and add a corresponding entry to [styles.json](styles.json) and [style-recipes.md](style-recipes.md).
 
 ### Phase 4: Content Binding & Regeneration
 1. **Decide imagery from the new brief's content** (never reuse the reference's subject just because it was in the screenshot). Each carousel slide needs a distinct `image_description` tied to that slide's point.

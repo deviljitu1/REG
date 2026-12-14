@@ -4,133 +4,133 @@
   "screenshots": [
     {
       "id": "micro-doodle-photo",
-      "file": "private-references/designs/01_micro-doodles-board.png",
+      "file": "skills/reg/assets/design-references/01_micro-doodles-board.png",
       "inspection": "visually inspected from owner attachment",
       "use": "reference treatment only"
     },
     {
       "id": "editorial-cutout",
-      "file": "private-references/designs/02_editorial-cutout.png",
+      "file": "skills/reg/assets/design-references/02_editorial-cutout.png",
       "inspection": "visually inspected from owner attachment",
       "use": "reference treatment only"
     },
     {
       "id": "newsprint-collage",
-      "file": "private-references/designs/03_newsprint-cutout.png",
+      "file": "skills/reg/assets/design-references/03_newsprint-cutout.png",
       "inspection": "visually inspected from owner attachment",
       "use": "reference treatment only"
     },
     {
       "id": "retro-editorial",
-      "file": "private-references/designs/04_retro-editorial.png",
+      "file": "skills/reg/assets/design-references/04_retro-editorial.png",
       "inspection": "visually inspected from owner attachment",
       "use": "reference treatment only"
     },
     {
       "id": "jumbo-type",
-      "file": "private-references/designs/05_jumbo-type.png",
+      "file": "skills/reg/assets/design-references/05_jumbo-type.png",
       "inspection": "visually inspected from owner attachment",
       "use": "reference treatment only"
     },
     {
       "id": "cinematic-composite",
-      "file": "private-references/designs/06_cinematic-composite.png",
+      "file": "skills/reg/assets/design-references/06_cinematic-composite.png",
       "inspection": "visually inspected from owner attachment",
       "use": "reference treatment only"
     },
     {
       "id": "playful-display",
-      "file": "private-references/designs/07_playful-type.png",
+      "file": "skills/reg/assets/design-references/07_playful-type.png",
       "inspection": "visually inspected from owner attachment",
       "use": "reference treatment only"
     },
     {
       "id": "red-cartoon-display",
-      "file": "private-references/designs/08_red-cartoon-display.jpg",
+      "file": "skills/reg/assets/design-references/08_red-cartoon-display.jpg",
       "inspection": "visually inspected and measured on 2026-12-14",
       "use": "reference treatment only"
     },
     {
       "id": "graph-paper-cutout",
-      "file": "private-references/designs/09_graph-paper-cutout.jpg",
+      "file": "skills/reg/assets/design-references/09_graph-paper-cutout.jpg",
       "inspection": "visually inspected and measured on 2026-12-14",
       "use": "reference treatment only"
     },
     {
       "id": "floating-labels",
-      "file": "private-references/designs/10_floating-labels.jpg",
+      "file": "skills/reg/assets/design-references/10_floating-labels.jpg",
       "inspection": "visually inspected and measured on 2026-12-14",
       "use": "reference treatment only"
     },
     {
       "id": "graph-paper-editorial",
-      "file": "private-references/designs/11_graph-paper-editorial.jpg",
+      "file": "skills/reg/assets/design-references/11_graph-paper-editorial.jpg",
       "inspection": "visually inspected and measured on 2026-12-14",
       "use": "reference treatment only"
     },
     {
       "id": "clipped-paper-editorial",
-      "file": "private-references/designs/12_clipped-paper-editorial.jpg",
+      "file": "skills/reg/assets/design-references/12_clipped-paper-editorial.jpg",
       "inspection": "visually inspected and measured on 2026-12-14",
       "use": "reference treatment only"
     },
     {
       "id": "retro-browser-display",
-      "file": "private-references/designs/13_retro-browser-display.jpg",
+      "file": "skills/reg/assets/design-references/13_retro-browser-display.jpg",
       "inspection": "visually inspected and measured on 2026-12-14",
       "use": "reference treatment only"
     },
     {
       "id": "torn-notebook-stickers",
-      "file": "private-references/designs/14_torn-notebook-stickers.jpg",
+      "file": "skills/reg/assets/design-references/14_torn-notebook-stickers.jpg",
       "inspection": "visually inspected and measured on 2026-12-14",
       "use": "reference treatment only"
     },
     {
       "id": "riso-photo-doodle",
-      "file": "private-references/designs/carousel/01_riso-photo-doodle-board.jpg",
+      "file": "skills/reg/assets/design-references/carousel/01_riso-photo-doodle-board.jpg",
       "inspection": "visually inspected and measured on 2026-12-14",
       "use": "reference treatment only"
     },
     {
       "id": "monochrome-illustrated-cards",
-      "file": "private-references/designs/carousel/02_monochrome-illustrated-cards-board.jpg",
+      "file": "skills/reg/assets/design-references/carousel/02_monochrome-illustrated-cards-board.jpg",
       "inspection": "visually inspected and measured on 2026-12-14",
       "use": "reference treatment only"
     },
     {
       "id": "purple-modular-editorial",
-      "file": "private-references/designs/carousel/03_purple-modular-editorial-board.jpg",
+      "file": "skills/reg/assets/design-references/carousel/03_purple-modular-editorial-board.jpg",
       "inspection": "visually inspected and measured on 2026-12-14",
       "use": "reference treatment only"
     },
     {
       "id": "cream-display-editorial",
-      "file": "private-references/designs/carousel/04_cream-display-editorial-board.jpg",
+      "file": "skills/reg/assets/design-references/carousel/04_cream-display-editorial-board.jpg",
       "inspection": "visually inspected and measured on 2026-12-14",
       "use": "reference treatment only"
     },
     {
       "id": "photographic-editorial-series",
-      "file": "private-references/designs/carousel/05_photographic-editorial-grid-board.jpg",
+      "file": "skills/reg/assets/design-references/carousel/05_photographic-editorial-grid-board.jpg",
       "inspection": "visually inspected and measured on 2026-12-14",
       "use": "reference treatment only"
     },
     {
       "id": "red-white-explainer",
-      "file": "private-references/designs/carousel/06_red-white-explainer-board.jpg",
+      "file": "skills/reg/assets/design-references/carousel/06_red-white-explainer-board.jpg",
       "inspection": "visually inspected and measured on 2026-12-14",
       "use": "reference treatment only"
     },
     {
       "id": "purple-illustrated-story",
-      "file": "private-references/designs/carousel/07_purple-illustrated-story-board.jpg",
+      "file": "skills/reg/assets/design-references/carousel/07_purple-illustrated-story-board.jpg",
       "inspection": "visually inspected and measured on 2026-12-14",
       "use": "reference treatment only"
     },
     {
       "id": "multicolor-object-explainer",
-      "file": "private-references/designs/carousel/08_multicolor-object-explainer-board.jpg",
+      "file": "skills/reg/assets/design-references/carousel/08_multicolor-object-explainer-board.jpg",
       "inspection": "visually inspected and measured on 2026-12-14",
       "use": "reference treatment only"
     }
@@ -152,6 +152,6 @@
       "screenshots_matched_to_link": false
     }
   ],
-  "fonts": "private-references/fonts/; reference screenshots only, not font binaries or verified licences",
-  "originals_policy": "Saved locally, preserved unchanged; private-references excluded from Git by default."
+  "fonts": "skills/reg/assets/font-references/; reference screenshots only, not font binaries or verified licences",
+  "originals_policy": "The 22 registered owner reference images ship unchanged under skills/reg/assets/design-references/ with owner authorization. Unrelated private-references files remain Git-ignored. Design evidence only; never reuse screenshot copy as new content."
 }

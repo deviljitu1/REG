@@ -3,7 +3,7 @@
   "name": "Example Reverse-Engineered Editorial Cutout",
   "origin": "reverse-engineered",
   "source": {
-    "reference_file": "private-references/designs/02_editorial-cutout.png",
+    "reference_file": "skills/reg/assets/design-references/02_editorial-cutout.png",
     "inspection_status": "measured via analyze_reference.py and visually inspected",
     "notes": "Example showing completed Phase 1-3 fields with source subjects excluded."
   },

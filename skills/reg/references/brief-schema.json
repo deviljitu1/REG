@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "REG artwork brief (saved style or reverse-engineered style)",
+  "title": "REG artwork brief (saved reference, owner reference, or explicitly chosen original design)",
   "type": "object",
   "required": [
     "slides"
@@ -9,17 +9,98 @@
     {
       "required": [
         "style_id"
-      ]
+      ],
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "style_spec"
+            ]
+          },
+          {
+            "required": [
+              "style_spec_path"
+            ]
+          },
+          {
+            "required": [
+              "original_design"
+            ]
+          }
+        ]
+      }
     },
     {
       "required": [
         "style_spec"
-      ]
+      ],
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "style_id"
+            ]
+          },
+          {
+            "required": [
+              "style_spec_path"
+            ]
+          },
+          {
+            "required": [
+              "original_design"
+            ]
+          }
+        ]
+      }
     },
     {
       "required": [
         "style_spec_path"
-      ]
+      ],
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "style_id"
+            ]
+          },
+          {
+            "required": [
+              "style_spec"
+            ]
+          },
+          {
+            "required": [
+              "original_design"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "required": [
+        "original_design"
+      ],
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "style_id"
+            ]
+          },
+          {
+            "required": [
+              "style_spec"
+            ]
+          },
+          {
+            "required": [
+              "style_spec_path"
+            ]
+          }
+        ]
+      }
     }
   ],
   "properties": {
@@ -83,7 +164,7 @@
         "clean-room-external"
       ],
       "default": "reg-default",
-      "description": "reg-default enforces DealDock copy, claims, unbranded, faceless, and palette rules; clean-room-external reproduces external styles cleanly when explicitly requested."
+      "description": "Use reg-default for all DealDock routes. clean-room-external remains a compatibility selector for registered owner references, never an outside-template permission."
     },
     "is_product_post": {
       "type": "boolean",
@@ -183,6 +264,49 @@
           }
         }
       }
+    },
+    "original_design_requested": {
+      "type": "boolean",
+      "default": false,
+      "description": "True only after the owner explicitly chooses original design for this creative. Silence and missing reference files do not count."
+    },
+    "original_design": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "image_policy",
+        "composition",
+        "prompt_dna",
+        "do_not_copy"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "composition": {
+          "type": "string",
+          "minLength": 1
+        },
+        "prompt_dna": {
+          "type": "string",
+          "minLength": 1
+        },
+        "do_not_copy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "image_policy": {
+          "enum": [
+            "required",
+            "conditional",
+            "optional",
+            "none"
+          ]
+        }
+      },
+      "description": "Original direction, not a reference-derived spec. Requires original_design_requested: true; never fabricate source-image evidence."
     }
   },
   "allOf": [
@@ -204,6 +328,43 @@
             "maxItems": 5
           }
         }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "original_design"
+        ]
+      },
+      "then": {
+        "required": [
+          "original_design_requested"
+        ],
+        "properties": {
+          "original_design_requested": {
+            "const": true
+          },
+          "taste_mode": {
+            "const": "reg-default"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "original_design_requested"
+        ],
+        "properties": {
+          "original_design_requested": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "original_design"
+        ]
       }
     }
   ]

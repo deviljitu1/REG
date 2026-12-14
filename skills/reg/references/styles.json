@@ -5,7 +5,7 @@
     {
       "id": "micro-doodle-photo",
       "name": "Micro-doodle photography",
-      "reference_file": "private-references/designs/01_micro-doodles-board.png",
+      "reference_file": "skills/reg/assets/design-references/01_micro-doodles-board.png",
       "image_policy": "required",
       "image_kinds": [
         "original product/object photography",
@@ -24,7 +24,7 @@
     {
       "id": "editorial-cutout",
       "name": "Minimal editorial cutout",
-      "reference_file": "private-references/designs/02_editorial-cutout.png",
+      "reference_file": "skills/reg/assets/design-references/02_editorial-cutout.png",
       "image_policy": "required",
       "image_kinds": [
         "single photographic cutout of a relevant object",
@@ -44,7 +44,7 @@
     {
       "id": "newsprint-collage",
       "name": "Newsprint cutout collage",
-      "reference_file": "private-references/designs/03_newsprint-cutout.png",
+      "reference_file": "skills/reg/assets/design-references/03_newsprint-cutout.png",
       "image_policy": "required",
       "image_kinds": [
         "original monochrome halftone/woodcut-like object",
@@ -64,7 +64,7 @@
     {
       "id": "retro-editorial",
       "name": "Retro editorial pairing",
-      "reference_file": "private-references/designs/04_retro-editorial.png",
+      "reference_file": "skills/reg/assets/design-references/04_retro-editorial.png",
       "image_policy": "conditional",
       "image_kinds": [
         "two monochrome object cutouts",
@@ -84,7 +84,7 @@
     {
       "id": "jumbo-type",
       "name": "Expressive jumbo typography",
-      "reference_file": "private-references/designs/05_jumbo-type.png",
+      "reference_file": "skills/reg/assets/design-references/05_jumbo-type.png",
       "image_policy": "none",
       "image_kinds": [
         "typography only"
@@ -102,7 +102,7 @@
     {
       "id": "cinematic-composite",
       "name": "Cinematic object composite",
-      "reference_file": "private-references/designs/06_cinematic-composite.png",
+      "reference_file": "skills/reg/assets/design-references/06_cinematic-composite.png",
       "image_policy": "required",
       "image_kinds": [
         "original photographic object integrated in a relevant scene",
@@ -121,7 +121,7 @@
     {
       "id": "playful-display",
       "name": "Playful display type",
-      "reference_file": "private-references/designs/07_playful-type.png",
+      "reference_file": "skills/reg/assets/design-references/07_playful-type.png",
       "image_policy": "optional",
       "image_kinds": [
         "type-only poster",
@@ -141,7 +141,7 @@
     {
       "id": "red-cartoon-display",
       "name": "Red cartoon display",
-      "reference_file": "private-references/designs/08_red-cartoon-display.jpg",
+      "reference_file": "skills/reg/assets/design-references/08_red-cartoon-display.jpg",
       "image_policy": "optional",
       "image_kinds": [
         "type-led composition or original content-related object imagery when useful"
@@ -213,7 +213,7 @@
     {
       "id": "graph-paper-cutout",
       "name": "Graph paper cutout",
-      "reference_file": "private-references/designs/09_graph-paper-cutout.jpg",
+      "reference_file": "skills/reg/assets/design-references/09_graph-paper-cutout.jpg",
       "image_policy": "required",
       "image_kinds": [
         "original content-related object illustration or photography"
@@ -286,7 +286,7 @@
     {
       "id": "floating-labels",
       "name": "Floating labels",
-      "reference_file": "private-references/designs/10_floating-labels.jpg",
+      "reference_file": "skills/reg/assets/design-references/10_floating-labels.jpg",
       "image_policy": "optional",
       "image_kinds": [
         "type-led composition or original content-related object imagery when useful"
@@ -359,7 +359,7 @@
     {
       "id": "graph-paper-editorial",
       "name": "Graph paper editorial",
-      "reference_file": "private-references/designs/11_graph-paper-editorial.jpg",
+      "reference_file": "skills/reg/assets/design-references/11_graph-paper-editorial.jpg",
       "image_policy": "optional",
       "image_kinds": [
         "type-led composition or original content-related object imagery when useful"
@@ -428,7 +428,7 @@
     {
       "id": "clipped-paper-editorial",
       "name": "Clipped paper editorial",
-      "reference_file": "private-references/designs/12_clipped-paper-editorial.jpg",
+      "reference_file": "skills/reg/assets/design-references/12_clipped-paper-editorial.jpg",
       "image_policy": "optional",
       "image_kinds": [
         "type-led composition or original content-related object imagery when useful"
@@ -502,7 +502,7 @@
     {
       "id": "retro-browser-display",
       "name": "Retro browser display",
-      "reference_file": "private-references/designs/13_retro-browser-display.jpg",
+      "reference_file": "skills/reg/assets/design-references/13_retro-browser-display.jpg",
       "image_policy": "optional",
       "image_kinds": [
         "type-led composition or original content-related object imagery when useful"
@@ -576,7 +576,7 @@
     {
       "id": "torn-notebook-stickers",
       "name": "Torn notebook stickers",
-      "reference_file": "private-references/designs/14_torn-notebook-stickers.jpg",
+      "reference_file": "skills/reg/assets/design-references/14_torn-notebook-stickers.jpg",
       "image_policy": "optional",
       "image_kinds": [
         "type-led composition or original content-related object imagery when useful"
@@ -650,7 +650,7 @@
     {
       "id": "riso-photo-doodle",
       "name": "Riso photo and doodle series",
-      "reference_file": "private-references/designs/carousel/01_riso-photo-doodle-board.jpg",
+      "reference_file": "skills/reg/assets/design-references/carousel/01_riso-photo-doodle-board.jpg",
       "image_policy": "required",
       "image_kinds": [
         "original content-related object illustration or photography"
@@ -741,7 +741,7 @@
     {
       "id": "monochrome-illustrated-cards",
       "name": "Monochrome illustrated cards",
-      "reference_file": "private-references/designs/carousel/02_monochrome-illustrated-cards-board.jpg",
+      "reference_file": "skills/reg/assets/design-references/carousel/02_monochrome-illustrated-cards-board.jpg",
       "image_policy": "required",
       "image_kinds": [
         "original content-related object illustration or photography"
@@ -831,7 +831,7 @@
     {
       "id": "purple-modular-editorial",
       "name": "Purple modular editorial",
-      "reference_file": "private-references/designs/carousel/03_purple-modular-editorial-board.jpg",
+      "reference_file": "skills/reg/assets/design-references/carousel/03_purple-modular-editorial-board.jpg",
       "image_policy": "optional",
       "image_kinds": [
         "type-led composition or original content-related object imagery when useful"
@@ -922,7 +922,7 @@
     {
       "id": "cream-display-editorial",
       "name": "Cream display editorial",
-      "reference_file": "private-references/designs/carousel/04_cream-display-editorial-board.jpg",
+      "reference_file": "skills/reg/assets/design-references/carousel/04_cream-display-editorial-board.jpg",
       "image_policy": "optional",
       "image_kinds": [
         "type-led composition or original content-related object imagery when useful"
@@ -1013,7 +1013,7 @@
     {
       "id": "photographic-editorial-series",
       "name": "Photographic editorial series",
-      "reference_file": "private-references/designs/carousel/05_photographic-editorial-grid-board.jpg",
+      "reference_file": "skills/reg/assets/design-references/carousel/05_photographic-editorial-grid-board.jpg",
       "image_policy": "required",
       "image_kinds": [
         "original content-related object illustration or photography"
@@ -1104,7 +1104,7 @@
     {
       "id": "red-white-explainer",
       "name": "Red and white explainer",
-      "reference_file": "private-references/designs/carousel/06_red-white-explainer-board.jpg",
+      "reference_file": "skills/reg/assets/design-references/carousel/06_red-white-explainer-board.jpg",
       "image_policy": "optional",
       "image_kinds": [
         "type-led composition or original content-related object imagery when useful"
@@ -1195,7 +1195,7 @@
     {
       "id": "purple-illustrated-story",
       "name": "Purple illustrated story",
-      "reference_file": "private-references/designs/carousel/07_purple-illustrated-story-board.jpg",
+      "reference_file": "skills/reg/assets/design-references/carousel/07_purple-illustrated-story-board.jpg",
       "image_policy": "required",
       "image_kinds": [
         "original content-related object illustration or photography"
@@ -1287,7 +1287,7 @@
     {
       "id": "multicolor-object-explainer",
       "name": "Multicolor object explainer",
-      "reference_file": "private-references/designs/carousel/08_multicolor-object-explainer-board.jpg",
+      "reference_file": "skills/reg/assets/design-references/carousel/08_multicolor-object-explainer-board.jpg",
       "image_policy": "required",
       "image_kinds": [
         "original content-related object illustration or photography"

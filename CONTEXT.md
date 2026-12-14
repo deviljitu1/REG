@@ -8,18 +8,20 @@ Build **REG (Reverse Engineer Graphics)** as a **DealDock-only** content and **4
 
 REG combines:
 1. **DealDock-only content & truth rules (`skills/reg/references/dealdock/`):** Copied directly from `C:\Users\Nahush Patel\Desktop\DEALDOCK CONTENT MANAGER`, `D:\Documents\ChatGPT\DealDock APP\dealdock-app`, and the Obsidian vault `D:\Documents\DeltaResearch\Delta Research`.
-2. **Mode A — Saved REG styles (`references/styles.json`):** 22 catalogued styles: the original seven, seven added single-image references, and eight multi-panel boards. Saved whole-design styles require explicit owner selection for another post; no automatic rotation.
+2. **Mode A — Saved REG styles (`references/styles.json`):** 22 catalogued styles: the original seven, seven added single-image references, and eight multi-panel boards. All actual images ship under `skills/reg/assets/design-references/`. Before artwork, follow `references/design-choice.md`: saved REG, an explicitly chosen original design, or an owner-provided reference. Use buttons and free text; honor a clear existing choice without repeating the question.
 3. **Mode B — Reverse-engineer any supplied image style:** Evidence-first measurement (`analyze_reference.py`) -> clean-room `style-spec.json` -> DealDock-linted `prepare_plan.py` -> ImageGen -> `analyze_reference.py --compare`.
 4. **Carousel entrypoint:** `skills/reg-carousel/SKILL.md` (`$reg-carousel`) uses the shared `skills/reg/references/carousel-design.md` workflow. The planner supports slide roles, board panel selection, and `approved_cover_path` binding. Both skills have local `.agents/skills/` junctions.
 
 ## Owner reference intake (14 December 2026)
 
-- Inspected and descriptively renamed 15 newly supplied images without changing their bytes: seven individual designs and eight multi-panel boards in `private-references/designs/carousel/`.
+- Inspected and descriptively renamed 15 newly supplied images without changing their bytes: seven individual designs and eight multi-panel boards in `skills/reg/assets/design-references/carousel/`.
 - Original/new names, SHA-256 and dimensions: `skills/reg/references/design-reference-index.json`. All 15 hashes were checked after renaming.
 - Measured full specs: `skills/reg/references/style-specs/`; readable design-only recipes: `skills/reg/references/owner-design-recipes.md`. Source text/claims are not imported as content.
 - Boards supply layout families; they do not prove original swipe order. The new brief determines slide count and sequencing.
 - Latest carousel-length rule: default to 4–5 slides total, including cover and close. More than five content sections or image slides requires an explicit owner request (`more_slides_requested: true`). This applies before design too; shared validator: `prepare_plan.validate_slide_count`.
-- Validation: 25 unit tests pass, both skill entrypoints validate, all 15 full specs validate against their JSON schema, and all 22 saved-style briefs prepare successfully.
+- Six additional original HEIC carousel frames are bundled under `skills/reg/assets/design-references/carousel/incoming/carousel-1/`, with hashes in `incoming-references.json`. They are pending visual inspection and registration, not extra registered styles. Original copies in the private folder are unchanged.
+- Five typography screenshots ship under `skills/reg/assets/font-references/`. All 33 bundled image hashes are recorded in `skills/reg/assets/reference-manifest.json`; screenshot evidence does not provide actual font binaries or verified font licences.
+- Validation: 29 unit tests cover the planner and original-design gate, including resolving all 22 bundled styles after copying the skill outside its repository. Both skill entrypoints validate.
 - The earlier audit's unresolved issues are documented in local `projects/reference-intake/audit-findings.md`: leftover sample wording/stale workflow references and incomplete linter enforcement. Do not claim the whole knowledge pack is research-only or comprehensively validated.
 
 ## DealDock product & content rules (summary)
@@ -42,9 +44,8 @@ The Obsidian vault's original exports (`dealdock-instagram-research.html` 927 KB
 
 - Git remote: `https://github.com/deviljitu1/REG.git` (`main`). `.gitignore` excludes `.agents/`, `pyrefly.toml`, `private-references/`, `projects/`, and caches.
 - Smoke test sample generated under `projects/reg-smoke-test/` (`slide-01-v1.jpg`, `864x1152` `3:4` due to `generate_image` preset limit; documented honestly in `quality-review.md`).
-- Local discovery: `.agents/skills/reg` and `.agents/skills/reg-carousel` point to this checkout. Global skill links were not added. Raw images remain Git-ignored and must be restored separately on a fresh checkout.
-- Pending: commit & push integration updates to `https://github.com/deviljitu1/REG.git` when requested.
+- Local discovery: `.agents/skills/reg` and `.agents/skills/reg-carousel` point to this checkout. Global skill links were not added. Registered originals and the additional HEIC frames are tracked inside the skill; a fresh checkout needs no separate upload of the 22 saved references. Other private files and generated projects remain ignored.
 
 Palette clarification (14 Dec 2026): other coordinated colors may lead when they suit the design. DealDock orange is an optional restrained accent or tint, not mandatory on every slide. Keep the overall series and brand tone consistent.
 
-Latest design-source rule (14 Dec 2026): all DealDock designs use saved REG catalogue styles and their actual reference images. Select a suitable catalogue style when none is specified. No fresh/unregistered fallback; add new owner references to REG before generation. This supersedes earlier explicit-only reuse/fresh-direction guidance.
+Latest design-choice rule (14 Dec 2026): ask once with buttons and a typed option before artwork, unless the owner already chose saved REG, an original design, or a supplied reference for this creative. Original design is allowed only on that explicit choice (`original_design_requested: true` plus `original_design`); it is never a missing-reference fallback. Saved REG uses its actual bundled image. New owner references are inspected and registered first. This updates the earlier blanket REG-only rule. No independent outside-template imports.
