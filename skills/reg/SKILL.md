@@ -17,10 +17,9 @@ Saved REG remains the recommended route: inspect and attach the actual registere
 
 ## DealDock-Only Context (Read Before Any Copy)
 
-1. Read **[DealDock knowledge index](references/dealdock/README.md)**, **[offer & live claims](references/dealdock/offer-and-claims.md)**, **[brand voice](references/dealdock/brand-voice.md)**, and **[rejected & preferences](references/dealdock/rejected-and-preferences.md)** (newest dated rule wins).
-2. Read **[pillars](references/dealdock/pillars.md)**, **[audience](references/dealdock/audience.md)**, **[anti-ai-slop](references/dealdock/anti-ai-slop.md)**, and **[viral-human-playbook](references/dealdock/viral-human-playbook.md)** before writing hooks, carousels, or captions.
-3. For sourced creator-economy facts, payment lag stats, rate-card benchmarks, and scam red flags, cite only verified entries from **[Obsidian research](references/dealdock/obsidian/)** (`Instagram-Research-Digest.md`, `05-voice-of-customer.md`, `15-stat-bank-and-topic-demand.md`, `fake-brand-collab-scams.md`). Entries marked unverified, inaccessible or search-summary-only need verification before use. Generate original copy; inherited sample wording is not a content bank.
-4. For carousel requests or carousel-reference intake, read **[carousel design workflow](references/carousel-design.md)**. The dedicated `$reg-carousel` entrypoint lives in sibling `skills/reg-carousel/` and uses this same knowledge pack and planner.
+Start with the [current DealDock card](references/dealdock/current-card.md). For feature or pilot claims, consult [offer and claims](references/dealdock/offer-and-claims.md). For factual creator advice, open the relevant research and keep its provenance with the caption. For a carousel, load [carousel guidance](references/carousel-design.md). Consult the full voice and preference files when the brief raises a tone question.
+
+When the owner requests content first, record the approved headline, body, slide purpose and caption together in a versioned brief. Generate from that version. Return substantive copy changes for approval. Compare the exported slides in order with the brief at phone size, including every word, clipping, subject relevance and the selected panel where applicable. Use the export checker and record the visual review before marking a set ready.
 
 ### Non-Negotiable DealDock Rules
 

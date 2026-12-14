@@ -48,3 +48,14 @@ Both skill entrypoints are linked under this repository's `.agents/skills/` for 
 Palette clarification (14 Dec 2026): other coordinated colors may lead when they suit the design. DealDock orange is an optional restrained accent or tint, not mandatory on every slide. Keep the overall series and brand tone consistent.
 
 Latest design-choice rule (14 Dec 2026): before artwork, offer reply buttons and free-text input for saved REG, an original design, or an owner-provided reference. Wait unless the route is already chosen. Original design is allowed only after an explicit choice, recorded as `original_design_requested: true` with an `original_design` direction; it is never an automatic fallback. New owner references are inspected and registered before use. See [the workflow](skills/reg/references/design-choice.md). This updates the older blanket REG-only prohibition; no independent outside-template import is authorized.
+
+## Review a finished carousel
+
+The [usage rights example](examples/usage-rights/README.md) contains the approved copy, final PNGs and review notes. From the repository root, prepare its plan and check the exported files:
+
+```sh
+python3 skills/reg/scripts/prepare_plan.py examples/usage-rights/brief.json --out /tmp/usage-rights-plan.json
+python3 skills/reg/scripts/check_export.py /tmp/usage-rights-plan.json examples/usage-rights
+```
+
+Use a new plan filename when revising a brief. Review the images in their numbered order against the approved text, subject and reference at phone size. Treat missing, mismatched or unreadable exports as previews.

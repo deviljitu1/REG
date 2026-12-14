@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 import re
 
-from dealdock_lint import lint_dealdock_slide, lint_on_art_sources
+from dealdock_lint import lint_dealdock_slide, lint_dealdock_copy
 
 SKILL = Path(__file__).resolve().parents[1]
 REPO = SKILL.parents[1]
@@ -348,6 +348,13 @@ def prepare(brief: dict, base_dir: Path | None = None) -> dict:
         if not approved_cover.is_file():
             raise ValueError('Approved cover image missing at ' + raw_cover)
 
+    caption = brief.get('caption', '')
+    if not isinstance(caption, str):
+        raise ValueError('Caption must be text.')
+    caption_errors = lint_dealdock_copy(caption)
+    if caption_errors:
+        raise ValueError('Caption: ' + ' '.join(caption_errors))
+
     output = []
     image_descriptions = set()
     for number, slide in enumerate(slides, 1):
@@ -374,19 +381,9 @@ def prepare(brief: dict, base_dir: Path | None = None) -> dict:
         background = slide.get('background', '')
         if not isinstance(background, str) or not re.fullmatch(r'#[0-9a-fA-F]{6}', background):
             raise ValueError(f'Slide {number} needs a six-digit background hex.')
-        if taste_mode == 'reg-default':
-            lint_errors = lint_dealdock_slide(
-                headline=headline,
-                body=body,
-                background=background,
-                is_product_post=is_product_post,
-            )
-            if lint_errors:
-                raise ValueError(f'Slide {number}: ' + ' '.join(lint_errors))
-        else:
-            citation_errors = lint_on_art_sources(headline, body)
-            if citation_errors:
-                raise ValueError(f'Slide {number}: ' + ' '.join(citation_errors))
+        lint_errors = lint_dealdock_slide(headline, body, background, is_product_post)
+        if lint_errors:
+            raise ValueError(f'Slide {number}: ' + ' '.join(lint_errors))
         photo = slide.get('image_description', '')
         if not isinstance(photo, str):
             raise ValueError('image_description must be a string.')
@@ -415,6 +412,10 @@ def prepare(brief: dict, base_dir: Path | None = None) -> dict:
             prompt += '\nThe last attached image is the approved cover: preserve its type family, spacing, texture and palette relationships; create this slide\'s distinct layout and visual rather than duplicating the cover.'
         output.append({
             'slide': number,
+            'headline': headline,
+            'body': body,
+            'image_description': photo,
+            'reference_panel': panel,
             'role': slide.get('role'),
             'tool': 'built-in ImageGen',
             'prompt': prompt,
@@ -431,6 +432,7 @@ def prepare(brief: dict, base_dir: Path | None = None) -> dict:
         'taste_mode': taste_mode,
         'is_product_post': is_product_post,
         'requested_canvas': canvas,
+        'caption': caption,
         'slides': output,
         'status': 'prompts prepared; no artwork generated or delivered',
         'next': 'Honor the selected design route, inspect any actual references, invoke built-in ImageGen, then verify every raster. Compare against a reference only for reference-based designs.',

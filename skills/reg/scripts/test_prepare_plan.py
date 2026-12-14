@@ -302,6 +302,13 @@ class PlanTests(unittest.TestCase):
                 'image_description': 'Overhead mechanical keyboard cutout on quiet paper.',
             }],
         }
+        with self.assertRaisesRegex(ValueError, 'omits DealDock'):
+            prepare(brief)
+        brief['slides'][0]['headline'] = 'Creator workflow'
+        brief['caption'] = 'DealDock sends automatically'
+        with self.assertRaisesRegex(ValueError, 'Caption'):
+            prepare(brief)
+        brief['caption'] = 'DealDock drafts replies for your approval.'
         result = prepare(brief)
         self.assertEqual(result['style_id'], 'editorial-cutout')
         self.assertEqual(result['style_origin'], 'reverse-engineered')

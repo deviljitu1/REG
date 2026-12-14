@@ -1,0 +1,30 @@
+{
+  "style_id": "editorial-cutout",
+  "caption": "A brand deal can look simple until you reach the usage clause. Check the channels, paid use, and duration before agreeing to a fee. Save this for the next contract that arrives looking suspiciously short.\n\nNot legal advice.",
+  "slides": [
+    {
+      "headline": "One Reel. Everywhere. Forever. Same fee?",
+      "body": "",
+      "image_description": "One film strip unspooling beyond its reel",
+      "background": "#FEFEFE"
+    },
+    {
+      "headline": "The brief says “one Reel.”",
+      "body": "The usage clause decides where the brand can use it, whether it can run as an ad, and for how long.",
+      "image_description": "A magnifier over a single paragraph on a folded agreement",
+      "background": "#FEFEFE"
+    },
+    {
+      "headline": "Before you quote, ask for three things in writing:",
+      "body": "where it will appear, whether paid ads are included, and when usage ends.",
+      "image_description": "Three paper tabs clipped to a blank memo",
+      "background": "#FEFEFE"
+    },
+    {
+      "headline": "Your deliverable is one line.",
+      "body": "Usage terms deserve their own.\nRead both before you sign.",
+      "image_description": "Two distinct ruled lines on a sheet beside a pen",
+      "background": "#FEFEFE"
+    }
+  ]
+}

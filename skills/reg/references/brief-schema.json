@@ -104,6 +104,7 @@
     }
   ],
   "properties": {
+    "caption": {"type": "string"},
     "more_slides_requested": {
       "type": "boolean",
       "default": false,
