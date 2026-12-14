@@ -8,6 +8,7 @@ Check these observable traits:
 - **Type anatomy:** width, weight, serif structure, italics, counters and overlap match the chosen recipe or reverse-engineered spec. Record named fonts as unverified when only a screenshot is available.
 - **Composition:** subject position, relative area, negative space, overlap and edge cropping follow the intended anchors. Percentages in style recipes are starting estimates, not measured exact geometry.
 - **Image treatment:** cutout edge, photographic realism, monochrome/grain, doodle stroke or composite lighting is consistent with the selected reference.
+- **Subject relevance:** the main object or scene makes the approved post or slide point visible. Compare it with the written `image_description`. Reference people, poses, furniture, and props are absent unless the new content independently calls for them. If the output repeats a reference subject, revise the image while keeping the chosen treatment.
 - **Series:** common type/spacing/image language; distinct relevant image on each slide. Background changes follow the chosen palette when requested, rather than recolouring the same photograph.
 - **Text:** every approved word is present, spelling/punctuation are checked, no clipped letters, no copied source headlines, handles, credits, page UI, option tags, Example label or accidental wordmarks.
 - **Attribution:** no source names, citation footers, source URLs or research credits anywhere on artwork; preserve verified provenance in captions/research notes.
