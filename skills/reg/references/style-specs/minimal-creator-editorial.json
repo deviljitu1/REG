@@ -1,0 +1,49 @@
+{
+  "id": "minimal-creator-editorial",
+  "name": "Minimal creator editorial",
+  "source": {
+    "reference_file": "skills/reg/assets/design-references/carousel/09_minimal-creator-series-board.jpg",
+    "inspection_status": "Visually inspected owner-selected carousel preview",
+    "notes": "Five original slide PNGs are saved alongside this contact sheet."
+  },
+  "image_policy": "optional",
+  "image_kinds": [
+    "content-specific isolated object photography",
+    "type-led layouts"
+  ],
+  "composition": "Warm ivory field with generous negative space, left-aligned stacked bold black headline, compact subordinate copy and small isolated photographic object. One short orange accent stroke; restrained fine rules where useful.",
+  "typography": {
+    "headline_anatomy": "Heavy rounded sans with tight stacked line breaks and strong size contrast.",
+    "supporting_copy": "Small but legible simple sans with occasional italic emphasis; do not shrink for excess copy."
+  },
+  "palette": {
+    "examples": [
+      "#F8F4E9",
+      "#111111",
+      "#FF7A1A"
+    ]
+  },
+  "prompt_dna": "Quiet editorial carousel on cream paper, asymmetric left-aligned type, abundant whitespace, isolated small grayscale object cutouts with soft shadows, sparse orange dash accents. Vary layout by role while keeping a cohesive family.",
+  "do_not_copy": "Do not reuse the source headlines, brand names, camera, microphone, film, envelope, or exact copy unless the current content independently calls for them. Exclude extra punctuation, source credits and decorative large orange fields.",
+  "reference_scope": "style-board",
+  "reference_panels": {
+    "cover": "first panel at left: oversized headline and small isolated object",
+    "second-cover": "second panel: stacked left headline, small cutout and fine rule",
+    "content": "third and fourth panels: headline left, small cutout and short support text",
+    "close": "fifth panel at right: compact headline and small contextual object"
+  },
+  "carousel_system": {
+    "invariants": "Cream paper, dark bold sans, a small orange stroke, generous whitespace and content-specific small cutouts.",
+    "roles": {
+      "cover": "Use a concise oversized headline with a small contextual object.",
+      "content": "Make the slide point legible, use a distinct relevant cutout and brief support copy.",
+      "close": "Close with a clear useful point and one small contextual object."
+    }
+  },
+  "adaptation_notes": "Use original relevant imagery for each slide. Avoid copying stray double periods in the source. Maintain readable mobile text.",
+  "output_palette": [
+    "#F8F4E9",
+    "#111111",
+    "#FF7A1A"
+  ]
+}

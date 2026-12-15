@@ -104,7 +104,9 @@
     }
   ],
   "properties": {
-    "caption": {"type": "string"},
+    "caption": {
+      "type": "string"
+    },
     "more_slides_requested": {
       "type": "boolean",
       "default": false,
@@ -146,7 +148,8 @@
         "photographic-editorial-series",
         "red-white-explainer",
         "purple-illustrated-story",
-        "multicolor-object-explainer"
+        "multicolor-object-explainer",
+        "minimal-creator-editorial"
       ]
     },
     "style_spec": {

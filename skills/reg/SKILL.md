@@ -62,3 +62,7 @@ When the owner requests content first, record the approved headline, body, slide
 - `references/examples/`: [Mode A brief example](references/examples/house-brief.example.json), [Mode B spec example](references/examples/reverse-engineered-spec.example.json).
 
 The bundled visual gallery is [assets/design-references/GALLERY.md](assets/design-references/GALLERY.md). All 22 registered originals ship with the skill. The design-choice rule above takes precedence over older design-selection notes. For original designs, verify the raster against the recorded direction and visual checks; do not run a fictional reference comparison.
+
+## Owner-selected carousel styles
+
+The `minimal-creator-editorial` catalogue style preserves the approved cream, black type and restrained orange accent carousel. Choose images for the new content and avoid unnecessary decorative elements. See `references/carousel-design.md` for this style and the intake notes for the owner's torn-paper reference.

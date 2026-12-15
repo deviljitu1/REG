@@ -165,6 +165,36 @@
       "file": "assets/font-references/05_mocka-labelled-specimen.png",
       "sha256": "fd1c16e8739a961b2463f0dc98c4973245799b87af4bc558b7bae994b3e25aac",
       "bytes": 541435
+    },
+    {
+      "file": "assets/design-references/carousel/09_minimal-creator-series-board.jpg",
+      "sha256": "2633ed84cc64ba3f4fe283a702e9438060f222c74081f6f18ca2ab267546f82a",
+      "bytes": 147393
+    },
+    {
+      "file": "assets/design-references/carousel/minimal-creator-series/slide-01.png",
+      "sha256": "614d58b91521460014d4916ad57a77d47240d8ed0ba741a5d3d80ff096c9f11e",
+      "bytes": 1004364
+    },
+    {
+      "file": "assets/design-references/carousel/minimal-creator-series/slide-02.png",
+      "sha256": "4d80794b4e0164b38dfa6d43983ad6a731e2d4eec1d5c345c82576e607b16948",
+      "bytes": 1386408
+    },
+    {
+      "file": "assets/design-references/carousel/minimal-creator-series/slide-03.png",
+      "sha256": "0fb0bed0d444b04085fcc3860ab7807157f1377a09e33311ef41bb1c55dc3e26",
+      "bytes": 1315185
+    },
+    {
+      "file": "assets/design-references/carousel/minimal-creator-series/slide-04.png",
+      "sha256": "38db65ef3f0812f46603f20bb430f80f97bf86bbf4fba10c0a88d003bb8cbd3b",
+      "bytes": 1143612
+    },
+    {
+      "file": "assets/design-references/carousel/minimal-creator-series/slide-05.png",
+      "sha256": "ae3be816aa75a6fec7973022b6694f685674828c05fa4c67afcc28a3ccec1157",
+      "bytes": 1060591
     }
   ]
 }
