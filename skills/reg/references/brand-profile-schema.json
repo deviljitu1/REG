@@ -1,0 +1,212 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "REG brand profile (BRANDS/<SLUG>/brand.json)",
+  "type": "object",
+  "required": [
+    "slug",
+    "name",
+    "industry",
+    "one_liner",
+    "audience",
+    "goal",
+    "cta"
+  ],
+  "properties": {
+    "slug": {
+      "type": "string",
+      "pattern": "^[^A-Z\\s]+$",
+      "description": "Lowercase id with dashes; the folder is this id in capitals."
+    },
+    "name": {
+      "type": "string"
+    },
+    "industry": {
+      "enum": [
+        "saas",
+        "cafe",
+        "gym",
+        "other"
+      ]
+    },
+    "one_liner": {
+      "type": "string"
+    },
+    "audience": {
+      "type": "string"
+    },
+    "goal": {
+      "type": "string"
+    },
+    "cta": {
+      "type": "string"
+    },
+    "markets": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "tone": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "fonts": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "logo_path": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "palette": {
+      "type": "object",
+      "properties": {
+        "primary": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "accents": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^#[0-9A-Fa-f]{6}$"
+          }
+        },
+        "avoid_full_canvas": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^#[0-9A-Fa-f]{6}$"
+          }
+        },
+        "never_use": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^#[0-9A-Fa-f]{6}$"
+          }
+        }
+      }
+    },
+    "default_canvas": {
+      "type": "object",
+      "required": [
+        "width",
+        "height"
+      ],
+      "properties": {
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8192
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8192
+        }
+      }
+    },
+    "house_styles": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "pillars": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "never_claim": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "banned_words": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "allow_words": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "prices_policy": {
+      "enum": [
+        "owner_supplied_only",
+        "never",
+        "any"
+      ]
+    },
+    "banned_amounts": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "name_on_art": {
+      "type": "boolean"
+    },
+    "aliases": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "art_bans": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "facts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "text",
+          "confirmed"
+        ],
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "confirmed": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "unconfirmed": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "preferences": {
+      "type": "array"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "slug": "copper-kettle-cafe",
+  "name": "Copper Kettle Cafe",
+  "industry": "cafe",
+  "one_liner": "Fictional neighbourhood cafe used to test REG with a non-DealDock brand.",
+  "audience": "Students and remote workers who live nearby",
+  "markets": ["India"],
+  "goal": "More weekday visits",
+  "cta": "Visit us today",
+  "tone": ["friendly", "warm"],
+  "palette": {"primary": "#C2673F", "accents": ["#3B2A20", "#F3EBDD"], "avoid_full_canvas": [], "never_use": []},
+  "house_styles": ["micro-doodle-photo"],
+  "prices_policy": "owner_supplied_only",
+  "name_on_art": true,
+  "art_bans": [],
+  "never_claim": ["best coffee in town"],
+  "facts": [
+    {"text": "Cold brew ₹180", "source": "owner", "confirmed": true},
+    {"text": "Opens 7am on weekdays", "source": "website", "confirmed": false}
+  ]
+}

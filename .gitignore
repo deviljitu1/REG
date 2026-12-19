@@ -9,3 +9,9 @@ __pycache__/
 !.env.example
 .DS_Store
 Thumbs.db
+
+# Brand work in progress and approved exports (large images)
+BRANDS/*/Building/
+BRANDS/*/Output/
+examples/BRANDS/*/Building/
+examples/BRANDS/*/Output/
