@@ -1,0 +1,143 @@
+{
+  "version": 1,
+  "note": "Industry guides for brand setup. Setup copies starter_rules into a new brand once; the owner confirms or removes each rule. The brand's own choices always win.",
+  "industries": {
+    "saas": {
+      "name": "Tech / SaaS",
+      "style_shortlist": [
+        "minimal-creator-editorial",
+        "floating-labels",
+        "retro-browser-display",
+        "graph-paper-editorial",
+        "red-white-explainer"
+      ],
+      "look": "Clean, confident and readable: a calm neutral or ink base with one or two brand accents, crisp sans type, generous space, simple object or interface-inspired visuals. Product screens are shown as sample data.",
+      "post_types": [
+        "How-to or tip for the audience's daily work",
+        "Myth versus fact",
+        "Feature in plain words (live features only)",
+        "Problem and the fix",
+        "Behind the build",
+        "Short industry news with what it means"
+      ],
+      "carousel_ideas": [
+        "5 signs you need X (cover, 3 signs, close)",
+        "Before and after of a workflow",
+        "Checklist the audience can save",
+        "One feature explained in three steps",
+        "Common mistake and the better way"
+      ],
+      "cautions": [
+        "Only claim live features; built-but-not-released features stay out of content.",
+        "No unverified stats, customer counts, logos or integrations.",
+        "Show product UI as sample or preview data and say so in the caption.",
+        "No security, compliance or ROI promises unless the owner confirms them."
+      ],
+      "starter_rules": {
+        "never_claim": [
+          "#1",
+          "best in class",
+          "guaranteed ROI",
+          "100% secure",
+          "coming soon"
+        ],
+        "banned_words": [],
+        "prices_policy": "owner_supplied_only",
+        "name_on_art": true,
+        "art_bans": []
+      }
+    },
+    "cafe": {
+      "name": "Cafe / restaurant",
+      "style_shortlist": [
+        "micro-doodle-photo",
+        "riso-photo-doodle",
+        "playful-display",
+        "photographic-editorial-series",
+        "torn-notebook-stickers"
+      ],
+      "look": "Warm and appetising: real food and drink photography or textured illustration, warm neutrals with the brand colours as accents, friendly type, handwritten touches. Feels like the place.",
+      "post_types": [
+        "Menu item spotlight",
+        "New or seasonal item",
+        "Behind the counter",
+        "Opening hours or event (owner-confirmed)",
+        "Regulars and community moments",
+        "How we make it"
+      ],
+      "carousel_ideas": [
+        "Menu for the week",
+        "How a signature drink is made in four steps",
+        "What to order by mood",
+        "Meet the team (with consent)",
+        "A day at the cafe"
+      ],
+      "cautions": [
+        "Prices, offers and timings only from the owner.",
+        "No health, nutrition or allergen claims unless the owner confirms them.",
+        "Show people only with their consent.",
+        "No 'best in town' or award claims without proof."
+      ],
+      "starter_rules": {
+        "never_claim": [
+          "organic",
+          "healthy",
+          "sugar-free",
+          "gluten-free",
+          "best coffee in town",
+          "award-winning"
+        ],
+        "banned_words": [],
+        "prices_policy": "owner_supplied_only",
+        "name_on_art": true,
+        "art_bans": []
+      }
+    },
+    "gym": {
+      "name": "Gym / fitness",
+      "style_shortlist": [
+        "jumbo-type",
+        "cinematic-composite",
+        "red-cartoon-display",
+        "newsprint-collage",
+        "photographic-editorial-series"
+      ],
+      "look": "Bold and energetic: strong contrast, big type, motion and real training scenes or equipment, a dark or light base with a punchy brand accent. Motivating, never shaming.",
+      "post_types": [
+        "Exercise how-to and form tips",
+        "Class or schedule post (owner-confirmed)",
+        "Member story (consented, real)",
+        "Myth versus fact",
+        "Trainer tip",
+        "Challenge or event"
+      ],
+      "carousel_ideas": [
+        "Three moves for one muscle group",
+        "Common form mistakes and fixes",
+        "Beginner's first week",
+        "What to bring to your first class",
+        "Rest and recovery basics"
+      ],
+      "cautions": [
+        "No guaranteed results or timelines.",
+        "Transformations or before-and-after only with real, owner-confirmed and consented cases.",
+        "No medical, injury-cure or diet claims.",
+        "Avoid body shaming; show effort and progress, not ideal bodies."
+      ],
+      "starter_rules": {
+        "never_claim": [
+          "guaranteed results",
+          "lose weight fast",
+          "burn fat in",
+          "cure",
+          "detox",
+          "no diet needed"
+        ],
+        "banned_words": [],
+        "prices_policy": "owner_supplied_only",
+        "name_on_art": true,
+        "art_bans": []
+      }
+    }
+  }
+}

@@ -207,6 +207,10 @@
     },
     "preferences": {
       "type": "array"
+    },
+    "starter_rules_applied": {
+      "type": "string",
+      "description": "Industry whose starter rules setup already copied in; set once so removed rules never come back."
     }
   }
 }

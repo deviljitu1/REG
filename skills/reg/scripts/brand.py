@@ -15,6 +15,7 @@ from string import Template
 
 SKILL = Path(__file__).resolve().parents[1]
 TEMPLATES = SKILL / 'references/templates'
+INDUSTRIES_PATH = SKILL / 'references/industries/industries.json'
 
 BRAND_SUBFOLDERS = ('Brand', 'Strategy', 'Research', 'Building', 'Output')
 NOTE_FILES = ('audience', 'brand-voice', 'offer-and-claims', 'rejected-and-preferences')
@@ -232,10 +233,47 @@ def _render(template_name: str, values: dict) -> str:
     return Template(text).safe_substitute(values)
 
 
+def load_industries() -> dict:
+    return json.loads(INDUSTRIES_PATH.read_text(encoding='utf-8'))
+
+
+def apply_starter_rules(data: dict, industries: dict) -> dict:
+    """Add the industry's starter rules to setup answers, once per brand.
+
+    Lists are unioned; prices_policy and name_on_art are filled only when the
+    answers left them unset. A brand that already has starter_rules_applied
+    is returned unchanged, so rules the owner removed never come back.
+    """
+    guide = industries.get('industries', {}).get(data.get('industry'))
+    if not guide or data.get('starter_rules_applied'):
+        return data
+    merged = copy.deepcopy(data)
+    rules = guide['starter_rules']
+    for key in ('never_claim', 'banned_words', 'art_bans'):
+        current = list(merged.get(key) or [])
+        merged[key] = current + [r for r in rules.get(key, []) if r.lower() not in {c.lower() for c in current}]
+    for key in ('prices_policy', 'name_on_art'):
+        if merged.get(key) is None and key in rules:
+            merged[key] = rules[key]
+    merged['starter_rules_applied'] = data['industry']
+    return merged
+
+
+def style_options(brand: dict, catalogue_ids: list[str], industries: dict) -> list[str]:
+    """Style ids to offer, in order: brand house styles, industry shortlist, the rest."""
+    known = set(catalogue_ids)
+    guide = industries.get('industries', {}).get(brand.get('industry'), {})
+    ordered = []
+    for style_id in [*brand.get('house_styles', []), *guide.get('style_shortlist', []), *catalogue_ids]:
+        if style_id in known and style_id not in ordered:
+            ordered.append(style_id)
+    return ordered
+
+
 def save_brand(data: dict, brands_dir: Path) -> list[Path]:
-    """Validate and save a brand; writes notes from templates only where missing."""
+    """Apply starter rules, validate and save a brand; writes notes from templates only where missing."""
     slug = data.get('slug') or slugify(data.get('name', ''))
-    data = dict(data, slug=slug)
+    data = apply_starter_rules(dict(data, slug=slug), load_industries())
     brand = validate_brand(data, slug)
     folder = Path(brands_dir) / brand_folder_name(slug)
     folder.mkdir(parents=True, exist_ok=True)
@@ -255,8 +293,8 @@ def save_brand(data: dict, brands_dir: Path) -> list[Path]:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command', choices=('show', 'save', 'check'))
-    parser.add_argument('target', help='brand id (show, check) or answers JSON file (save)')
+    parser.add_argument('command', choices=('show', 'save', 'check', 'styles'))
+    parser.add_argument('target', help='brand id (show, check, styles) or answers JSON file (save)')
     parser.add_argument('--brands-dir', type=Path)
     args = parser.parse_args()
     brands_dir = find_brands_dir(args.brands_dir)
@@ -269,6 +307,14 @@ def main():
         brand = load_brand(args.target, brands_dir)
     except (BrandError, json.JSONDecodeError, OSError) as error:
         parser.exit(2, f'{error}\n')
+    if args.command == 'styles':
+        catalogue = json.loads((SKILL / 'references/styles.json').read_text(encoding='utf-8'))['styles']
+        ids = [s['id'] for s in catalogue]
+        own = brand['_dir'] / 'Brand/styles.json'
+        if own.is_file():
+            ids += [s['id'] for s in json.loads(own.read_text(encoding='utf-8-sig')).get('styles', [])]
+        print('\n'.join(style_options(brand, ids, load_industries())))
+        return
     if args.command == 'show':
         print(json.dumps({k: v for k, v in brand.items() if not k.startswith('_')}, ensure_ascii=False, indent=2))
         return
