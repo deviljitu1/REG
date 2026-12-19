@@ -13,7 +13,23 @@ from prepare_plan import REPO, SKILL, prepare
 
 BINARY = {'.png', '.jpg', '.jpeg', '.heic', '.webp', '.gif', '.pyc'}
 LINK = re.compile(r'\]\(([^)\s]+)\)')
-BRAND_DATA = re.compile(r'dealdock|deal dock|#FF7A1A|#F2D5C3|manta', re.IGNORECASE)
+SAMPLE_BRAND = 'copper-kettle-cafe'  # the documented sample brand the skill's own examples may name
+EXAMPLES = REPO / 'examples/BRANDS'
+
+
+def brand_markers() -> re.Pattern:
+    """Names, aliases and brand colours of every brand here (local BRANDS/ and examples), so none leaks into the skill."""
+    terms = set()
+    for root in (REPO / 'BRANDS', EXAMPLES):
+        for path in sorted(root.glob('*/brand.json')) if root.is_dir() else []:
+            data = json.loads(path.read_text(encoding='utf-8-sig'))
+            if data.get('slug') == SAMPLE_BRAND:
+                continue
+            palette = data.get('palette', {})
+            terms |= {data.get('slug', ''), data.get('name', ''), *data.get('aliases', []),
+                      *palette.get('accents', []), *palette.get('avoid_full_canvas', []), *palette.get('never_use', [])}
+    terms = {t for t in terms if isinstance(t, str) and len(t) >= 4}
+    return re.compile('|'.join(re.escape(t) for t in sorted(terms)) or r'(?!)', re.IGNORECASE)
 SKIP_DIRS = {'node_modules', '__pycache__'}
 
 
@@ -29,14 +45,15 @@ def skill_files(suffix: str = '') -> list[Path]:
 class RepoHygieneTests(unittest.TestCase):
     def test_no_brand_data_in_skill(self):
         hits = []
+        markers = brand_markers()
         for path in skill_files():
             if path.suffix.lower() in BINARY or path.name == 'package-lock.json':
                 continue
-            # Tests use the repo's DealDock brand as a fixture.
+            # Tests use the example brands as fixtures.
             if path.name.startswith('test_'):
                 continue
             for n, line in enumerate(path.read_text(encoding='utf-8', errors='ignore').splitlines(), 1):
-                if BRAND_DATA.search(line):
+                if markers.search(line):
                     hits.append(f'{path.relative_to(SKILL)}:{n}: {line.strip()[:80]}')
         self.assertEqual(hits, [], '\n'.join(hits[:40]))
 
@@ -50,8 +67,8 @@ class RepoHygieneTests(unittest.TestCase):
     def test_usage_rights_example_still_plans_and_exports(self):
         folder = REPO / 'examples/usage-rights'
         brief = json.loads((folder / 'brief.json').read_text(encoding='utf-8'))
-        self.assertEqual(brief['brand'], 'dealdock')
-        plan = prepare(brief, base_dir=folder, brands_dir=REPO / 'BRANDS')
+        self.assertEqual(brief['brand'], 'tallybird')
+        plan = prepare(brief, base_dir=folder, brands_dir=EXAMPLES)
         self.assertEqual(check(plan, folder), [])
         with tempfile.TemporaryDirectory() as tmp:
             plan_path = Path(tmp) / 'plan.json'
@@ -60,19 +77,22 @@ class RepoHygieneTests(unittest.TestCase):
                                  capture_output=True, text=True, encoding='utf-8')
             self.assertEqual(run.returncode, 0, run.stderr)
 
-    def test_dealdock_brand_valid(self):
-        brand = load_brand('dealdock', REPO / 'BRANDS')
-        self.assertEqual(brand['industry'], 'saas')
-        self.assertTrue(brand['facts'])
-        self.assertTrue(all(f['confirmed'] for f in brand['facts']))
-        for name in ('Strategy/offer-and-claims.md', 'Strategy/audience.md', 'CLIENT.md'):
-            self.assertTrue((brand['_dir'] / name).is_file(), name)
+    def test_example_brands_valid_and_fictional(self):
+        for slug in ('tallybird', SAMPLE_BRAND):
+            with self.subTest(brand=slug):
+                brand = load_brand(slug, EXAMPLES)
+                self.assertIn('Fictional', brand['one_liner'])
+                self.assertTrue((brand['_dir'] / 'CLIENT.md').is_file())
+        self.assertEqual(load_brand('tallybird', EXAMPLES)['industry'], 'saas')
+
+    def test_no_owner_brands_in_git(self):
+        tracked = subprocess.run(['git', 'ls-files', 'BRANDS', 'docs/superpowers'], cwd=REPO,
+                                 capture_output=True, text=True).stdout.split()
+        self.assertEqual(tracked, [], 'Owner brand folders and planning notes stay local (see .gitignore).')
 
     def test_markdown_links_resolve(self):
-        # BRANDS/DEALDOCK/Research/ holds verbatim copies of the app's own docs, whose
-        # links point into the app repository; they are archival and not checked.
-        dealdock = [p for p in (REPO / 'BRANDS/DEALDOCK').rglob('*.md') if 'Research' not in p.parts]
-        files = [REPO / 'README.md', REPO / 'CONTEXT.md', *skill_files('.md'), *dealdock]
+        files = [REPO / 'README.md', REPO / 'CONTEXT.md', *skill_files('.md'), *EXAMPLES.rglob('*.md'),
+                 *(REPO / 'examples').glob('*/README.md')]
         broken = []
         for path in files:
             for target in LINK.findall(path.read_text(encoding='utf-8')):
@@ -92,11 +112,11 @@ class RepoHygieneTests(unittest.TestCase):
         self.assertFalse((REPO / 'skills/reg-carousel').exists())
 
 
-    def test_dealdock_claim_variants_and_starters(self):
+    def test_saas_claim_variants_and_starters(self):
         from copy_lint import lint_copy
         from brand import apply_starter_rules, load_industries
-        brand = load_brand('dealdock', REPO / 'BRANDS')
-        for text in ('It detects scam DMs', 'We stop scam brands', 'It can send automatically', 'Replies auto-sends'):
+        brand = load_brand('tallybird', EXAMPLES)
+        for text in ('It detects fraud fast', 'We stop fraud early', 'It can pay automatically', 'Invoices auto-pays'):
             with self.subTest(text=text):
                 self.assertTrue(lint_copy(text, brand))
         data = {k: v for k, v in brand.items() if not k.startswith('_')}

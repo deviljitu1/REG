@@ -18,14 +18,14 @@ from analyze_reference import analyze_image, compare_images, scaffold_style_spec
 from catalogue_style import promote_style
 from prepare_plan import REPO, SKILL, prepare as _prepare, validate_slide_count
 
-BRANDS = REPO / 'BRANDS'
+BRANDS = REPO / 'examples/BRANDS'
 EXAMPLE_BRANDS = REPO / 'examples/BRANDS'
 
 
 def prepare(brief, base_dir=None, brands_dir=None):
-    """Existing tests use DealDock unless a brief names another brand."""
+    """Tests use the fictional SaaS brand Tallybird (examples/BRANDS) unless a brief names another brand."""
     brief = dict(brief)
-    brief.setdefault('brand', 'dealdock')
+    brief.setdefault('brand', 'tallybird')
     return _prepare(brief, base_dir, brands_dir or BRANDS)
 
 SAMPLE_REF = REPO / 'skills/reg/assets/design-references/02_editorial-cutout.png'
@@ -88,9 +88,9 @@ class PlanTests(unittest.TestCase):
         changes = [
             {'taste_mode': 'clean-room-external'},
             {'canvas': {'width': 1080, 'height': 1080}},
-            {'slides': [{'headline': 'Scam detection', 'background': '#FFFFFF', 'image_description': 'Original object.'}]},
+            {'slides': [{'headline': 'Fraud detection', 'background': '#FFFFFF', 'image_description': 'Original object.'}]},
             {'slides': [{'headline': 'Creator education', 'body': 'Source: FTC', 'background': '#FFFFFF', 'image_description': 'Original object.'}]},
-            {'slides': [{'headline': 'Creator education', 'background': '#FF7A1A', 'image_description': 'Original object.'}]},
+            {'slides': [{'headline': 'Creator education', 'background': '#FF6B2C', 'image_description': 'Original object.'}]},
             {'slides': [{'headline': 'Creator education', 'background': '#FFFFFF', 'image_description': f'Original object {i}.'} for i in range(6)]},
         ]
         for change in changes:
@@ -309,7 +309,7 @@ class PlanTests(unittest.TestCase):
             'taste_mode': 'clean-room-external',
             'canvas': {'width': 1080, 'height': 1350},
             'slides': [{
-                'headline': 'DealDock Creator Workflow',
+                'headline': 'Tallybird Creator Workflow',
                 'background': '#FEFEFE',
                 'image_description': 'Overhead mechanical keyboard cutout on quiet paper.',
             }],
@@ -317,10 +317,10 @@ class PlanTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'name_on_art'):
             prepare(brief)
         brief['slides'][0]['headline'] = 'Creator workflow'
-        brief['caption'] = 'DealDock sends automatically'
+        brief['caption'] = 'Tallybird pays automatically'
         with self.assertRaisesRegex(ValueError, 'Caption'):
             prepare(brief)
-        brief['caption'] = 'DealDock drafts replies for your approval.'
+        brief['caption'] = 'Tallybird drafts reminders for your approval.'
         result = prepare(brief)
         self.assertEqual(result['style_id'], 'editorial-cutout')
         self.assertEqual(result['style_origin'], 'reverse-engineered')
@@ -379,9 +379,9 @@ class PlanTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             prepare(brief)
 
-    def test_reg_default_blocks_dealdock_on_art_text(self):
+    def test_reg_default_blocks_brand_name_on_art_text(self):
         brief = self.brief()
-        brief['slides'][0]['headline'] = 'DealDock Launch'
+        brief['slides'][0]['headline'] = 'Tallybird Launch'
         with self.assertRaises(ValueError):
             prepare(brief)
 
@@ -402,7 +402,7 @@ class PlanTests(unittest.TestCase):
         self.assertEqual(allowed['requested_canvas'], {'width': 1080, 'height': 1080})
         self.assertIn('explicitly requested custom size', allowed['slides'][0]['prompt'])
 
-    def test_dealdock_lint_enforces_copy_and_restrained_brand_backgrounds(self):
+    def test_brand_lint_enforces_copy_and_restrained_brand_backgrounds(self):
         # Banned AI slop word
         bad_slop = self.brief()
         bad_slop['slides'][0]['headline'] = 'Unlock more brand deals'
@@ -417,7 +417,7 @@ class PlanTests(unittest.TestCase):
 
         # Forbidden claim
         bad_claim = self.brief()
-        bad_claim['slides'][0]['body'] = 'Includes automatic scam detection.'
+        bad_claim['slides'][0]['body'] = 'Includes automatic fraud detection.'
         with self.assertRaises(ValueError):
             prepare(bad_claim)
 
@@ -429,14 +429,14 @@ class PlanTests(unittest.TestCase):
 
         # Saturated orange is not a full-canvas field, for either content type.
         non_product = self.brief()
-        non_product['slides'][0]['background'] = '#FF7A1A'
+        non_product['slides'][0]['background'] = '#FF6B2C'
         with self.assertRaises(ValueError):
             prepare(non_product)
 
         product_post = self.brief()
         product_post['is_product_post'] = True
-        product_post['pillar'] = 'dealdock-build'
-        product_post['slides'][0]['background'] = '#FF7A1A'
+        product_post['pillar'] = 'tallybird-build'
+        product_post['slides'][0]['background'] = '#FF6B2C'
         with self.assertRaises(ValueError):
             prepare(product_post)
         product_post['slides'][0]['background'] = '#F2D5C3'
@@ -446,7 +446,7 @@ class PlanTests(unittest.TestCase):
         self.assertIn('sample data', result['slides'][0]['prompt'])
         non_product['slides'][0]['background'] = '#F2D5C3'
         result = prepare(non_product)
-        self.assertIn('Never use #FF7A1A as a full-canvas background', result['slides'][0]['prompt'])
+        self.assertIn('Never use #FF6B2C as a full-canvas background', result['slides'][0]['prompt'])
 
     def test_brief_without_brand_rejected(self):
         brief = self.brief()
@@ -456,13 +456,13 @@ class PlanTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'brand setup'):
             _prepare(brief, brands_dir=BRANDS)
 
-    def test_dealdock_rules_come_from_profile(self):
+    def test_saas_rules_come_from_profile(self):
         brand_only = [
-            {'headline': 'Includes scam detection'},
+            {'headline': 'Includes fraud detection'},
             {'body': 'Starts at ₹4,000/month.'},
-            {'headline': 'DealDock launch'},
-            {'background': '#FF7A1A'},
-            {'background': '#F9D84A'},
+            {'headline': 'Tallybird launch'},
+            {'background': '#FF6B2C'},
+            {'background': '#F5D547'},
         ]
         universal = [{'headline': 'Unlock more deals'}, {'body': 'Net-60 — paid in March.'}]
         for change in brand_only + universal:
@@ -482,13 +482,13 @@ class PlanTests(unittest.TestCase):
                     self.assertEqual(prepare(cafe, brands_dir=EXAMPLE_BRANDS)['brand'], 'copper-kettle-cafe')
 
     def test_guardrails_follow_brand(self):
-        deal = prepare(self.brief())['slides'][0]['prompt']
-        self.assertIn('#FF7A1A', deal)
-        self.assertIn('faces', deal)
-        self.assertIn('Do not show the brand name', deal)
+        saas = prepare(self.brief())['slides'][0]['prompt']
+        self.assertIn('#FF6B2C', saas)
+        self.assertIn('faces', saas)
+        self.assertIn('Do not show the brand name', saas)
         cafe = prepare(dict(self.brief(), brand='copper-kettle-cafe'), brands_dir=EXAMPLE_BRANDS)['slides'][0]['prompt']
-        self.assertNotIn('#FF7A1A', cafe)
-        self.assertNotIn('DealDock', cafe)
+        self.assertNotIn('#FF6B2C', cafe)
+        self.assertNotIn('Tallybird', cafe)
         self.assertIn('#C2673F', cafe)
 
     def make_brand(self, root: Path, **changes) -> Path:
@@ -660,7 +660,7 @@ class AnalyzerAndCatalogueTests(unittest.TestCase):
             brief_path = tmp_dir / 'brief.json'
             prompts_path = tmp_dir / 'prompts.json'
             brief_path.write_text(json.dumps({
-                'brand': 'dealdock',
+                'brand': 'tallybird',
                 'style_spec_path': 'scaffold.json',
                 'canvas': {'width': 1080, 'height': 1350},
                 'slides': [{

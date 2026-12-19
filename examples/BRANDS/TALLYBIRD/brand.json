@@ -1,0 +1,86 @@
+{
+  "slug": "tallybird",
+  "name": "Tallybird",
+  "industry": "saas",
+  "starter_rules_applied": "saas",
+  "one_liner": "Fictional invoice and contract tracker for freelancers and creators, used to test REG with a SaaS brand. Not a real product.",
+  "audience": "Freelancers and creators who invoice brands (India and US)",
+  "markets": [
+    "India",
+    "US"
+  ],
+  "goal": "Trust through practical money tips, and trial sign-ups",
+  "cta": "Comment TRIAL",
+  "tone": [
+    "plain",
+    "practical",
+    "a little dry"
+  ],
+  "palette": {
+    "primary": "#1B1F2A",
+    "accents": [
+      "#FF6B2C"
+    ],
+    "avoid_full_canvas": [
+      "#FF6B2C"
+    ],
+    "never_use": [
+      "#F5D547"
+    ]
+  },
+  "logo_path": null,
+  "house_styles": [
+    "minimal-creator-editorial",
+    "editorial-cutout"
+  ],
+  "pillars": [
+    "money-tips",
+    "contracts",
+    "fast-news",
+    "tallybird-build"
+  ],
+  "never_claim": [
+    "fraud detection",
+    "detects fraud",
+    "detect fraud",
+    "stops fraud",
+    "stop fraud",
+    "coming soon",
+    "auto-pay",
+    "autopay",
+    "auto pay",
+    "pays automatically",
+    "pay automatically",
+    "auto-pays",
+    "guaranteed payment"
+  ],
+  "prices_policy": "owner_supplied_only",
+  "banned_amounts": [
+    "₹4,000",
+    "$49",
+    "$99"
+  ],
+  "name_on_art": false,
+  "aliases": [
+    "Tally Bird"
+  ],
+  "art_bans": [
+    "faces",
+    "hands",
+    "mascots"
+  ],
+  "facts": [
+    {
+      "text": "Tracks invoices and contract dates in one list.",
+      "source": "Strategy/offer-and-claims.md",
+      "confirmed": true
+    },
+    {
+      "text": "Drafts payment reminders for the user to approve; it never sends on its own.",
+      "source": "Strategy/offer-and-claims.md",
+      "confirmed": true
+    }
+  ],
+  "preferences": [],
+  "unconfirmed": []
+}

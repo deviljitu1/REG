@@ -10,9 +10,11 @@ __pycache__/
 .DS_Store
 Thumbs.db
 
-# Brand work in progress and approved exports (large images)
-BRANDS/*/Building/
-BRANDS/*/Output/
+# Owner brands are private, local data: the repo ships only the skill and fictional examples.
+/BRANDS/
+# Planning notes for this repo's own development stay local.
+/docs/superpowers/
+# Example brand work in progress and approved exports (large images)
 examples/BRANDS/*/Building/
 examples/BRANDS/*/Output/
 skills/reg/renderer/node_modules/

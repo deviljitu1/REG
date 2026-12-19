@@ -51,7 +51,7 @@ class BrandTests(unittest.TestCase):
     def test_folder_naming(self):
         self.assertEqual(slugify('Copper Kettle Cafe'), 'copper-kettle-cafe')
         self.assertEqual(slugify("  Joe's Café & Bar "), 'joe-s-café-bar')
-        self.assertEqual(brand_folder_name('dealdock'), 'DEALDOCK')
+        self.assertEqual(brand_folder_name('tallybird'), 'TALLYBIRD')
         self.write_brand('old-brand', answers(slug='old-brand'))
         self.assertEqual(load_brand('old-brand', self.tmp)['_dir'].name, 'old-brand')
 
@@ -154,8 +154,8 @@ class BrandTests(unittest.TestCase):
     def test_cli_output_is_utf8_when_captured(self):
         import subprocess, sys
         env = dict(os.environ, PYTHONIOENCODING='cp1252')
-        run = subprocess.run([sys.executable, str(Path(__file__).with_name('brand.py')), 'show', 'dealdock',
-                              '--brands-dir', str(REPO / 'BRANDS')], capture_output=True, env=env)
+        run = subprocess.run([sys.executable, str(Path(__file__).with_name('brand.py')), 'show', 'tallybird',
+                              '--brands-dir', str(REPO / 'examples/BRANDS')], capture_output=True, env=env)
         self.assertEqual(run.returncode, 0, run.stderr.decode('utf-8', 'replace'))
         self.assertIn('₹4,000', run.stdout.decode('utf-8'))
 

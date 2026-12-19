@@ -26,7 +26,7 @@ BRANDS/<SLUG>/          e.g. BRANDS/COPPER-KETTLE-CAFE/ (always capitals)
 
 A post is made in `Building/` and copied to `Output/` with `scripts/post_folders.py approve` only after the owner approves it. `Building/` and `Output/` are not committed to git.
 
-This repository ships two brands: [DealDock](BRANDS/DEALDOCK/README.md) (SaaS, the first real brand) and a fictional test cafe in `examples/BRANDS/COPPER-KETTLE-CAFE/`.
+The repository ships no real brand. Your brands live in your own `BRANDS/` folder, which git ignores, so they stay on your machine. Two fictional brands in `examples/BRANDS/` are used for tests and examples: Tallybird (SaaS) and Copper Kettle Cafe.
 
 ## Install
 
@@ -46,9 +46,7 @@ REG has two design libraries ([build routes](skills/reg/references/build-routes.
 - `skills/reg/references/`: brand setup, fact-check, quality rules, industry guides, note templates, schemas, style catalogue and recipes, carousel design, feed patterns, visual checks, reverse-engineering protocol.
 - `skills/reg/scripts/`: `brand.py`, `post_folders.py`, `prepare_plan.py`, `copy_lint.py`, `feed_theme.py`, `feed_preview.py`, `analyze_reference.py`, `catalogue_style.py`, `check_export.py`, and their tests.
 - `skills/reg/assets/design-references/`: 22 registered owner-supplied references ([gallery](skills/reg/assets/design-references/GALLERY.md)); `assets/feed-patterns/`: neutral feed previews for 2, 3 and 4 colours; `assets/font-references/`: typography screenshots (not font files).
-- `BRANDS/DEALDOCK/`: DealDock's profile, strategy notes, research and product docs.
-- `examples/`: the test cafe brand and a finished DealDock carousel.
-- `docs/superpowers/`: the design and implementation plan for the universal skill.
+- `examples/`: the fictional example brands and a finished example carousel.
 
 ## Tests
 
@@ -60,10 +58,10 @@ python -m unittest discover -s skills/reg/scripts -t skills/reg/scripts
 
 ## Review a finished carousel
 
-The [usage rights example](examples/usage-rights/README.md) holds approved copy, final PNGs and review notes for DealDock. Prepare its plan and check the exports:
+The [usage rights example](examples/usage-rights/README.md) holds approved copy, final PNGs and review notes for the fictional Tallybird brand. Prepare its plan and check the exports:
 
 ```sh
-python skills/reg/scripts/prepare_plan.py examples/usage-rights/brief.json --out usage-rights-plan.json --brands-dir BRANDS
+python skills/reg/scripts/prepare_plan.py examples/usage-rights/brief.json --out usage-rights-plan.json --brands-dir examples/BRANDS
 python skills/reg/scripts/check_export.py usage-rights-plan.json examples/usage-rights
 ```
 
