@@ -129,7 +129,7 @@
       ],
       "composition": "Two or three giant expressive words across central65–80%; dark quiet background; optional small support line; typography remains the hero even if a tiny illustration appears.",
       "prompt_dna": "Very heavy rounded wide display with energetic baseline/tilt, tight sculptural letter spacing and flat contrasting color. A small playful intervention may carry the approved meaning; not an unrelated mascot.",
-      "do_not_copy": "Orange/eyes/cartoon face from the reference do not override current DealDock palette and faceless rules. Do not copy source wording/handle.",
+      "do_not_copy": "Orange/eyes/cartoon face from the reference do not override the brand's own palette and art rules. Do not copy source wording/handle.",
       "palette_examples": [
         "#191919",
         "#E8DFF4",
@@ -204,9 +204,7 @@
       "output_palette": [
         "#F5F5F2",
         "#151515",
-        "#D6003C",
-        "#F2D5C3",
-        "#FF7A1A"
+        "#D6003C"
       ],
       "style_spec_file": "skills/reg/references/style-specs/red-cartoon-display.json"
     },
@@ -277,9 +275,7 @@
         "#F8F5EC",
         "#191919",
         "#4666DD",
-        "#BFA6E8",
-        "#F2D5C3",
-        "#FF7A1A"
+        "#BFA6E8"
       ],
       "style_spec_file": "skills/reg/references/style-specs/graph-paper-cutout.json"
     },
@@ -350,9 +346,7 @@
         "#F8F5EC",
         "#191919",
         "#4666DD",
-        "#BFA6E8",
-        "#F2D5C3",
-        "#FF7A1A"
+        "#BFA6E8"
       ],
       "style_spec_file": "skills/reg/references/style-specs/floating-labels.json"
     },
@@ -419,9 +413,7 @@
         "#171717",
         "#ECC3D1",
         "#B9D9DC",
-        "#B9CB85",
-        "#F2D5C3",
-        "#FF7A1A"
+        "#B9CB85"
       ],
       "style_spec_file": "skills/reg/references/style-specs/graph-paper-editorial.json"
     },
@@ -493,9 +485,7 @@
         "#F2F0E7",
         "#281C1C",
         "#A38CDF",
-        "#79BFA6",
-        "#F2D5C3",
-        "#FF7A1A"
+        "#79BFA6"
       ],
       "style_spec_file": "skills/reg/references/style-specs/clipped-paper-editorial.json"
     },
@@ -567,9 +557,7 @@
         "#3E6DB2",
         "#E9DFF5",
         "#101010",
-        "#91CA74",
-        "#F2D5C3",
-        "#FF7A1A"
+        "#91CA74"
       ],
       "style_spec_file": "skills/reg/references/style-specs/retro-browser-display.json"
     },
@@ -641,9 +629,7 @@
         "#FFFBEA",
         "#171717",
         "#D3A6DA",
-        "#B7D77D",
-        "#F2D5C3",
-        "#FF7A1A"
+        "#B7D77D"
       ],
       "style_spec_file": "skills/reg/references/style-specs/torn-notebook-stickers.json"
     },
@@ -732,9 +718,7 @@
         "#C8CDF2",
         "#B7D77D",
         "#F4F0E6",
-        "#161616",
-        "#F2D5C3",
-        "#FF7A1A"
+        "#161616"
       ],
       "style_spec_file": "skills/reg/references/style-specs/riso-photo-doodle.json"
     },
@@ -822,9 +806,7 @@
       "output_palette": [
         "#C9B5E4",
         "#FFFFFF",
-        "#161616",
-        "#F2D5C3",
-        "#FF7A1A"
+        "#161616"
       ],
       "style_spec_file": "skills/reg/references/style-specs/monochrome-illustrated-cards.json"
     },
@@ -913,9 +895,7 @@
         "#4729C7",
         "#FFFFFF",
         "#181818",
-        "#B8D99C",
-        "#F2D5C3",
-        "#FF7A1A"
+        "#B8D99C"
       ],
       "style_spec_file": "skills/reg/references/style-specs/purple-modular-editorial.json"
     },
@@ -929,7 +909,7 @@
       ],
       "composition": "Six-panel 2-column by 3-row style board alternating warm cream and saturated accent fields. Giant compressed/rounded display headlines mix with object cutouts, simple graphic bursts and sparse small copy.",
       "prompt_dna": "Alternate oversized typographic covers with restrained object-led teaching slides. Lock cream, dark ink and one permitted saturated accent while varying headline scale by role.",
-      "do_not_copy": "Exclude all source headlines, body copy, claims, numbers, brands, logos, handles, QR codes, contacts, faces, characters, mascots, watermarks, UI chrome and promotion. Use a neutral-led palette with subtle brand-orange details or pale peach tints; avoid a saturated orange full field. Omit copied promotion, discounts, dates, contact details, human faces/hands and all source claims.",
+      "do_not_copy": "Exclude all source headlines, body copy, claims, numbers, brands, logos, handles, QR codes, contacts, faces, characters, mascots, watermarks, UI chrome and promotion. Use a neutral-led palette with subtle brand-colour details or pale tints; avoid a saturated full-colour field. Omit copied promotion, discounts, dates, contact details, human faces/hands and all source claims.",
       "palette_examples": [
         "#FF6012",
         "#FEF9F3",
@@ -999,14 +979,12 @@
           "close": "One concise content-appropriate CTA; no copied source offer or unshipped product claim."
         }
       },
-      "adaptation_notes": "Use a neutral-led palette with subtle brand-orange details or pale peach tints; avoid a saturated orange full field. Omit copied promotion, discounts, dates, contact details, human faces/hands and all source claims.",
+      "adaptation_notes": "Use a neutral-led palette with subtle brand-colour details or pale tints; avoid a saturated full-colour field. Omit copied promotion, discounts, dates, contact details, human faces/hands and all source claims.",
       "output_palette": [
         "#FFF9EB",
         "#3F5DC5",
         "#151515",
-        "#B5ABD7",
-        "#F2D5C3",
-        "#FF7A1A"
+        "#B5ABD7"
       ],
       "style_spec_file": "skills/reg/references/style-specs/cream-display-editorial.json"
     },
@@ -1020,7 +998,7 @@
       ],
       "composition": "Nine-panel 3-by-3 social-grid board mixing full-bleed photographic scenes, monochrome documentary crops, isolated everyday objects and large headlines. Fine grids and small caption bands recur selectively.",
       "prompt_dna": "Create a varied photographic editorial series: alternate content-related object scenes, documentary-feeling faceless environments and sparse statement slides. Consistency comes from type and contrast, not repeating the same photo.",
-      "do_not_copy": "Exclude all source headlines, body copy, claims, numbers, brands, logos, handles, QR codes, contacts, faces, characters, mascots, watermarks, UI chrome and promotion. Board order is not a swipe sequence. Remove source brands, logos, prices, promotion and grid-selection dots. Substitute objects/environments for identifiable people, faces and hands; soften saturated orange fields into pale peach/neutral mixes with small brand-orange accents.",
+      "do_not_copy": "Exclude all source headlines, body copy, claims, numbers, brands, logos, handles, QR codes, contacts, faces, characters, mascots, watermarks, UI chrome and promotion. Board order is not a swipe sequence. Remove source brands, logos, prices, promotion and grid-selection dots. Substitute objects/environments for identifiable people, faces and hands; soften saturated source fields into pale neutral mixes with small brand-colour accents.",
       "palette_examples": [
         "#020204",
         "#EDE6E0",
@@ -1090,14 +1068,12 @@
           "close": "One concise content-appropriate CTA; no copied source offer or unshipped product claim."
         }
       },
-      "adaptation_notes": "Board order is not a swipe sequence. Remove source brands, logos, prices, promotion and grid-selection dots. Substitute objects/environments for identifiable people, faces and hands; soften saturated orange fields into pale peach/neutral mixes with small brand-orange accents.",
+      "adaptation_notes": "Board order is not a swipe sequence. Remove source brands, logos, prices, promotion and grid-selection dots. Substitute objects/environments for identifiable people, faces and hands; soften saturated source fields into pale neutral mixes with small brand-colour accents.",
       "output_palette": [
         "#F5F0E7",
         "#161616",
         "#2C6681",
-        "#A94664",
-        "#F2D5C3",
-        "#FF7A1A"
+        "#A94664"
       ],
       "style_spec_file": "skills/reg/references/style-specs/photographic-editorial-series.json"
     },
@@ -1186,9 +1162,7 @@
         "#D7082E",
         "#FBFBF5",
         "#151515",
-        "#DCD5C4",
-        "#F2D5C3",
-        "#FF7A1A"
+        "#DCD5C4"
       ],
       "style_spec_file": "skills/reg/references/style-specs/red-white-explainer.json"
     },
@@ -1278,9 +1252,7 @@
         "#7947B1",
         "#27D991",
         "#FFF9EE",
-        "#BD94D3",
-        "#F2D5C3",
-        "#FF7A1A"
+        "#BD94D3"
       ],
       "style_spec_file": "skills/reg/references/style-specs/purple-illustrated-story.json"
     },
@@ -1294,7 +1266,7 @@
       ],
       "composition": "Nine-panel 3-by-3 overview with rounded individual panel silhouettes, upper-left titles, small repeated segmented progress marks and a large lower object/illustration. Field colors vary strongly across panels.",
       "prompt_dna": "Coordinate multiple permitted field colors with a stable upper text grid and one large relevant lower object per slide. Add optional discreet segmented progress marks based on the new carousel length.",
-      "do_not_copy": "Exclude all source headlines, body copy, claims, numbers, brands, logos, handles, QR codes, contacts, faces, characters, mascots, watermarks, UI chrome and promotion. The overview suggests explanatory slide roles but does not prove a complete ordered source carousel. Source colors include yellow/orange: replace those under DealDock rules. Remove source logos, source event claims, social marks, depicted app UI and people/hands. Rounded corners belong to the board presentation, not exported slide gutters.",
+      "do_not_copy": "Exclude all source headlines, body copy, claims, numbers, brands, logos, handles, QR codes, contacts, faces, characters, mascots, watermarks, UI chrome and promotion. The overview suggests explanatory slide roles but does not prove a complete ordered source carousel. Source colors include yellow/orange: replace those under the brand's palette rules. Remove source logos, source event claims, social marks, depicted app UI and people/hands. Rounded corners belong to the board presentation, not exported slide gutters.",
       "palette_examples": [
         "#EFE7F2",
         "#1E1B22",
@@ -1365,16 +1337,14 @@
           "close": "One concise content-appropriate CTA; no copied source offer or unshipped product claim."
         }
       },
-      "adaptation_notes": "The overview suggests explanatory slide roles but does not prove a complete ordered source carousel. Source colors include yellow/orange: replace those under DealDock rules. Remove source logos, source event claims, social marks, depicted app UI and people/hands. Rounded corners belong to the board presentation, not exported slide gutters.",
+      "adaptation_notes": "The overview suggests explanatory slide roles but does not prove a complete ordered source carousel. Source colors include yellow/orange: replace those under the brand's palette rules. Remove source logos, source event claims, social marks, depicted app UI and people/hands. Rounded corners belong to the board presentation, not exported slide gutters.",
       "output_palette": [
         "#B7D594",
         "#6638D0",
         "#241E23",
         "#F5F1F7",
         "#BCD8ED",
-        "#C63459",
-        "#F2D5C3",
-        "#FF7A1A"
+        "#C63459"
       ],
       "style_spec_file": "skills/reg/references/style-specs/multicolor-object-explainer.json"
     },
@@ -1387,13 +1357,12 @@
         "content-specific isolated object photography",
         "type-led layouts"
       ],
-      "composition": "Warm ivory field with generous negative space, left-aligned stacked bold black headline, compact subordinate copy and small isolated photographic object. One short orange accent stroke; restrained fine rules where useful.",
-      "prompt_dna": "Quiet editorial carousel on cream paper, asymmetric left-aligned type, abundant whitespace, isolated small grayscale object cutouts with soft shadows, sparse orange dash accents. Vary layout by role while keeping a cohesive family.",
-      "do_not_copy": "Do not reuse the source headlines, brand names, camera, microphone, film, envelope, or exact copy unless the current content independently calls for them. Exclude extra punctuation, source credits and decorative large orange fields.",
+      "composition": "Warm ivory field with generous negative space, left-aligned stacked bold black headline, compact subordinate copy and small isolated photographic object. One short accent stroke in a brand colour; restrained fine rules where useful.",
+      "prompt_dna": "Quiet editorial carousel on cream paper, asymmetric left-aligned type, abundant whitespace, isolated small grayscale object cutouts with soft shadows, sparse dash accents in a brand colour. Vary layout by role while keeping a cohesive family.",
+      "do_not_copy": "Do not reuse the source headlines, brand names, camera, microphone, film, envelope, or exact copy unless the current content independently calls for them. Exclude extra punctuation, source credits and decorative large colour fields.",
       "palette_examples": [
         "#F8F4E9",
-        "#111111",
-        "#FF7A1A"
+        "#111111"
       ],
       "typography": {
         "headline_anatomy": "Heavy rounded sans with tight stacked line breaks and strong size contrast.",
@@ -1417,8 +1386,7 @@
       "adaptation_notes": "Use original relevant imagery for each slide. Avoid copying stray double periods in the source. Maintain readable mobile text.",
       "output_palette": [
         "#F8F4E9",
-        "#111111",
-        "#FF7A1A"
+        "#111111"
       ],
       "style_spec_file": "skills/reg/references/style-specs/minimal-creator-editorial.json"
     }

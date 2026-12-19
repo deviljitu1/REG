@@ -101,7 +101,7 @@ The eight files under `skills/reg/assets/design-references/carousel/` are multi-
 - Layout: Six-panel 2-column by 3-row style board alternating warm cream and saturated accent fields. Giant compressed/rounded display headlines mix with object cutouts, simple graphic bursts and sparse small copy.
 - Typography: Very heavy rounded or compressed display for short headings; neutral bold sans support with occasional italic detail.
 - Treatment: Flat cream/accent blocks, crisp photographic object cutouts, sparse hand marks and mild paper texture.
-- Adaptation: Use a neutral-led palette with subtle brand-orange details or pale peach tints; avoid a saturated orange full field. Omit copied promotion, discounts, dates, contact details, human faces/hands and all source claims.
+- Adaptation: Use a neutral-led palette with subtle brand-colour details or pale tints; avoid a saturated full-colour field. Omit copied promotion, discounts, dates, contact details, human faces/hands and all source claims.
 
 ## Photographic editorial series (`photographic-editorial-series`)
 
@@ -110,7 +110,7 @@ The eight files under `skills/reg/assets/design-references/carousel/` are multi-
 - Layout: Nine-panel 3-by-3 social-grid board mixing full-bleed photographic scenes, monochrome documentary crops, isolated everyday objects and large headlines. Fine grids and small caption bands recur selectively.
 - Typography: Heavy straightforward sans headings, occasional monospaced note text and compact caption treatments.
 - Treatment: Tactile documentary photography, selective monochrome, directional shadows, paper notes and lightly overlaid graphic grids.
-- Adaptation: Board order is not a swipe sequence. Remove source brands, logos, prices, promotion and grid-selection dots. Substitute objects/environments for identifiable people, faces and hands; soften saturated orange fields into pale peach/neutral mixes with small brand-orange accents.
+- Adaptation: Board order is not a swipe sequence. Remove source brands, logos, prices, promotion and grid-selection dots. Substitute objects/environments for identifiable people, faces and hands; soften saturated source fields into pale neutral mixes with small brand-colour accents.
 
 ## Red and white explainer (`red-white-explainer`)
 
@@ -137,4 +137,4 @@ The eight files under `skills/reg/assets/design-references/carousel/` are multi-
 - Layout: Nine-panel 3-by-3 overview with rounded individual panel silhouettes, upper-left titles, small repeated segmented progress marks and a large lower object/illustration. Field colors vary strongly across panels.
 - Typography: Plain modern sans, medium weight, tight heading leading and short readable supporting text.
 - Treatment: Tactile paper-cut or softly dimensional illustrated objects, subtle fine texture, flat vivid fields and pastel progress segments.
-- Adaptation: The overview suggests explanatory slide roles but does not prove a complete ordered source carousel. Source colors include yellow/orange: replace those under DealDock rules. Remove source logos, source event claims, social marks, depicted app UI and people/hands. Rounded corners belong to the board presentation, not exported slide gutters.
+- Adaptation: The overview suggests explanatory slide roles but does not prove a complete ordered source carousel. Source colors include yellow/orange: replace them under the brand's palette rules. Remove source logos, source event claims, social marks, depicted app UI and people/hands. Rounded corners belong to the board presentation, not exported slide gutters.

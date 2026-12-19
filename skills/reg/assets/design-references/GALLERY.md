@@ -2,7 +2,7 @@
 
 These are the original owner-supplied reference images, with descriptive filenames. No generated cover options are included.
 
-14 main references and 8 carousel/layout boards. Use only these actual files for DealDock design matching; keep screenshot wording out of new content.
+14 main references and 8 carousel/layout boards. Use only these actual files (or a brand's own Brand/style-library/) for design matching; keep screenshot wording out of new content.
 
 ## Main design references
 

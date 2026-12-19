@@ -173,12 +173,12 @@
         "clean-room-external"
       ],
       "default": "reg-default",
-      "description": "Use reg-default for all DealDock routes. clean-room-external remains a compatibility selector for registered owner references, never an outside-template permission."
+      "description": "Use reg-default for all brand work. clean-room-external remains a compatibility selector for registered owner references, never an outside-template permission."
     },
     "is_product_post": {
       "type": "boolean",
       "default": false,
-      "description": "True for DealDock product/feature posts (~10% of mix). Palette no longer depends on this flag: use subtle brand-orange accents or pale tints across content."
+      "description": "True for posts about the brand's own product or service; adds a sample-data guardrail. Colours always follow the brand's palette rules."
     },
     "pillar": {
       "type": "string",

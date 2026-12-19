@@ -356,7 +356,7 @@ def prepare(brief: dict, base_dir: Path | None = None, brands_dir: Path | None =
         raise ValueError('Brief must be an object.')
     slug = brief.get('brand')
     if not isinstance(slug, str) or not slug.strip():
-        raise ValueError('Name the brand (brief.brand, e.g. "dealdock"). Run brand setup first if it has no profile.')
+        raise ValueError('Name the brand (brief.brand, the brand id from BRANDS/<SLUG>/brand.json). Run brand setup first if it has no profile.')
     brand = load_brand(slug, find_brands_dir(brands_dir))
     amounts = brief.get('owner_supplied_amounts', [])
     if not isinstance(amounts, list) or any(not isinstance(a, str) for a in amounts):

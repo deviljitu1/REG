@@ -39,14 +39,14 @@ Translate Phase 2 evidence into a portable `style-spec.json` conforming to [styl
 - **Keep:** layout geometry, typographic contrast, scale ratios, medium/texture treatment, lighting logic, negative space discipline, and color relationships.
 - **Strip (`do_not_copy`):** source headlines, claims, statistics, numbers, brand names, logos, advertiser marks, social handles, QR codes, UI chrome/arrows, watermarks, floating `Example` tags, and recognizable source faces/mascots.
 
-Before using a new owner-supplied design for DealDock, save its reference screenshot under `skills/reg/assets/design-references/` and add a corresponding entry to [styles.json](styles.json) and [style-recipes.md](style-recipes.md).
+Before using a new owner-supplied design, save its reference screenshot: for one brand, in `BRANDS/<SLUG>/Brand/style-library/` and register it with `catalogue_style.py <spec> --brand <slug>`; for every brand, under `skills/reg/assets/design-references/` with an entry in [styles.json](styles.json) and [style-recipes.md](style-recipes.md).
 
 ### Phase 4: Content Binding & Regeneration
 1. **Decide imagery from the new brief's content** (never reuse the reference's subject just because it was in the screenshot). Each carousel slide needs a distinct `image_description` tied to that slide's point.
 2. **Lock 4:5 canvas (`1080x1350`) by default:** Adapt the reference layout cleanly to 4:5 portrait unless the user explicitly requests a different size (`custom_size_requested: true` in the brief).
 3. **Choose the brief's `taste_mode`:**
-   - `reg-default` (default for DealDock/REG work): enforces no `DealDock` on-art text, faceless preference, and REG's non-product color guardrails while borrowing the target's layout/type/medium grammar.
-   - `clean-room-external`: legacy compatibility selector for an already registered owner-reference style. It is not permission to source or invent an outside design. For DealDock work use `reg-default` and current owner rules.
+   - `reg-default` (default for all REG work): enforces the brand's name, art and colour rules from `brand.json` while borrowing the target's layout/type/medium grammar.
+   - `clean-room-external`: legacy compatibility selector for an already registered owner-reference style. It is not permission to source or invent an outside design. For brand work use `reg-default` and current owner rules.
 4. **Prepare prompts** via `scripts/prepare_plan.py <brief.json> --out <prompts.json>`.
 5. **Invoke built-in ImageGen** with both the prepared prompt and the actual reference image(s). If generating a carousel after cover approval, pass both the style reference and the approved cover image.
 

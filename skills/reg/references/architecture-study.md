@@ -5,7 +5,7 @@ Inspected 13 December 2026. Sources examined for REG's dual architecture:
 ## Sources actually read
 
 - `https://github.com/alchaincyf/huashu-design` (live repository/README) and installed `~/.claude/skills/huashu-design/` (`SKILL.md`, `references/modules/xiaohongshu.md`, `references/workflow.md`, `references/evolution.md`, `references/scene-templates.md`, `scripts/ref_card.py`, package metadata and licence).
-- Existing DealDock `content-head/skills/dealdock-image-post/SKILL.md` and local `VIDEO EDITOR/tools/image-kit/` (`layouts.md`, `render.mjs`).
+- An earlier brand-specific image-post skill and local `VIDEO EDITOR/tools/image-kit/` (`layouts.md`, `render.mjs`).
 - `https://github.com/NabilRFG12/Reverse-Engineer-anything` (REA) public architecture summaries/documentation via web search (agent skill + structured MCP/evidence workflow for reverse-engineering closed targets into clean-room specifications and verified reconstructions).
 
 ## What was learned and adapted

@@ -57,7 +57,7 @@
   "palette": {
     "background_role": "mid field (mean luma 149.7)",
     "text_role": "Dark ink on light fields or light ink on dark fields; preserve readable contrast.",
-    "accent_role": "Measured source colors are observations. Use output_palette for the DealDock adaptation.",
+    "accent_role": "Measured source colors are observations. Use output_palette for the the brand adaptation.",
     "examples": [
       "#F77B2C",
       "#CED539",
@@ -75,9 +75,7 @@
     "#C8CDF2",
     "#B7D77D",
     "#F4F0E6",
-    "#161616",
-    "#F2D5C3",
-    "#FF7A1A"
+    "#161616"
   ],
   "reference_panels": {
     "cover": "row 1, column 1: bold upper heading and lower black contour illustration",

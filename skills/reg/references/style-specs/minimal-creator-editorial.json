@@ -11,7 +11,7 @@
     "content-specific isolated object photography",
     "type-led layouts"
   ],
-  "composition": "Warm ivory field with generous negative space, left-aligned stacked bold black headline, compact subordinate copy and small isolated photographic object. One short orange accent stroke; restrained fine rules where useful.",
+  "composition": "Warm ivory field with generous negative space, left-aligned stacked bold black headline, compact subordinate copy and small isolated photographic object. One short accent stroke in a brand colour; restrained fine rules where useful.",
   "typography": {
     "headline_anatomy": "Heavy rounded sans with tight stacked line breaks and strong size contrast.",
     "supporting_copy": "Small but legible simple sans with occasional italic emphasis; do not shrink for excess copy."
@@ -19,12 +19,11 @@
   "palette": {
     "examples": [
       "#F8F4E9",
-      "#111111",
-      "#FF7A1A"
+      "#111111"
     ]
   },
-  "prompt_dna": "Quiet editorial carousel on cream paper, asymmetric left-aligned type, abundant whitespace, isolated small grayscale object cutouts with soft shadows, sparse orange dash accents. Vary layout by role while keeping a cohesive family.",
-  "do_not_copy": "Do not reuse the source headlines, brand names, camera, microphone, film, envelope, or exact copy unless the current content independently calls for them. Exclude extra punctuation, source credits and decorative large orange fields.",
+  "prompt_dna": "Quiet editorial carousel on cream paper, asymmetric left-aligned type, abundant whitespace, isolated small grayscale object cutouts with soft shadows, sparse dash accents in a brand colour. Vary layout by role while keeping a cohesive family.",
+  "do_not_copy": "Do not reuse the source headlines, brand names, camera, microphone, film, envelope, or exact copy unless the current content independently calls for them. Exclude extra punctuation, source credits and decorative large colour fields.",
   "reference_scope": "style-board",
   "reference_panels": {
     "cover": "first panel at left: oversized headline and small isolated object",
@@ -43,7 +42,6 @@
   "adaptation_notes": "Use original relevant imagery for each slide. Avoid copying stray double periods in the source. Maintain readable mobile text.",
   "output_palette": [
     "#F8F4E9",
-    "#111111",
-    "#FF7A1A"
+    "#111111"
   ]
 }

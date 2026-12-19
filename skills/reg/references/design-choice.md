@@ -5,7 +5,7 @@ Before the first image generation for a new creative or carousel, ask once:
 **Which design route should I use?**
 
 - **Use a saved REG style** — choose an appropriate registered style, or use the owner's selected one.
-- **Create an original design** — develop a new DealDock design for this request.
+- **Create an original design** — develop a new design for this brand and request.
 - **I'll provide a reference** — wait for the owner's image in chat or their supplied file path, then inspect and register it before use.
 
 Use a supported user-input tool with these suggested reply buttons and its built-in free-text field. With `functions.request_user_input_async`, send one question with `title` and the three strings in `options`; the UI supplies free-text automatically. Do not add an Other button. Discover equivalent supported tools in other hosts; a Plan-only tool is not available outside Plan mode. If no button tool is available, show the numbered choices in chat and accept a number or typed instructions. Do not claim to have shown buttons when the host cannot render them. Do not ask for image uploads through a text-only input tool; after the owner chooses to provide a reference, accept the attachment in chat.

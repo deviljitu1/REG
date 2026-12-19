@@ -172,7 +172,7 @@ class PlanTests(unittest.TestCase):
 
     def test_example_files_validate_end_to_end(self):
         house_brief = json.loads((SKILL / 'references/examples/house-brief.example.json').read_text(encoding='utf-8'))
-        house_plan = prepare(house_brief)
+        house_plan = prepare(house_brief, brands_dir=EXAMPLE_BRANDS)
         self.assertEqual(len(house_plan['slides']), 2)
 
         spec_path = SKILL / 'references/examples/reverse-engineered-spec.example.json'
@@ -588,7 +588,8 @@ class PlanTests(unittest.TestCase):
             plan = prepare(dict(self.brief(), brand='test-brand'), brands_dir=root)
             self.assertEqual(len(plan['brand_notes_warnings']), 1)
             self.assertIn('rejected-and-preferences', plan['brand_notes_warnings'][0])
-            self.assertEqual(prepare(self.brief())['brand_notes_warnings'], [])
+            os.utime(folder / 'brand.json')
+            self.assertEqual(prepare(dict(self.brief(), brand='test-brand'), brands_dir=root)['brand_notes_warnings'], [])
 
     def test_source_attribution_stays_off_artwork_in_both_modes(self):
         for mode in ('reg-default', 'clean-room-external'):

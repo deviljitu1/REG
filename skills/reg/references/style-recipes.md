@@ -36,7 +36,7 @@ The source seated figure and book demonstrate silhouette/scale, not required sub
 
 **Hero image required; background texture optional.** An original high-contrast monochrome object sits on a simple accent disk, with a roughly cut paper rim. A faint print/letter texture makes the background tactile; it must not introduce readable accidental claims or compete with the heading. Use bold stacked type. A large number appears only when it belongs to the approved, verified content.
 
-The source mask is a face and is not an automatic DealDock subject. Use an object whose silhouette carries the future point. Do not copy a claimed website count or source newspaper headlines. Red is one possible accent, not mandatory for all outputs.
+The source mask is a face and is not an automatic subject for any brand. Use an object whose silhouette carries the future point. Do not copy a claimed website count or source newspaper headlines. Red is one possible accent, not mandatory for all outputs.
 
 ## 4. Retro editorial pairing
 
@@ -60,10 +60,10 @@ Use surreal scale only if it improves the idea. The source helmet/ocean/birds ar
 
 **Image optional.** Huge wide heavy letters and an irregular baseline carry most of the composition. A tiny integrated illustration is useful only when it carries the approved point. A type-only result is equally valid. Keep supporting copy small in quantity and plain in form.
 
-Source eyes/face and orange fill are optional visual features of that example, not a change to DealDock's current faceless/subtle-brand-color rules. Adapt the letter anatomy and energetic arrangement with the permitted palette. Do not turn it into a recurring mascot.
+Source eyes/face and orange fill are optional visual features of that example, not a change to the brand's own art and colour rules. Adapt the letter anatomy and energetic arrangement with the permitted palette. Do not turn it into a recurring mascot.
 
 ## Typography, palette and series fidelity
 
 Headlines may be experimental; body copy stays readable. Saved font screenshots are candidates, not proof of an exact loaded font. Lock a small type system per carousel. Change photos and slide compositions while retaining the chosen treatment. Use coordinated background variants when the owner requests them; exact same background on every slide is not required for consistency.
 
-Owner update, 14 December 2026: default carousels contain 4–5 slides total, including cover and close. More than five requires an explicit request, for both content drafts and artwork. Reference-board size does not determine carousel length. Latest owner update: all DealDock designs use saved REG catalogue styles and actual reference images. Select by content when no style is specified; no fresh/unregistered fallback.
+Owner update, 14 December 2026: default carousels contain 4–5 slides total, including cover and close. More than five requires an explicit request, for both content drafts and artwork. Reference-board size does not determine carousel length. Latest owner update: all designs use saved catalogue styles (shared or the brand's own) and actual reference images. Select by content when no style is specified; no fresh/unregistered fallback.
