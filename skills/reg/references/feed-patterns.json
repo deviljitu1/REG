@@ -1,0 +1,237 @@
+{
+  "version": 2,
+  "note": "Instagram profile grid patterns. A feed theme uses 2, 3 or 4 colours, never more. Each layout lists 9 posts, newest first (top-left), using roles: L light, D dark, A accent (brand colour), S secondary, N neutral, plus P one image across a row, F same frame with rotating colour inside, I photo post, Z one image across all 9 posts, H split post (light top, colour band below), T light post with brand-colour type. colour_folds says which colour each role uses when the theme has fewer colours. A pattern is offered only when the theme has at least min_colours. Previews are layout diagrams, not post artwork. layouts_by_colours, when present, replaces the layout for that colour count so the brand colour stays restrained.",
+  "roles": {
+    "L": "light base",
+    "D": "dark base",
+    "A": "accent (brand colour, used sparingly)",
+    "S": "secondary colour",
+    "N": "neutral mid tone",
+    "P": "panorama: one image split across 3 posts",
+    "F": "same frame, colour inside rotates L/D/S/A",
+    "I": "photo post (content type, not a colour block)",
+    "Z": "puzzle: one image split across all 9 posts",
+    "H": "split post: light top, colour band below rotating A/S/D",
+    "T": "light post with the headline in the brand colour"
+  },
+  "preview_palette": {
+    "L": "#F2EFEA",
+    "D": "#2B2B2B",
+    "A": "#D9653B",
+    "S": "#9DB4C0"
+  },
+  "patterns": [
+    {
+      "id": "soft-rotation",
+      "name": "Soft rotation",
+      "layout": "LDSALDSLD",
+      "sturdiness": "high",
+      "rule": "Theme colours only; never the same main colour twice in a row; accent leads at most 1 in 3 posts.",
+      "description": "Flexible and clean. Still tidy if a post is deleted or posted out of order.",
+      "min_colours": 2,
+      "layouts_by_colours": {
+        "2": "LALLLALAL"
+      }
+    },
+    {
+      "id": "checkerboard",
+      "name": "Checkerboard",
+      "layout": "LDLDLDLDL",
+      "sturdiness": "low",
+      "rule": "Alternate light and dark on every post.",
+      "description": "Very planned look; one missing or extra post breaks the pattern.",
+      "min_colours": 2
+    },
+    {
+      "id": "row-stripes",
+      "name": "Row stripes",
+      "layout": "LLLDDDLLL",
+      "sturdiness": "medium",
+      "rule": "Each row of 3 posts shares one tone; rows alternate.",
+      "description": "Good for posting in batches of 3 or weekly themes.",
+      "min_colours": 2
+    },
+    {
+      "id": "balanced-rows",
+      "name": "Balanced rows",
+      "layout": "LDAALDDAL",
+      "sturdiness": "medium",
+      "rule": "Every row of 3 has one light, one dark and one accent post.",
+      "description": "Tidier than soft rotation; harder if posts are not approved in order.",
+      "min_colours": 3
+    },
+    {
+      "id": "centre-column",
+      "name": "Centre column",
+      "layout": "LALDADLAL",
+      "sturdiness": "low",
+      "rule": "Middle column is always the accent colour.",
+      "description": "A strong spine down the grid; needs strict posting order.",
+      "min_colours": 3
+    },
+    {
+      "id": "diagonal",
+      "name": "Diagonal",
+      "layout": "ALDLADDLA",
+      "sturdiness": "low",
+      "rule": "Accent posts line up on diagonals.",
+      "description": "Subtle movement across the grid.",
+      "min_colours": 3
+    },
+    {
+      "id": "slow-colour-shift",
+      "name": "Slow colour shift",
+      "layout": "LLNNSSDDD",
+      "sturdiness": "high",
+      "rule": "Main colour drifts one step every 2 to 3 posts through the theme.",
+      "description": "For seasons or campaigns; changes feel planned, not random.",
+      "min_colours": 3
+    },
+    {
+      "id": "panorama-row",
+      "name": "Panorama row",
+      "layout": "LDLPPPDLD",
+      "sturdiness": "low",
+      "rule": "One image split across a full row of 3 for launches; other posts rotate.",
+      "description": "Big moment on the grid; the 3 posts must go out together in order.",
+      "min_colours": 2
+    },
+    {
+      "id": "same-frame",
+      "name": "Same frame",
+      "layout": "FFFFFFFFF",
+      "sturdiness": "high",
+      "rule": "Every post sits inside the same border; any theme colour inside.",
+      "description": "Easiest to keep tidy; the frame ties everything together.",
+      "min_colours": 2
+    },
+    {
+      "id": "one-pop",
+      "name": "One pop",
+      "layout": "LNLNANLNL",
+      "sturdiness": "high",
+      "rule": "Grid stays light and neutral; only 1 accent post in every 9.",
+      "description": "Calm and premium. Suits cafes and SaaS.",
+      "min_colours": 2
+    },
+    {
+      "id": "column-stripes",
+      "name": "Column stripes",
+      "layout": "LDLLDLLDL",
+      "sturdiness": "low",
+      "rule": "Each column keeps one tone: light, dark, light.",
+      "description": "Clean vertical lines; needs strict posting order.",
+      "min_colours": 2
+    },
+    {
+      "id": "content-rhythm",
+      "name": "Content rhythm",
+      "layout": "ILIDILIDI",
+      "sturdiness": "high",
+      "rule": "Repeat photo, text post, photo, carousel cover; colours still rotate within the theme.",
+      "description": "Post types alternate so the feed never looks samey.",
+      "min_colours": 2
+    },
+    {
+      "id": "puzzle-grid",
+      "name": "Puzzle grid",
+      "layout": "ZZZZZZZZZ",
+      "sturdiness": "low",
+      "rule": "One big image split across all 9 posts, posted together in order.",
+      "description": "A big launch moment; any new post shifts the whole picture.",
+      "min_colours": 2
+    },
+    {
+      "id": "ombre-columns",
+      "name": "Ombre columns",
+      "layout": "LSDLSDLSD",
+      "sturdiness": "low",
+      "rule": "Colour shades from light on the left to dark on the right.",
+      "description": "A gradient feel across the grid; needs strict posting order.",
+      "min_colours": 4
+    },
+    {
+      "id": "cross",
+      "name": "Cross",
+      "layout": "LALAAALAL",
+      "sturdiness": "low",
+      "rule": "Accent posts form a plus shape in the middle of the grid.",
+      "description": "Eye-catching for a campaign or launch week.",
+      "min_colours": 2
+    },
+    {
+      "id": "seasonal-palette",
+      "name": "Seasonal palette",
+      "layout": "SALNDLDNL",
+      "sturdiness": "high",
+      "rule": "Each month or season uses its own small palette; soft rotation inside it.",
+      "description": "Newest row shows the new season; older rows keep the previous one.",
+      "min_colours": 3
+    },
+    {
+      "id": "photo-first",
+      "name": "Photo first",
+      "layout": "IILIIDIIL",
+      "sturdiness": "high",
+      "rule": "Mostly photo posts; a plain text post every third post gives the eye a rest.",
+      "description": "Suits cafes and gyms with strong photos.",
+      "min_colours": 2
+    },
+    {
+      "id": "dark-mode",
+      "name": "Dark mode",
+      "layout": "DNDDLDNDD",
+      "sturdiness": "high",
+      "rule": "Mostly dark posts with occasional light or mid-tone breaks; accent only in small details.",
+      "description": "Bold and moody. Suits gyms and tech brands.",
+      "min_colours": 3
+    },
+    {
+      "id": "split-tiles",
+      "name": "Split tiles",
+      "layout": "HHHHHHHHH",
+      "sturdiness": "high",
+      "rule": "Every post uses the same split layout: light top for the headline, colour band below that rotates through the theme.",
+      "description": "Very consistent and easy to keep; the band colour adds rhythm.",
+      "min_colours": 2
+    },
+    {
+      "id": "brand-type",
+      "name": "Brand type",
+      "layout": "TTTTTTTTT",
+      "sturdiness": "high",
+      "rule": "Every post has a light background; the brand colour appears only in the headline type.",
+      "description": "The cleanest feed for 2-colour brands; the colour never floods the grid.",
+      "min_colours": 2
+    }
+  ],
+  "max_colours": 4,
+  "colour_folds": {
+    "4": {
+      "L": "L",
+      "D": "D",
+      "A": "A",
+      "S": "S",
+      "N": "S"
+    },
+    "3": {
+      "L": "L",
+      "D": "D",
+      "A": "A",
+      "S": "L",
+      "N": "L"
+    },
+    "2": {
+      "L": "L",
+      "D": "A",
+      "A": "A",
+      "S": "L",
+      "N": "L"
+    }
+  },
+  "colour_count_help": {
+    "2": "Light + brand colour. Clean and simple; the brand colour does all the work.",
+    "3": "Light + dark + brand colour. The most common feed theme.",
+    "4": "Light + dark + brand colour + one secondary colour. Most variety; still restrained."
+  }
+}

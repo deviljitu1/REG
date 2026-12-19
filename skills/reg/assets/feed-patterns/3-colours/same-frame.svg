@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 608" width="400" height="608" role="img">
+<title>Same frame</title>
+<desc>Easiest to keep tidy; the frame ties everything together.</desc>
+<rect width="400" height="608" rx="12" fill="#FFFFFF"/>
+<rect x="16" y="16" width="120" height="160" fill="#F2EFEA"/>
+<rect x="27" y="27" width="98" height="138" rx="2" fill="#F2EFEA"/>
+<rect x="38" y="42" width="60" height="6" rx="2" fill="#2B2B2B" opacity="0.55"/>
+<rect x="140" y="16" width="120" height="160" fill="#F2EFEA"/>
+<rect x="151" y="27" width="98" height="138" rx="2" fill="#2B2B2B"/>
+<rect x="162" y="42" width="60" height="6" rx="2" fill="#F2EFEA" opacity="0.55"/>
+<rect x="264" y="16" width="120" height="160" fill="#F2EFEA"/>
+<rect x="275" y="27" width="98" height="138" rx="2" fill="#F2EFEA"/>
+<rect x="286" y="42" width="60" height="6" rx="2" fill="#2B2B2B" opacity="0.55"/>
+<rect x="16" y="180" width="120" height="160" fill="#F2EFEA"/>
+<rect x="27" y="191" width="98" height="138" rx="2" fill="#D9653B"/>
+<rect x="38" y="206" width="60" height="6" rx="2" fill="#F2EFEA" opacity="0.55"/>
+<rect x="140" y="180" width="120" height="160" fill="#F2EFEA"/>
+<rect x="151" y="191" width="98" height="138" rx="2" fill="#F2EFEA"/>
+<rect x="162" y="206" width="60" height="6" rx="2" fill="#2B2B2B" opacity="0.55"/>
+<rect x="264" y="180" width="120" height="160" fill="#F2EFEA"/>
+<rect x="275" y="191" width="98" height="138" rx="2" fill="#2B2B2B"/>
+<rect x="286" y="206" width="60" height="6" rx="2" fill="#F2EFEA" opacity="0.55"/>
+<rect x="16" y="344" width="120" height="160" fill="#F2EFEA"/>
+<rect x="27" y="355" width="98" height="138" rx="2" fill="#F2EFEA"/>
+<rect x="38" y="370" width="60" height="6" rx="2" fill="#2B2B2B" opacity="0.55"/>
+<rect x="140" y="344" width="120" height="160" fill="#F2EFEA"/>
+<rect x="151" y="355" width="98" height="138" rx="2" fill="#D9653B"/>
+<rect x="162" y="370" width="60" height="6" rx="2" fill="#F2EFEA" opacity="0.55"/>
+<rect x="264" y="344" width="120" height="160" fill="#F2EFEA"/>
+<rect x="275" y="355" width="98" height="138" rx="2" fill="#F2EFEA"/>
+<rect x="286" y="370" width="60" height="6" rx="2" fill="#2B2B2B" opacity="0.55"/>
+<text x="16" y="534" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#1F1F1F">Same frame</text>
+<text x="16" y="558" font-family="Arial, sans-serif" font-size="12" fill="#5E5E5E">Holds up if posts change: high</text>
+<text x="16" y="580" font-family="Arial, sans-serif" font-size="12" fill="#3D3D3D">Every post sits inside the same border; any theme colour</text>
+<text x="16" y="596" font-family="Arial, sans-serif" font-size="12" fill="#3D3D3D">inside.</text>
+</svg>

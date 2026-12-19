@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 608" width="400" height="608" role="img">
+<title>Brand type</title>
+<desc>The cleanest feed for 2-colour brands; the colour never floods the grid.</desc>
+<rect width="400" height="608" rx="12" fill="#FFFFFF"/>
+<rect x="16" y="16" width="120" height="160" fill="#F2EFEA"/>
+<rect x="33" y="46" width="79" height="12" rx="2" fill="#D9653B"/>
+<rect x="33" y="64" width="53" height="12" rx="2" fill="#D9653B"/>
+<rect x="140" y="16" width="120" height="160" fill="#F2EFEA"/>
+<rect x="157" y="46" width="79" height="12" rx="2" fill="#D9653B"/>
+<rect x="157" y="64" width="53" height="12" rx="2" fill="#D9653B"/>
+<rect x="264" y="16" width="120" height="160" fill="#F2EFEA"/>
+<rect x="281" y="46" width="79" height="12" rx="2" fill="#D9653B"/>
+<rect x="281" y="64" width="53" height="12" rx="2" fill="#D9653B"/>
+<rect x="16" y="180" width="120" height="160" fill="#F2EFEA"/>
+<rect x="33" y="210" width="79" height="12" rx="2" fill="#D9653B"/>
+<rect x="33" y="228" width="53" height="12" rx="2" fill="#D9653B"/>
+<rect x="140" y="180" width="120" height="160" fill="#F2EFEA"/>
+<rect x="157" y="210" width="79" height="12" rx="2" fill="#D9653B"/>
+<rect x="157" y="228" width="53" height="12" rx="2" fill="#D9653B"/>
+<rect x="264" y="180" width="120" height="160" fill="#F2EFEA"/>
+<rect x="281" y="210" width="79" height="12" rx="2" fill="#D9653B"/>
+<rect x="281" y="228" width="53" height="12" rx="2" fill="#D9653B"/>
+<rect x="16" y="344" width="120" height="160" fill="#F2EFEA"/>
+<rect x="33" y="374" width="79" height="12" rx="2" fill="#D9653B"/>
+<rect x="33" y="392" width="53" height="12" rx="2" fill="#D9653B"/>
+<rect x="140" y="344" width="120" height="160" fill="#F2EFEA"/>
+<rect x="157" y="374" width="79" height="12" rx="2" fill="#D9653B"/>
+<rect x="157" y="392" width="53" height="12" rx="2" fill="#D9653B"/>
+<rect x="264" y="344" width="120" height="160" fill="#F2EFEA"/>
+<rect x="281" y="374" width="79" height="12" rx="2" fill="#D9653B"/>
+<rect x="281" y="392" width="53" height="12" rx="2" fill="#D9653B"/>
+<text x="16" y="534" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#1F1F1F">Brand type</text>
+<text x="16" y="558" font-family="Arial, sans-serif" font-size="12" fill="#5E5E5E">Holds up if posts change: high</text>
+<text x="16" y="580" font-family="Arial, sans-serif" font-size="12" fill="#3D3D3D">Every post has a light background; the brand colour</text>
+<text x="16" y="596" font-family="Arial, sans-serif" font-size="12" fill="#3D3D3D">appears only in the headline type.</text>
+</svg>

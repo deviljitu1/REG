@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 608" width="400" height="608" role="img">
+<title>Photo first</title>
+<desc>Suits cafes and gyms with strong photos.</desc>
+<rect width="400" height="608" rx="12" fill="#FFFFFF"/>
+<rect x="16" y="16" width="120" height="160" fill="#F2EFEA"/>
+<circle cx="100" cy="67" r="14" fill="#F2EFEA"/>
+<path d="M16 176 L62 104 L90 141 L112 115 L136 152 L136 176 Z" fill="#D9653B"/>
+<rect x="140" y="16" width="120" height="160" fill="#F2EFEA"/>
+<circle cx="224" cy="67" r="14" fill="#F2EFEA"/>
+<path d="M140 176 L186 104 L214 141 L236 115 L260 152 L260 176 Z" fill="#D9653B"/>
+<rect x="264" y="16" width="120" height="160" fill="#F2EFEA"/>
+<rect x="281" y="42" width="62" height="7" rx="2" fill="#D9653B" opacity="0.55"/>
+<rect x="281" y="56" width="41" height="5" rx="2" fill="#D9653B" opacity="0.4"/>
+<rect x="16" y="180" width="120" height="160" fill="#F2EFEA"/>
+<circle cx="100" cy="231" r="14" fill="#F2EFEA"/>
+<path d="M16 340 L62 268 L90 305 L112 279 L136 316 L136 340 Z" fill="#D9653B"/>
+<rect x="140" y="180" width="120" height="160" fill="#F2EFEA"/>
+<circle cx="224" cy="231" r="14" fill="#F2EFEA"/>
+<path d="M140 340 L186 268 L214 305 L236 279 L260 316 L260 340 Z" fill="#D9653B"/>
+<rect x="264" y="180" width="120" height="160" fill="#D9653B"/>
+<rect x="281" y="206" width="62" height="7" rx="2" fill="#F2EFEA" opacity="0.55"/>
+<rect x="281" y="220" width="41" height="5" rx="2" fill="#F2EFEA" opacity="0.4"/>
+<rect x="16" y="344" width="120" height="160" fill="#F2EFEA"/>
+<circle cx="100" cy="395" r="14" fill="#F2EFEA"/>
+<path d="M16 504 L62 432 L90 469 L112 443 L136 480 L136 504 Z" fill="#D9653B"/>
+<rect x="140" y="344" width="120" height="160" fill="#F2EFEA"/>
+<circle cx="224" cy="395" r="14" fill="#F2EFEA"/>
+<path d="M140 504 L186 432 L214 469 L236 443 L260 480 L260 504 Z" fill="#D9653B"/>
+<rect x="264" y="344" width="120" height="160" fill="#F2EFEA"/>
+<rect x="281" y="370" width="62" height="7" rx="2" fill="#D9653B" opacity="0.55"/>
+<rect x="281" y="384" width="41" height="5" rx="2" fill="#D9653B" opacity="0.4"/>
+<text x="16" y="534" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#1F1F1F">Photo first</text>
+<text x="16" y="558" font-family="Arial, sans-serif" font-size="12" fill="#5E5E5E">Holds up if posts change: high</text>
+<text x="16" y="580" font-family="Arial, sans-serif" font-size="12" fill="#3D3D3D">Mostly photo posts; a plain text post every third post</text>
+<text x="16" y="596" font-family="Arial, sans-serif" font-size="12" fill="#3D3D3D">gives the eye a rest.</text>
+</svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 608" width="400" height="608" role="img">
+<title>Puzzle grid</title>
+<desc>A big launch moment; any new post shifts the whole picture.</desc>
+<rect width="400" height="608" rx="12" fill="#FFFFFF"/>
+<rect x="16" y="16" width="368" height="488" fill="#9DB4C0"/>
+<circle cx="244" cy="221" r="81" fill="#D9653B"/>
+<rect x="16" y="348" width="368" height="156" fill="#2B2B2B"/>
+<rect x="34" y="46" width="184" height="12" rx="3" fill="#2B2B2B" opacity="0.6"/>
+<rect x="136" y="16" width="4" height="488" fill="#FFFFFF"/>
+<rect x="16" y="176" width="368" height="4" fill="#FFFFFF"/>
+<rect x="260" y="16" width="4" height="488" fill="#FFFFFF"/>
+<rect x="16" y="340" width="368" height="4" fill="#FFFFFF"/>
+<text x="16" y="534" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#1F1F1F">Puzzle grid</text>
+<text x="16" y="558" font-family="Arial, sans-serif" font-size="12" fill="#5E5E5E">Holds up if posts change: low</text>
+<text x="16" y="580" font-family="Arial, sans-serif" font-size="12" fill="#3D3D3D">One big image split across all 9 posts, posted together in</text>
+<text x="16" y="596" font-family="Arial, sans-serif" font-size="12" fill="#3D3D3D">order.</text>
+</svg>

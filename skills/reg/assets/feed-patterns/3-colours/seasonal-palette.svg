@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 608" width="400" height="608" role="img">
+<title>Seasonal palette</title>
+<desc>Newest row shows the new season; older rows keep the previous one.</desc>
+<rect width="400" height="608" rx="12" fill="#FFFFFF"/>
+<rect x="16" y="16" width="120" height="160" fill="#F2EFEA"/>
+<rect x="33" y="42" width="62" height="7" rx="2" fill="#2B2B2B" opacity="0.55"/>
+<rect x="33" y="56" width="41" height="5" rx="2" fill="#2B2B2B" opacity="0.4"/>
+<rect x="140" y="16" width="120" height="160" fill="#D9653B"/>
+<rect x="157" y="42" width="62" height="7" rx="2" fill="#F2EFEA" opacity="0.55"/>
+<rect x="157" y="56" width="41" height="5" rx="2" fill="#F2EFEA" opacity="0.4"/>
+<rect x="264" y="16" width="120" height="160" fill="#F2EFEA"/>
+<rect x="281" y="42" width="62" height="7" rx="2" fill="#2B2B2B" opacity="0.55"/>
+<rect x="281" y="56" width="41" height="5" rx="2" fill="#2B2B2B" opacity="0.4"/>
+<rect x="16" y="180" width="120" height="160" fill="#F2EFEA"/>
+<rect x="33" y="206" width="62" height="7" rx="2" fill="#2B2B2B" opacity="0.55"/>
+<rect x="33" y="220" width="41" height="5" rx="2" fill="#2B2B2B" opacity="0.4"/>
+<rect x="140" y="180" width="120" height="160" fill="#2B2B2B"/>
+<rect x="157" y="206" width="62" height="7" rx="2" fill="#F2EFEA" opacity="0.55"/>
+<rect x="157" y="220" width="41" height="5" rx="2" fill="#F2EFEA" opacity="0.4"/>
+<rect x="264" y="180" width="120" height="160" fill="#F2EFEA"/>
+<rect x="281" y="206" width="62" height="7" rx="2" fill="#2B2B2B" opacity="0.55"/>
+<rect x="281" y="220" width="41" height="5" rx="2" fill="#2B2B2B" opacity="0.4"/>
+<rect x="16" y="344" width="120" height="160" fill="#2B2B2B"/>
+<rect x="33" y="370" width="62" height="7" rx="2" fill="#F2EFEA" opacity="0.55"/>
+<rect x="33" y="384" width="41" height="5" rx="2" fill="#F2EFEA" opacity="0.4"/>
+<rect x="140" y="344" width="120" height="160" fill="#F2EFEA"/>
+<rect x="157" y="370" width="62" height="7" rx="2" fill="#2B2B2B" opacity="0.55"/>
+<rect x="157" y="384" width="41" height="5" rx="2" fill="#2B2B2B" opacity="0.4"/>
+<rect x="264" y="344" width="120" height="160" fill="#F2EFEA"/>
+<rect x="281" y="370" width="62" height="7" rx="2" fill="#2B2B2B" opacity="0.55"/>
+<rect x="281" y="384" width="41" height="5" rx="2" fill="#2B2B2B" opacity="0.4"/>
+<text x="16" y="534" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#1F1F1F">Seasonal palette</text>
+<text x="16" y="558" font-family="Arial, sans-serif" font-size="12" fill="#5E5E5E">Holds up if posts change: high</text>
+<text x="16" y="580" font-family="Arial, sans-serif" font-size="12" fill="#3D3D3D">Each month or season uses its own small palette; soft</text>
+<text x="16" y="596" font-family="Arial, sans-serif" font-size="12" fill="#3D3D3D">rotation inside it.</text>
+</svg>
