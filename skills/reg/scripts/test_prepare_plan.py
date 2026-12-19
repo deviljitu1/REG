@@ -523,6 +523,47 @@ class PlanTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'editorial-cutout'):
                 prepare(dict(self.brief(), brand='test-brand'), brands_dir=root)
 
+    def brand_spec(self, folder: Path, style_id='test-brand-cutout') -> Path:
+        shutil.copy(SAMPLE_REF, folder / 'Brand/style-library/cutout.png')
+        spec = self.custom_spec(reference_file='cutout.png')
+        spec['id'] = style_id
+        spec_path = folder / 'Brand/style-library/cutout.spec.json'
+        spec_path.write_text(json.dumps(spec), encoding='utf-8')
+        return spec_path
+
+    def test_promote_into_brand_catalogue(self):
+        from brand import load_brand
+        shared = (SKILL / 'references/styles.json').read_bytes()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            folder = self.make_brand(root)
+            brand = load_brand('test-brand', root)
+            entry = promote_style(self.brand_spec(folder), brand=brand)
+            self.assertEqual(entry['reference_file'], 'Brand/style-library/cutout.png')
+            saved = json.loads((folder / 'Brand/styles.json').read_text(encoding='utf-8'))
+            self.assertEqual([s['id'] for s in saved['styles']], ['test-brand-cutout'])
+            plan = prepare(dict(self.brief('test-brand-cutout'), brand='test-brand'), brands_dir=root)
+            self.assertTrue(plan['slides'][0]['referenced_image_paths'][0].endswith('cutout.png'))
+            with self.assertRaisesRegex(ValueError, 'already'):
+                promote_style(self.brand_spec(folder), brand=brand)
+            outside = folder / 'Research'
+            outside.mkdir(exist_ok=True)
+            spec = self.custom_spec(reference_file=str(SAMPLE_REF))
+            spec['id'] = 'test-brand-outside'
+            (outside / 'outside.spec.json').write_text(json.dumps(spec), encoding='utf-8')
+            with self.assertRaisesRegex(ValueError, 'style-library'):
+                promote_style(outside / 'outside.spec.json', brand=brand)
+        self.assertEqual((SKILL / 'references/styles.json').read_bytes(), shared)
+
+    def test_brand_promote_rejects_shared_id(self):
+        from brand import load_brand
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            folder = self.make_brand(root)
+            with self.assertRaisesRegex(ValueError, 'editorial-cutout'):
+                promote_style(self.brand_spec(folder, 'editorial-cutout'), brand=load_brand('test-brand', root))
+            self.assertFalse((folder / 'Brand/styles.json').exists())
+
     def test_brand_default_canvas(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

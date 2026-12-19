@@ -1,13 +1,16 @@
-"""Promote a validated reverse-engineered style spec into REG's house style catalogue.
+"""Promote a validated reverse-engineered style spec into a REG style catalogue.
 
-Appends a clean-room style entry to references/styles.json (and records
-provenance in references/sources.json) without modifying raw screenshots.
+Without --brand: appends a clean-room entry to the shared references/styles.json
+(and records provenance in references/sources.json).
+With --brand: appends it to that brand's Brand/styles.json; the reference image
+must sit in the brand's Brand/style-library/. Raw screenshots are never changed.
 """
 
 import argparse
 import json
 from pathlib import Path
 
+from brand import BrandError, find_brands_dir, load_brand
 from prepare_plan import REPO, SKILL, _validate_style_spec
 
 DEFAULT_STYLES_PATH = SKILL / 'references/styles.json'
@@ -28,17 +31,38 @@ def promote_style(
     styles_path: Path = DEFAULT_STYLES_PATH,
     sources_path: Path | None = DEFAULT_SOURCES_PATH,
     schema_path: Path | None = DEFAULT_SCHEMA_PATH,
+    brand: dict | None = None,
 ) -> dict:
-    """Validate a reverse-engineered style-spec JSON and add it to styles.json."""
+    """Validate a reverse-engineered style-spec JSON and add it to a style catalogue."""
+    spec_path = Path(spec_path)
     raw_spec = json.loads(spec_path.read_text(encoding='utf-8-sig'))
     spec, ref_path = _validate_style_spec(raw_spec, base_dir=spec_path.resolve().parent)
 
-    styles_data = json.loads(styles_path.read_text(encoding='utf-8-sig'))
+    if brand is not None:
+        shared = json.loads(DEFAULT_STYLES_PATH.read_text(encoding='utf-8-sig'))
+        if spec['id'] in {item['id'] for item in shared.get('styles', [])}:
+            raise ValueError(f'Style id "{spec["id"]}" is a shared REG style; give the brand style its own id.')
+        library = (brand['_dir'] / 'Brand/style-library').resolve()
+        if not ref_path.resolve().is_relative_to(library):
+            raise ValueError(f'Put the reference image in {library} before registering it for this brand.')
+        styles_path = brand['_dir'] / 'Brand/styles.json'
+        sources_path = schema_path = None
+        rel_ref = ref_path.resolve().relative_to(brand['_dir'].resolve()).as_posix()
+        spec_file = spec_path.resolve()
+        try:
+            spec_file_value = spec_file.relative_to(brand['_dir'].resolve()).as_posix()
+        except ValueError:
+            spec_file_value = spec_file.as_posix()
+    else:
+        rel_ref = _to_repo_relative(ref_path)
+        spec_file_value = _to_repo_relative(spec_path)
+
+    styles_data = (json.loads(styles_path.read_text(encoding='utf-8-sig'))
+                   if styles_path.is_file() else {'version': 1, 'styles': []})
     existing_ids = {item['id'] for item in styles_data.get('styles', [])}
     if spec['id'] in existing_ids:
         raise ValueError(f'Style id "{spec["id"]}" already exists in {styles_path.name}.')
 
-    rel_ref = _to_repo_relative(ref_path)
     entry = {
         'id': spec['id'],
         'name': spec['name'],
@@ -55,7 +79,7 @@ def promote_style(
                 'carousel_system', 'adaptation_notes', 'output_palette'):
         if key in spec:
             entry[key] = spec[key]
-    entry['style_spec_file'] = _to_repo_relative(spec_path)
+    entry['style_spec_file'] = spec_file_value
     styles_data.setdefault('styles', []).append(entry)
     styles_path.write_text(json.dumps(styles_data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
 
@@ -84,12 +108,16 @@ def promote_style(
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('spec', type=Path, help='Path to completed reverse-engineered style-spec JSON.')
+    parser.add_argument('--brand', help='Brand id: save into BRANDS/<SLUG>/Brand/styles.json instead of the shared catalogue.')
+    parser.add_argument('--brands-dir', type=Path)
     args = parser.parse_args()
     try:
-        entry = promote_style(args.spec)
-    except (ValueError, TypeError, FileNotFoundError) as error:
+        brand = load_brand(args.brand, find_brands_dir(args.brands_dir)) if args.brand else None
+        entry = promote_style(args.spec, brand=brand)
+    except (ValueError, TypeError, FileNotFoundError, BrandError) as error:
         parser.error(str(error))
-    print(f'Catalogued style "{entry["id"]}" into {DEFAULT_STYLES_PATH.name}.')
+    target = brand['_dir'] / 'Brand/styles.json' if brand else DEFAULT_STYLES_PATH
+    print(f'Catalogued style "{entry["id"]}" into {target}.')
 
 
 if __name__ == '__main__':
