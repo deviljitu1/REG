@@ -1,0 +1,27 @@
+{
+  "name": "reg-code-renderer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "REG code route: renders slides from the Claude code library (../code-styles) as PNG stills with Remotion.",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "studio": "remotion studio src/index.ts"
+  },
+  "dependencies": {
+    "@remotion/bundler": "4.0.550",
+    "@remotion/cli": "4.0.550",
+    "@remotion/google-fonts": "4.0.550",
+    "@remotion/renderer": "4.0.550",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "remotion": "4.0.550"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.2",
+    "typescript": "5.9.3"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

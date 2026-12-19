@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "note": "The code library (Claude): styles built in code for the REG code route. The ImageGen library (Codex) is references/styles.json and stays separate. A style is offered on the code route only when it is listed here with status ready and its template is in TEMPLATES in RegSlide.tsx. reference_file is relative to the skill folder. Colours come from the brand: the background from the brief, small marks from the brand palette.",
+  "styles": [
+    {
+      "id": "minimal-creator-editorial",
+      "name": "Minimal creator editorial (code)",
+      "template": "styles/MinimalCreatorEditorial.tsx",
+      "reference_file": "assets/design-references/carousel/09_minimal-creator-series-board.jpg",
+      "copied_from": "ImageGen library style minimal-creator-editorial",
+      "default_background": "#FAF6EF",
+      "suggested_backgrounds": [
+        "#FAF6EF",
+        "#F8F4E9",
+        "#FFFFFF",
+        "#EDE7F6",
+        "#E6F0EA"
+      ],
+      "fonts": [
+        "Manrope 800 (headline)",
+        "Inter 400/500 (support)"
+      ],
+      "pictures": "optional: one small transparent cutout bottom right, only when supplied; type-led otherwise",
+      "roles": [
+        "cover",
+        "second-cover",
+        "content",
+        "proof",
+        "utility",
+        "close"
+      ],
+      "max_headline_words": 12,
+      "max_body_words": 40,
+      "status": "ready"
+    },
+    {
+      "id": "jumbo-type",
+      "name": "Jumbo type (code)",
+      "template": "styles/JumboType.tsx",
+      "reference_file": "assets/design-references/05_jumbo-type.png",
+      "copied_from": "ImageGen library style jumbo-type",
+      "default_background": "#8E1330",
+      "suggested_backgrounds": [
+        "#8E1330",
+        "#111111",
+        "#1F3A5F",
+        "#0F5132",
+        "#3E63DD"
+      ],
+      "fonts": [
+        "Poppins 900 (display)",
+        "Inter 500 (support)"
+      ],
+      "pictures": "none: type only",
+      "roles": [
+        "cover",
+        "second-cover",
+        "close"
+      ],
+      "max_headline_words": 10,
+      "max_body_words": 18,
+      "status": "ready"
+    }
+  ]
+}

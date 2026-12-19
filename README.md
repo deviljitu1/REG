@@ -38,7 +38,7 @@ Keep this repository on disk and link `skills/reg` into your agent's skills fold
 
 Run REG from the folder that holds (or should hold) `BRANDS/`, or set `REG_BRANDS_DIR`. The first request for a new brand starts brand setup.
 
-Artwork comes only from the host's built-in image generator. Claude Code has no image generator: there REG prepares and checks the prompt plan and stops. REG never draws artwork with HTML, CSS, SVG, canvas or Pillow; the feed previews are layout diagrams, not posts.
+REG has two design libraries ([build routes](skills/reg/references/build-routes.md)). With a built-in image generator (Codex), artwork comes from the **ImageGen library**: 23 saved styles plus each brand's own. Without one (Claude Code), REG uses the **code library**: styles built in code and rendered with exact text through a bundled Remotion renderer (2 styles so far). With both, the owner picks per post. The code route needs Node 20+ and a one-time `cd skills/reg/renderer && npm install`. An ImageGen style is never redrawn in code; the feed previews are layout diagrams, not posts.
 
 ## Structure
 

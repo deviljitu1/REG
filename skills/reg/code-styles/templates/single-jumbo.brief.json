@@ -1,0 +1,19 @@
+{
+  "brand": "your-brand-id",
+  "format": "single",
+  "taste_mode": "reg-default",
+  "is_product_post": false,
+  "style_id": "jumbo-type",
+  "series_notes": "Type only: giant stacked words on one deep background, one small support line. No logos, handles, page numbers or source names on the art.",
+  "caption": "Change of hours today. Details in the post.",
+  "slides": [
+    {
+      "role": "cover",
+      "headline": "Closing early? Say it before they walk over.",
+      "body": "",
+      "background": "#8E1330",
+      "image_description": ""
+    }
+  ],
+  "_how_to_use": "Copy to BRANDS/<SLUG>/Building/<post>/brief.json (post_folders.py new makes the folder), set brand, change headline, body, background and caption, then run python <skill>/scripts/render_code_slides.py <that brief.json>. The example copy is neutral filler: replace all of it. Works as a single image or a carousel cover."
+}

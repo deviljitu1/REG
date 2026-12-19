@@ -1,0 +1,47 @@
+{
+  "brand": "your-brand-id",
+  "format": "carousel",
+  "taste_mode": "reg-default",
+  "is_product_post": false,
+  "style_id": "minimal-creator-editorial",
+  "series_notes": "Same light background on every slide unless the feed role says otherwise, bold stacked headlines, one short brand-accent dash, generous empty space, left-aligned grid, same margins on every slide. No logos, handles, page numbers or source names on the art.",
+  "caption": "How to tell regulars about a change of hours, in three lines.\n\nThe message on slide 4 is a template. Swap in your own details.\n\nSave this for the next time your hours change.",
+  "slides": [
+    {
+      "role": "cover",
+      "headline": "Closing early today? Tell people before they walk over.",
+      "body": "",
+      "background": "#FAF6EF",
+      "image_description": "A small hanging shop sign turned halfway between open and closed."
+    },
+    {
+      "role": "content",
+      "headline": "A note on the door reaches nobody still at home.",
+      "body": "Most people check your page or messages before they leave. A post an hour ahead saves them a wasted trip.",
+      "background": "#FAF6EF",
+      "image_description": "A phone lying face up beside a set of house keys."
+    },
+    {
+      "role": "utility",
+      "headline": "Post three lines an hour before.",
+      "body": "What changed. Your new hours. When things are back to normal.",
+      "background": "#FAF6EF",
+      "image_description": "A wall clock with the hour hand just before four."
+    },
+    {
+      "role": "utility",
+      "headline": "Copy this post.",
+      "body": "Hi all, we are closing at [4 pm] today because [reason]. We are back at [8 am] tomorrow. Thanks for bearing with us.",
+      "background": "#FAF6EF",
+      "image_description": "A folded paper note with a short handwritten line."
+    },
+    {
+      "role": "close",
+      "headline": "Short notice is fine. Silence costs you a visit.",
+      "body": "Save this for the next day your hours change.",
+      "background": "#FAF6EF",
+      "image_description": "An open door with warm light spilling out."
+    }
+  ],
+  "_how_to_use": "Copy to BRANDS/<SLUG>/Building/<post>/brief.json (post_folders.py new makes the folder), set brand, change headline, body, background and caption, then run python <skill>/scripts/render_code_slides.py <that brief.json>. The example copy is neutral filler: replace all of it."
+}

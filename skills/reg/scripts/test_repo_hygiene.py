@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -13,13 +14,23 @@ from prepare_plan import REPO, SKILL, prepare
 BINARY = {'.png', '.jpg', '.jpeg', '.heic', '.webp', '.gif', '.pyc'}
 LINK = re.compile(r'\]\(([^)\s]+)\)')
 BRAND_DATA = re.compile(r'dealdock|deal dock|#FF7A1A|#F2D5C3|manta', re.IGNORECASE)
+SKIP_DIRS = {'node_modules', '__pycache__'}
+
+
+def skill_files(suffix: str = '') -> list[Path]:
+    """Files in the skill, without installed packages (renderer/node_modules)."""
+    found = []
+    for root, dirs, names in os.walk(SKILL):
+        dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
+        found += [Path(root) / n for n in names if n.lower().endswith(suffix)]
+    return found
 
 
 class RepoHygieneTests(unittest.TestCase):
     def test_no_brand_data_in_skill(self):
         hits = []
-        for path in SKILL.rglob('*'):
-            if not path.is_file() or path.suffix.lower() in BINARY or '__pycache__' in path.parts:
+        for path in skill_files():
+            if path.suffix.lower() in BINARY or path.name == 'package-lock.json':
                 continue
             # Tests use the repo's DealDock brand as a fixture.
             if path.name.startswith('test_'):
@@ -61,7 +72,7 @@ class RepoHygieneTests(unittest.TestCase):
         # BRANDS/DEALDOCK/Research/ holds verbatim copies of the app's own docs, whose
         # links point into the app repository; they are archival and not checked.
         dealdock = [p for p in (REPO / 'BRANDS/DEALDOCK').rglob('*.md') if 'Research' not in p.parts]
-        files = [REPO / 'README.md', REPO / 'CONTEXT.md', *SKILL.rglob('*.md'), *dealdock]
+        files = [REPO / 'README.md', REPO / 'CONTEXT.md', *skill_files('.md'), *dealdock]
         broken = []
         for path in files:
             for target in LINK.findall(path.read_text(encoding='utf-8')):

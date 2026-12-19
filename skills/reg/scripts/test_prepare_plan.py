@@ -102,7 +102,7 @@ class PlanTests(unittest.TestCase):
     def test_copied_skill_resolves_all_bundled_styles_without_private_folder(self):
         with tempfile.TemporaryDirectory() as tmp:
             installed = Path(tmp) / 'installed-elsewhere'
-            shutil.copytree(SKILL, installed, ignore=shutil.ignore_patterns('__pycache__'))
+            shutil.copytree(SKILL, installed, ignore=shutil.ignore_patterns('__pycache__', 'node_modules'))
             styles = json.loads((installed / 'references/styles.json').read_text(encoding='utf-8'))['styles']
             with patch('prepare_plan.SKILL', installed), patch('prepare_plan.REPO', Path(tmp) / 'absent-repo'):
                 for style in styles:
