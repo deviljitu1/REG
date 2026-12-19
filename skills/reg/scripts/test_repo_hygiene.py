@@ -81,5 +81,22 @@ class RepoHygieneTests(unittest.TestCase):
         self.assertFalse((REPO / 'skills/reg-carousel').exists())
 
 
+    def test_dealdock_claim_variants_and_starters(self):
+        from copy_lint import lint_copy
+        from brand import apply_starter_rules, load_industries
+        brand = load_brand('dealdock', REPO / 'BRANDS')
+        for text in ('It detects scam DMs', 'We stop scam brands', 'It can send automatically', 'Replies auto-sends'):
+            with self.subTest(text=text):
+                self.assertTrue(lint_copy(text, brand))
+        data = {k: v for k, v in brand.items() if not k.startswith('_')}
+        self.assertEqual(apply_starter_rules(data, load_industries())['never_claim'], brand['never_claim'])
+
+    def test_example_labels_go_in_captions(self):
+        skill = (SKILL / 'SKILL.md').read_text(encoding='utf-8')
+        self.assertRegex(skill, r'"Example".{0,80}caption, never on (the )?artwork')
+        rules = (SKILL / 'references/quality-rules.md').read_text(encoding='utf-8')
+        self.assertNotIn('(Example)"', rules)
+        self.assertIn('in the caption, never on the artwork', rules)
+
 if __name__ == '__main__':
     unittest.main()

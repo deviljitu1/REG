@@ -85,5 +85,15 @@ class CopyLintTests(unittest.TestCase):
             self.assertTrue(lint_slide('Hello', 'Not legal advice', '#FFFFFF', brand))
 
 
+    def test_curly_apostrophes_accents_and_hyphens(self):
+        import unicodedata
+        joes = cafe(name="Joe's Café", name_on_art=False)
+        for text in ("Joe’s Café is open", unicodedata.normalize('NFD', "Joe's Café is open")):
+            with self.subTest(text=text):
+                self.assertTrue(any('name_on_art' in e for e in lint_slide(text, '', '#FFFFFF', joes)))
+        self.assertTrue(lint_copy('Honestly we’re #1', cafe(never_claim=["we're #1"])))
+        self.assertTrue(lint_copy('In today’s market', cafe()))
+        self.assertTrue(any('name_on_art' in e for e in lint_slide('Deal-Dock helps', '', '#FFFFFF', dealdock())))
+
 if __name__ == '__main__':
     unittest.main()

@@ -6,6 +6,7 @@ banned_amounts, name_on_art, aliases and palette avoid_full_canvas/never_use.
 """
 
 import re
+import unicodedata
 
 # Universal AI-cliche words and phrases (references/quality-rules.md).
 SLOP_TERMS = (
@@ -47,6 +48,14 @@ AMOUNT_PATTERN = re.compile(
 CURRENCY = {'₹': '₹', '$': '$', '€': '€', '£': '£', 'rs': '₹', 'rs.': '₹', 'inr': '₹'}
 
 
+APOSTROPHES = str.maketrans({'\u2019': "'", '\u2018': "'", '\u02bc': "'", '\u2032': "'"})
+
+
+def _clean(text: str) -> str:
+    """Compose accents (NFC) and straighten curly apostrophes so phrases match as typed."""
+    return unicodedata.normalize('NFC', text).translate(APOSTROPHES)
+
+
 def _slop_pattern(allow_words: list[str]) -> re.Pattern | None:
     allowed = [w.lower() for w in allow_words]
     terms = [t for t in SLOP_TERMS if not any(re.fullmatch(t, a, re.IGNORECASE) for a in allowed)]
@@ -55,9 +64,10 @@ def _slop_pattern(allow_words: list[str]) -> re.Pattern | None:
 
 def _literal(phrase: str) -> re.Pattern:
     """Match a phrase literally, case-insensitively, at word edges where it has them."""
+    phrase = _clean(phrase)
     start = r'(?<!\w)' if re.match(r'\w', phrase) else ''
     end = r'(?!\w)' if re.search(r'\w$', phrase) else ''
-    body = r'\s+'.join(re.escape(part) for part in phrase.split())
+    body = r'[\s\-]+'.join(re.escape(part) for part in phrase.split())
     return re.compile(start + body + end, re.IGNORECASE)
 
 
@@ -96,6 +106,7 @@ def lint_on_art_sources(headline: str, body: str) -> list[str]:
 
 def lint_copy(text: str, brand: dict, owner_supplied_amounts=()) -> list[str]:
     """Universal and brand rules for any copy (artwork text or caption)."""
+    text = _clean(text)
     errors = []
     slop = _slop_pattern(brand.get('allow_words', []))
     match = slop.search(text) if slop else None
@@ -128,7 +139,7 @@ def lint_copy(text: str, brand: dict, owner_supplied_amounts=()) -> list[str]:
 
 def lint_slide(headline: str, body: str, background: str, brand: dict, owner_supplied_amounts=()) -> list[str]:
     """All checks for one slide's visible text and background colour."""
-    text = f'{headline}\n{body}'
+    text = _clean(f'{headline}\n{body}')
     errors = lint_on_art_sources(headline, body)
     if not brand.get('name_on_art', True):
         for name in [brand['name'], *brand.get('aliases', [])]:

@@ -10,7 +10,7 @@ import argparse
 import json
 from pathlib import Path
 
-from brand import BrandError, find_brands_dir, load_brand
+from brand import BrandError, find_brands_dir, load_brand, utf8_output
 from prepare_plan import REPO, SKILL, _validate_style_spec
 
 DEFAULT_STYLES_PATH = SKILL / 'references/styles.json'
@@ -111,6 +111,7 @@ def main():
     parser.add_argument('--brand', help='Brand id: save into BRANDS/<SLUG>/Brand/styles.json instead of the shared catalogue.')
     parser.add_argument('--brands-dir', type=Path)
     args = parser.parse_args()
+    utf8_output()
     try:
         brand = load_brand(args.brand, find_brands_dir(args.brands_dir)) if args.brand else None
         entry = promote_style(args.spec, brand=brand)

@@ -14,7 +14,7 @@ Warm and appetising: real food and drink photography or textured illustration, w
 - `photographic-editorial-series`
 - `torn-notebook-stickers`
 
-Offer the brand's own house styles first, then these, then the rest of the catalogue (`python scripts/brand.py styles <brand>`).
+Offer the brand's own house styles first, then these, then the rest of the catalogue (`python <skill>/scripts/brand.py styles <brand>`).
 
 ## Post types
 

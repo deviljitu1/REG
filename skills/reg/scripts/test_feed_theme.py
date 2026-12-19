@@ -152,6 +152,11 @@ class FeedThemeTests(unittest.TestCase):
                               '--brands-dir', str(self.root)], check=True, capture_output=True, text=True).stdout
         self.assertEqual(out.strip(), 'D #3B2A20')
 
+    def test_palette_roles_four_colours_before_theme(self):
+        brand = self.make(palette={'primary': '#C2673F', 'accents': ['#3B2A20', '#F3EBDD', '#6B8F71'],
+                                   'avoid_full_canvas': [], 'never_use': []})
+        self.assertEqual(palette_roles(brand, 4)['S'], '#6B8F71')
+
     def test_brand_previews_use_brand_colours(self):
         self.make(feed_theme=THEME3)
         subprocess.run([sys.executable, str(SKILL / 'scripts/feed_preview.py'), '--brand', 'test-brand',

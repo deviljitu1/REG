@@ -235,7 +235,7 @@ def main():
             parser.exit(2, f'{error}\n')
         colours = args.colours or (brand.get('feed_theme') or {}).get('colours', 3)
         out = brand['_dir'] / 'Brand/feed/previews'
-        written = write_previews(out, palette_roles(brand), colours)
+        written = write_previews(out, palette_roles(brand, colours), colours)
         print(f'Wrote {len(written)} feed pattern previews for {colours} colours to {out}')
         return
     palette = _parse_palette(args.palette)

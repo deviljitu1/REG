@@ -14,7 +14,7 @@ Bold and energetic: strong contrast, big type, motion and real training scenes o
 - `newsprint-collage`
 - `photographic-editorial-series`
 
-Offer the brand's own house styles first, then these, then the rest of the catalogue (`python scripts/brand.py styles <brand>`).
+Offer the brand's own house styles first, then these, then the rest of the catalogue (`python <skill>/scripts/brand.py styles <brand>`).
 
 ## Post types
 

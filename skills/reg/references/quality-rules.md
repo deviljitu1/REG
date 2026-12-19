@@ -79,8 +79,8 @@ Wikipedia's list adds: significance puffery ("stands as a testament", "pivotal m
 | # | Before (reads as AI) | After (reads as a person) | What changed |
 |---|---|---|---|
 | 1 | "In today's fast-paced creator economy, understanding brand contracts is crucial to unlocking your true earning potential. 🚀" | "Your contract has a line that says when you get paid. Most creators never read it." | Cut puffery, named the line, no emoji |
-| 2 | "It's not about the fee. It's about the usage rights." | "The fee is ₹40,000. The usage rights decide if that's fair. (Example)" | Killed negative parallelism, added a labelled number |
-| 3 | "Late payments can be frustrating, stressful, and damaging to your business." | "You posted on 3 Jan. The contract says net-60. That's March. Example." | Triad of adjectives became a scene with dates |
+| 2 | "It's not about the fee. It's about the usage rights." | "The fee is ₹40,000. The usage rights decide if that's fair." (caption: "Example numbers.") | Killed negative parallelism, added a number labelled in the caption |
+| 3 | "Late payments can be frustrating, stressful, and damaging to your business." | "You posted on 3 Jan. The contract says net-60. That's March." (caption: "Example dates.") | Triad of adjectives became a scene with dates |
 | 4 | "Experts agree that disclosing partnerships is essential for building trust." | "In the US, the FTC says 'ad' or 'sponsored' work. 'Sp' and 'collab' alone don't. In India, ASCI wants the label upfront, not behind 'more'." | Vague attribution became named regulators, two markets |
 | 5 | "Here's the thing: your rate card is holding you back." | "Your rate card has one price. Brands read that as the ceiling." | Cut drumroll, gave the reason |
 | 6 | "Whitelisting serves as a powerful tool for brands, allowing them to amplify reach seamlessly." | "Whitelisting means the brand runs ads from your handle. Your face, their budget, their targeting. Ask how long." | "Serves as" became "means", plain words, ends on an action |
@@ -117,7 +117,7 @@ grep -n -i -E "(it'?s|this is)n'?t (just |about )?[^.]{1,40}\. (it'?s|this is)|n
 | # | Question | 0 / 1 / 2 |
 |---|---|---|
 | 1 | Is there at least one proper noun or number per slide (clause, platform, date, ₹/$, regulator)? | |
-| 2 | Are all numbers sourced or labelled "Example"? | |
+| 2 | Are all numbers sourced, or labelled "Example" in the caption, never on the artwork? | |
 | 3 | Is there one clear opinion a reader could disagree with? | |
 | 4 | Read aloud: do sentence lengths vary (some under 5 words, some over 15)? | |
 | 5 | Are there 1 or fewer three-item lists? | |
@@ -125,7 +125,7 @@ grep -n -i -E "(it'?s|this is)n'?t (just |about )?[^.]{1,40}\. (it'?s|this is)|n
 | 7 | Does the first line skip the warm-up and start with the point? | |
 | 8 | Does it end on a tool or one CTA, not a summary? | |
 | 9 | Would a creator friend say this out loud in a voice note without cringing? | |
-| 10 | Is there one honest limit or label where it's true ("in testing", "not advice", "Example")? | |
+| 10 | Is there one honest limit or label where it's true ("in testing", "not advice", "Example")? Labels and disclaimers go in the caption, never on the artwork. | |
 | 11 | Smoothness check (9 Dec): name the smoothest, tidiest line and roughen it (or say why it stays). Fix one phrase; don't rewrite the post, and don't add exclamation marks or forced jokes to "sound human". | |
 | 12 | Source detail (9 Dec): is there one detail only we could know: a real creator question (`platforms/<p>/questions.md`), a real or labelled contract line, a PRD or build-log fact? Name where it came from in the checks note. | |
 

@@ -14,7 +14,7 @@ Clean, confident and readable: a calm neutral or ink base with one or two brand 
 - `graph-paper-editorial`
 - `red-white-explainer`
 
-Offer the brand's own house styles first, then these, then the rest of the catalogue (`python scripts/brand.py styles <brand>`).
+Offer the brand's own house styles first, then these, then the rest of the catalogue (`python <skill>/scripts/brand.py styles <brand>`).
 
 ## Post types
 

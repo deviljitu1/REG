@@ -6,12 +6,16 @@ and Output. brand.json is what REG checks every post against.
 """
 
 import argparse
+import codecs
 import copy
 import json
 import os
 from pathlib import Path
 import re
 from string import Template
+import sys
+
+from copy_lint import normalize_amount
 
 SKILL = Path(__file__).resolve().parents[1]
 TEMPLATES = SKILL / 'references/templates'
@@ -45,6 +49,32 @@ class BrandError(ValueError):
     """A brand profile is missing or invalid."""
 
 
+def utf8_output() -> None:
+    """Print UTF-8 even when Windows pipes stdout as cp1252 (how agents run scripts)."""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding='utf-8')
+        except (AttributeError, ValueError):
+            pass
+
+
+def read_json(path: Path):
+    """Read a JSON file saved as UTF-8 (with or without BOM) or UTF-16; errors name the file."""
+    path = Path(path)
+    raw = path.read_bytes()
+    try:
+        if raw.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)):
+            text = raw.decode('utf-16')
+        else:
+            text = raw.decode('utf-8-sig')
+    except UnicodeDecodeError:
+        raise BrandError(f'{path} is not saved as UTF-8 text: save it as UTF-8 and try again.') from None
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError as error:
+        raise BrandError(f'{path} is not valid JSON (line {error.lineno}): fix the file or rerun brand setup.') from None
+
+
 def slugify(name: str) -> str:
     """'Copper Kettle Cafe' -> 'copper-kettle-cafe'; keeps Unicode letters."""
     return re.sub(r'[\W_]+', '-', name.strip().lower()).strip('-')
@@ -60,11 +90,17 @@ def find_brands_dir(explicit: Path | None = None) -> Path:
     env = os.environ.get('REG_BRANDS_DIR')
     if env:
         return Path(env)
-    upper, lower = Path.cwd() / 'BRANDS', Path.cwd() / 'brands'
-    names = {p.name for p in Path.cwd().iterdir()} if Path.cwd().is_dir() else set()
-    if 'BRANDS' not in names and 'brands' in names:
-        return lower
-    return upper
+    here = Path.cwd()
+    for folder in (here, *here.parents):
+        try:
+            names = {p.name for p in folder.iterdir() if p.is_dir()}
+        except OSError:
+            continue
+        if 'BRANDS' in names:
+            return folder / 'BRANDS'
+        if 'brands' in names:
+            return folder / 'brands'
+    return here / 'BRANDS'
 
 
 def brand_dir(slug: str, brands_dir: Path) -> Path:
@@ -120,6 +156,9 @@ def validate_brand(data: dict, slug: str) -> dict:
         raise BrandError('name_on_art must be true or false.')
     for key in LIST_FIELDS:
         _check_list(brand, key)
+    for amount in brand['banned_amounts']:
+        if not normalize_amount(amount):
+            raise BrandError(f'banned_amounts entry {amount!r} needs a currency, e.g. ₹4,000 or $49.')
     pal = brand['palette']
     if pal['primary'] is not None:
         _check_hexes([pal['primary']], 'primary')
@@ -149,10 +188,10 @@ def _check_feed_theme(theme) -> None:
     if not isinstance(theme, dict):
         raise BrandError('feed_theme must be an object.')
     colours = theme.get('colours')
-    if colours not in FEED_ROLES or isinstance(colours, bool):
+    if not isinstance(colours, int) or isinstance(colours, bool) or colours not in FEED_ROLES:
         raise BrandError('feed_theme.colours must be 2, 3 or 4 (never more than 4).')
     patterns = {p['id']: p for p in json.loads(FEED_PATTERNS_PATH.read_text(encoding='utf-8'))['patterns']}
-    pattern = patterns.get(theme.get('pattern'))
+    pattern = patterns.get(theme['pattern']) if isinstance(theme.get('pattern'), str) else None
     if pattern is None:
         raise BrandError(f'feed_theme.pattern must be one of: {", ".join(patterns)}.')
     if pattern['min_colours'] > colours:
@@ -183,16 +222,24 @@ def ensure_layout(brand_folder: Path) -> list[Path]:
     return created
 
 
+def existing_brands(brands_dir: Path) -> list[str]:
+    brands_dir = Path(brands_dir)
+    if not brands_dir.is_dir():
+        return []
+    return sorted(p.name.lower() for p in brands_dir.iterdir() if (p / 'brand.json').is_file())
+
+
 def load_brand(slug: str, brands_dir: Path) -> dict:
+    slug = slug.strip().lower()
+    if not slug or slugify(slug) != slug:
+        raise BrandError(f'Brand id {slug!r} must be lowercase with dashes, e.g. "copper-kettle-cafe".')
     folder = brand_dir(slug, brands_dir)
     path = folder / 'brand.json'
     if not path.is_file():
-        raise BrandError(f'No brand profile at {path}. Run brand setup (references/brand-setup.md) first.')
-    try:
-        data = json.loads(path.read_text(encoding='utf-8-sig'))
-    except json.JSONDecodeError as error:
-        raise BrandError(f'{path} is not valid JSON (line {error.lineno}): fix brand.json or rerun brand setup.') from None
-    brand = validate_brand(data, slug)
+        known = existing_brands(brands_dir)
+        hint = f' Brands found: {", ".join(known)}.' if known else ''
+        raise BrandError(f'No brand profile at {path}.{hint} If this is a new brand, run brand setup (references/brand-setup.md) first.')
+    brand = validate_brand(read_json(path), slug)
     ensure_layout(folder)
     brand['_dir'] = folder
     return brand
@@ -306,7 +353,10 @@ def save_brand(data: dict, brands_dir: Path) -> list[Path]:
     slug = data.get('slug') or slugify(data.get('name', ''))
     data = apply_starter_rules(dict(data, slug=slug), load_industries())
     brand = validate_brand(data, slug)
-    folder = Path(brands_dir) / brand_folder_name(slug)
+    if Path(brands_dir).resolve().is_relative_to(SKILL.resolve()):
+        raise BrandError(f'{brands_dir} is inside the REG skill folder. Brands live in the workspace: '
+                         'run from the folder that holds BRANDS/, or pass --brands-dir.')
+    folder = brand_dir(slug, brands_dir)
     folder.mkdir(parents=True, exist_ok=True)
     ensure_layout(folder)
     written = []
@@ -328,10 +378,11 @@ def main():
     parser.add_argument('target', help='brand id (show, check, styles) or answers JSON file (save)')
     parser.add_argument('--brands-dir', type=Path)
     args = parser.parse_args()
+    utf8_output()
     brands_dir = find_brands_dir(args.brands_dir)
     try:
         if args.command == 'save':
-            raw = json.loads(Path(args.target).read_text(encoding='utf-8-sig'))
+            raw = read_json(Path(args.target))
             for path in save_brand(raw, brands_dir):
                 print(f'Wrote {path}')
             return

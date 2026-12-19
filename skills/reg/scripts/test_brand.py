@@ -151,5 +151,68 @@ class BrandTests(unittest.TestCase):
         self.assertTrue(any('stray.png' in line and 'Building/' in line for line in report), report)
 
 
+    def test_cli_output_is_utf8_when_captured(self):
+        import subprocess, sys
+        env = dict(os.environ, PYTHONIOENCODING='cp1252')
+        run = subprocess.run([sys.executable, str(Path(__file__).with_name('brand.py')), 'show', 'dealdock',
+                              '--brands-dir', str(REPO / 'BRANDS')], capture_output=True, env=env)
+        self.assertEqual(run.returncode, 0, run.stderr.decode('utf-8', 'replace'))
+        self.assertIn('₹4,000', run.stdout.decode('utf-8'))
+
+    def test_brands_dir_found_from_a_subfolder(self):
+        (self.tmp / 'BRANDS').mkdir()
+        nested = self.tmp / 'work' / 'deep'
+        nested.mkdir(parents=True)
+        cwd = os.getcwd()
+        try:
+            os.chdir(nested)
+            with patch.dict(os.environ, {}, clear=False):
+                os.environ.pop('REG_BRANDS_DIR', None)
+                self.assertEqual(find_brands_dir().resolve(), (self.tmp / 'BRANDS').resolve())
+        finally:
+            os.chdir(cwd)
+
+    def test_never_save_inside_the_skill(self):
+        from brand import SKILL
+        with self.assertRaisesRegex(BrandError, 'skill'):
+            save_brand(answers(), SKILL / 'BRANDS')
+        self.assertFalse((SKILL / 'BRANDS').exists())
+
+    def test_missing_brand_lists_existing_ones(self):
+        self.write_brand('COPPER-KETTLE-CAFE', answers())
+        with self.assertRaises(BrandError) as ctx:
+            load_brand('copper-kettle-caf', self.tmp)
+        self.assertIn('copper-kettle-cafe', str(ctx.exception))
+
+    def test_save_keeps_old_lowercase_folder(self):
+        self.write_brand('old-brand', answers(slug='old-brand'))
+        written = save_brand(answers(slug='old-brand'), self.tmp)
+        self.assertEqual(written[0].parent.name, 'old-brand')
+
+    def test_capital_id_and_bad_ids(self):
+        self.assertEqual(load_brand('COPPER-KETTLE-CAFE', EXAMPLES)['slug'], 'copper-kettle-cafe')
+        with self.assertRaisesRegex(BrandError, 'lowercase'):
+            load_brand('../x', self.tmp)
+
+    def test_amounts_need_a_currency(self):
+        with self.assertRaisesRegex(BrandError, 'banned_amounts'):
+            validate_brand(answers(banned_amounts=['4000']), 'copper-kettle-cafe')
+
+    def test_feed_theme_wrong_types_name_the_field(self):
+        theme = {'colours': 3, 'pattern': 'soft-rotation', 'roles': {'L': '#F3EBDD', 'D': '#3B2A20', 'A': '#C2673F'}}
+        for change in ({'colours': [3]}, {'pattern': ['x']}, {'roles': ['L']}):
+            with self.subTest(change=change):
+                with self.assertRaisesRegex(BrandError, 'feed_theme'):
+                    validate_brand(answers(feed_theme=dict(theme, **change)), 'copper-kettle-cafe')
+
+    def test_utf16_brand_file_loads(self):
+        folder = self.tmp / 'COPPER-KETTLE-CAFE'
+        folder.mkdir()
+        (folder / 'brand.json').write_text(json.dumps(answers()), encoding='utf-16')
+        self.assertEqual(load_brand('copper-kettle-cafe', self.tmp)['name'], 'Copper Kettle Cafe')
+        (folder / 'brand.json').write_bytes(b'\xff\xfe\x00\xd8')
+        with self.assertRaisesRegex(BrandError, 'brand.json'):
+            load_brand('copper-kettle-cafe', self.tmp)
+
 if __name__ == '__main__':
     unittest.main()

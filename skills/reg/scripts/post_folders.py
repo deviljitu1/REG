@@ -15,7 +15,7 @@ from pathlib import Path
 import re
 import shutil
 
-from brand import BrandError, find_brands_dir, load_brand, slugify
+from brand import BrandError, find_brands_dir, load_brand, slugify, utf8_output
 from feed_theme import append_log
 
 SLIDE = re.compile(r'^slide-(\d{2})(?:-v(\d+))?\.png$', re.IGNORECASE)
@@ -44,6 +44,12 @@ def approve_post(brand: dict, post_name: str) -> Path:
         raise ValueError(f'No post folder at {source}.')
     if target.exists():
         raise ValueError(f'{target} already exists: approved posts are never overwritten.')
+    plan = {}
+    if (source / 'plan.json').is_file():
+        try:
+            plan = json.loads((source / 'plan.json').read_text(encoding='utf-8-sig'))
+        except (json.JSONDecodeError, UnicodeDecodeError) as error:
+            raise ValueError(f'{source / "plan.json"} cannot be read ({error}); fix or re-make the plan first.') from None
     newest: dict[str, tuple[int, Path]] = {}
     for path in source.iterdir():
         match = SLIDE.match(path.name)
@@ -58,9 +64,6 @@ def approve_post(brand: dict, post_name: str) -> Path:
         shutil.copy2(path, target / f'slide-{number}.png')
     if (source / 'caption.txt').is_file():
         shutil.copy2(source / 'caption.txt', target / 'caption.txt')
-    plan = {}
-    if (source / 'plan.json').is_file():
-        plan = json.loads((source / 'plan.json').read_text(encoding='utf-8-sig'))
     append_log(brand, {
         'post': post_name,
         'approved_on': date.today().isoformat(),
@@ -78,6 +81,7 @@ def main():
     parser.add_argument('name', help='post title (new) or post folder name (approve)')
     parser.add_argument('--brands-dir', type=Path)
     args = parser.parse_args()
+    utf8_output()
     try:
         brand = load_brand(args.brand, find_brands_dir(args.brands_dir))
         path = new_post(brand, args.name) if args.command == 'new' else approve_post(brand, args.name)

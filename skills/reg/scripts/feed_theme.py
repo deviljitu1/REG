@@ -22,12 +22,15 @@ def _luminance(hex_colour: str) -> float:
     return 0.2126 * r + 0.7152 * g + 0.0722 * b
 
 
-def palette_roles(brand: dict) -> dict:
-    """Theme hexes by role: feed_theme.roles when set, else guessed from the brand palette."""
+def palette_roles(brand: dict, colours: int | None = None) -> dict:
+    """Theme hexes by role: feed_theme.roles when set, else guessed from the brand palette.
+
+    colours (2-4) picks how many roles to guess before a theme is saved; default 3.
+    """
     theme = brand.get('feed_theme') or {}
-    if theme.get('roles'):
+    if theme.get('roles') and colours in (None, theme.get('colours')):
         return dict(theme['roles'])
-    colours = theme.get('colours', 3)
+    colours = colours or theme.get('colours', 3)
     palette = brand.get('palette', {})
     avoid = {c.upper() for c in palette.get('avoid_full_canvas', [])}
     preview = load_patterns()['preview_palette']
@@ -112,13 +115,14 @@ def next_role(brand: dict, log: list[dict]) -> str | None:
 
 def main():
     import argparse
-    from brand import BrandError, find_brands_dir, load_brand
+    from brand import BrandError, find_brands_dir, load_brand, utf8_output
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('command', choices=('next', 'log', 'roles'))
     parser.add_argument('brand')
     parser.add_argument('--brands-dir', type=Path)
     args = parser.parse_args()
+    utf8_output()
     try:
         brand = load_brand(args.brand, find_brands_dir(args.brands_dir))
     except BrandError as error:

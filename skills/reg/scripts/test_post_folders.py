@@ -56,5 +56,13 @@ class PostFolderTests(unittest.TestCase):
             approve_post(self.brand, '../escape')
 
 
+    def test_broken_plan_approves_nothing(self):
+        post = new_post(self.brand, 'Broken plan')
+        (post / 'slide-01-v1.png').write_bytes(b'one')
+        (post / 'plan.json').write_text('{broken', encoding='utf-8')
+        with self.assertRaisesRegex(ValueError, 'plan.json'):
+            approve_post(self.brand, 'broken-plan')
+        self.assertFalse((self.brand['_dir'] / 'Output/broken-plan').exists())
+
 if __name__ == '__main__':
     unittest.main()

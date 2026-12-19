@@ -11,8 +11,8 @@ import json
 from pathlib import Path
 import re
 
-from brand import find_brands_dir, load_brand, stale_notes
-from copy_lint import lint_copy, lint_slide
+from brand import BrandError, find_brands_dir, load_brand, read_json, stale_notes, utf8_output
+from copy_lint import lint_copy, lint_slide, normalize_amount
 from feed_preview import load_patterns
 from feed_theme import COLOUR_ROLES, next_role, read_log
 
@@ -107,7 +107,13 @@ def load_catalogue(brand: dict | None) -> list[dict]:
         return styles
     shared_ids = {s['id'] for s in styles}
     merged = list(styles)
-    for entry in json.loads(path.read_text(encoding='utf-8-sig')).get('styles', []):
+    data = read_json(path)
+    entries = data.get('styles', []) if isinstance(data, dict) else None
+    if not isinstance(entries, list):
+        raise ValueError(f'{path} must hold {{"styles": [...]}}.')
+    for entry in entries:
+        if not isinstance(entry, dict) or not isinstance(entry.get('id'), str) or not isinstance(entry.get('reference_file'), str):
+            raise ValueError(f'Every style in {path} needs an id and a reference_file.')
         if entry['id'] in shared_ids:
             raise ValueError(f'Brand style id "{entry["id"]}" clashes with a shared REG style; rename it in Brand/styles.json.')
         entry = dict(entry, catalogue='brand')
@@ -391,6 +397,9 @@ def prepare(brief: dict, base_dir: Path | None = None, brands_dir: Path | None =
     amounts = brief.get('owner_supplied_amounts', [])
     if not isinstance(amounts, list) or any(not isinstance(a, str) for a in amounts):
         raise ValueError('owner_supplied_amounts must be a list of text amounts.')
+    for amount in amounts:
+        if not normalize_amount(amount):
+            raise ValueError(f'owner_supplied_amounts entry {amount!r} needs a currency, e.g. ₹180 or $12.')
 
     taste_mode = brief.get('taste_mode', 'reg-default')
     if taste_mode not in VALID_TASTE_MODES:
@@ -531,10 +540,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('brief', type=Path)
     parser.add_argument('--out', required=True, type=Path)
-    parser.add_argument('--brands-dir', type=Path, help='Folder holding BRANDS/<SLUG>/ (default: REG_BRANDS_DIR or ./BRANDS)')
+    parser.add_argument('--brands-dir', type=Path, help='The BRANDS folder (default: REG_BRANDS_DIR, else the nearest BRANDS/ in this folder or a parent)')
     args = parser.parse_args()
+    utf8_output()
     try:
-        raw_brief = json.loads(args.brief.read_text(encoding='utf-8-sig'))
+        raw_brief = read_json(args.brief)
         plan = prepare(raw_brief, base_dir=args.brief.resolve().parent, brands_dir=args.brands_dir)
     except (ValueError, TypeError) as error:
         parser.error(str(error))
