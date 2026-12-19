@@ -1,68 +1,84 @@
 ---
 name: reg
-description: "Create original DealDock content and 4:5 posts or carousels. Ask for the design route before artwork: bundled REG style, explicitly requested original design, or owner-provided reference."
+description: "Make on-brand single-image posts and 4:5 carousels for any business. Sets up a brand profile on first use, fact-checks copy, then generates artwork in a chosen design route."
 ---
 
-# REG — DealDock Content & Visual Design Skill
+# REG: on-brand posts and carousels for any business
 
-Create **DealDock-only** social content and **4:5 (`1080x1350`)** visual artwork using the owner's selected design route: a saved REG style with its bundled image, an explicitly authorized original design, or a newly supplied reference registered before use. All copy, claims, hooks, and visuals must obey DealDock's live pilot truth, voice, and anti-AI-slop standards.
+REG makes **single-image posts and carousels** (default **4:5, `1080x1350`**) for any business. Every post follows that brand's profile (`BRANDS/<SLUG>/brand.json`): its facts, claims rules, palette, art rules and Instagram feed theme. Artwork comes only from the built-in image generator, in a design route the owner chooses.
 
-## Design choice and source rule (latest owner update)
+## 1. Brand gate (every request)
 
-**Before creating artwork, follow [design-choice.md](references/design-choice.md): ask once with reply buttons and free-text input whether to use saved REG, create an original design, or use a reference the owner will provide. Wait for their answer unless the current request already clearly chooses a route.** This applies to single posts and carousels. Content-only drafting does not need a design reference.
+1. Find the brand folder: `--brands-dir`, else the `REG_BRANDS_DIR` environment variable, else `./BRANDS` in the current folder.
+2. Load the brand: `python scripts/brand.py show <brand>`. The brand id is lowercase with dashes (`copper-kettle-cafe`); its folder is the id in capitals (`BRANDS/COPPER-KETTLE-CAFE/`).
+3. **No profile yet, or the owner says "update brand":** run [brand setup](references/brand-setup.md) before any content. Never invent brand rules; setup saves only through `brand.py save`.
+4. Run `python scripts/brand.py check <brand>` and tell the owner what it reports (stray files, empty fields, facts still to confirm). When a plan reports `brand_notes_warnings`, offer to fold the newer notes into `brand.json` ("update brand") before making the post.
 
-Saved REG remains the recommended route: inspect and attach the actual registered image under `assets/design-references/`, including `carousel/`. The images are bundled in Git; check the files before claiming they are unavailable. An original design is allowed only after the owner explicitly chooses it for this creative, recorded as `original_design_requested: true`; never use it as an automatic fallback. Do not independently browse for or import outside templates. If a specific reference is missing, check bundled and legacy locations and offer the design choices, rather than demanding a template re-upload. Never claim a reference match without the image. This update supersedes the older blanket prohibition on explicitly requested original designs.
+## 2. Where files go
 
-**Content determines the picture.** A reference supplies typography, layout, medium, texture, and visual hierarchy. Before generating, write a specific `image_description` for the actual point of this post or slide. Choose a new subject, object, or scene that makes that point visible. Treat people, poses, furniture, props, and actions in a style reference as examples of composition, not subjects to reproduce. Do not retain a reference subject just because its silhouette fits the layout. If the concept needs no meaningful image, choose a suitable type-led style. The editorial-cutout reference's seated person, chair, and red book must not reappear by default in an inbox post; use a content-relevant inbox or deal visual in that cutout treatment. Apply this rule to all design routes and every carousel slide.
+```
+BRANDS/<SLUG>/          brand folders are always in CAPITALS
+  brand.json            the profile REG checks every post against
+  CLIENT.md             one-page summary the owner confirmed
+  Brand/                logo, fonts, styles.json, style-library/, feed/ (feed images, previews/)
+  Strategy/             audience, brand-voice, offer-and-claims, rejected-and-preferences (+ other notes)
+  Research/             setup research and fact-check notes with sources
+  Building/<post>/      brief.json, plan.json, slide-01-v1.png, slide-01-v2.png ..., caption.txt, review.md
+  Output/<post>/        approved slide-01.png ... and caption.txt only; feed-log.json
+```
 
-## DealDock-Only Context (Read Before Any Copy)
+- Start every post with `python scripts/post_folders.py new <brand> "<post title>"` (no dates in names; repeats get `-2`).
+- Copy to `Output/` only with `python scripts/post_folders.py approve <brand> <post>` and only after the owner says the post is approved. Never approve on the owner's behalf.
+- Never save brand files, research or posts anywhere else. Before finishing, run `brand.py check <brand>` and fix or report what it lists. It reports stray files; it never moves them.
 
-Start with the [current DealDock card](references/dealdock/current-card.md). For feature or pilot claims, consult [offer and claims](references/dealdock/offer-and-claims.md). For factual creator advice, open the relevant research and keep its provenance with the caption. For a carousel, load [carousel guidance](references/carousel-design.md). Consult the full voice and preference files when the brief raises a tone question.
+## 3. Universal rules (every brand)
 
-When the owner requests content first, record the approved headline, body, slide purpose and caption together in a versioned brief. Generate from that version. Return substantive copy changes for approval. Compare the exported slides in order with the brief at phone size, including every word, clipping, subject relevance and the selected panel where applicable. Use the export checker and record the visual review before marking a set ready.
+- **Formats:** single-image posts and carousels only. Default 4:5 (`1080x1350`), or the brand's `default_canvas`; another size only on an explicit request (`custom_size_requested: true`).
+- **Carousel length:** **4-5 slides total**, including cover and close. More than five only on an explicit request (`more_slides_requested: true`), also for content-only drafts (`prepare_plan.validate_slide_count`). Honour an explicit shorter count.
+- **Copy quality:** pass [quality rules](references/quality-rules.md): no AI-cliche words, no em dash, arrows or emoji bullets, no "It is not X. It is Y." pattern. `scripts/copy_lint.py` enforces these plus the brand's own `never_claim`, `banned_words`, amounts and name rules.
+- **Truth:** claims about the brand must be a confirmed fact in `brand.json` or given by the owner in this request. Outside facts go through [fact-check](references/fact-check.md). Prices follow `prices_policy`; owner-given amounts go in the brief's `owner_supplied_amounts`.
+- **Off the artwork:** no disclaimers, source names, citations, URLs or credits on any image or slide. They go in the caption or research notes.
+- **Brand on artwork:** follow `name_on_art`, `art_bans`, `palette.avoid_full_canvas` and `palette.never_use`. Brand colours are restrained accents or tints, not a flood. Never ask the generator to draw a logo.
+- **Content picks the picture:** write a specific `image_description` for each post or slide's actual point. A reference supplies type, layout, medium and texture, never its people, props or subjects. Every carousel slide gets a distinct, relevant visual.
 
-### Non-Negotiable DealDock Rules
+## 4. Copy and fact-check
 
-- **Design-route choice (latest owner update, 14 Dec 2026):** Ask using the buttons/free-text workflow in `design-choice.md` before artwork unless the owner has already clearly selected the route. Saved-style generation requires a registered style and actual bundled image. A new owner reference must be inspected and registered. Independently invented design is allowed only on the owner's explicit original-design choice for this creative; it is not an automatic fallback or a new saved favourite. No independent outside-template imports. This updates the earlier absolute REG-only rule and does not add a motion-rendering capability.
-- **Carousel length (owner update, 14 Dec 2026):** Default to **4–5 slides total**, including the cover and close. Use four when the content fits; five when needed. Generate more than five slides or slide-content sections only when the user explicitly requests more, recorded as `more_slides_requested: true`. This applies at the content-only stage too. Do not expand automatically because a topic is complex or a reference contains more panels. Honor an explicit shorter request.
-- **What DealDock is:** A revenue recovery inbox for Instagram-first & email commerce creators (IN + US). Sorts DMs/emails by estimated monetary value, separates spam, routes uncertain items to Review, drafts replies in the creator's voice, requires human approval before every send, and logs confirmed deals in a Revenue Ledger.
-- **Live pilot claims only:** Claim only Instagram DMs + email (`"Instagram, email and more"`). **Never claim or show** invoices, payment reminders, follow-up nudges, or scam warnings as live yet; **never claim** `"scam detection"` (say `"pause and check"`), `"coming soon"`, self-serve signup, open US signup, or auto-send/autopilot.
-- **No prices in content:** Never print ₹4,000 / \$49 / \$99 / \$179 in posts or captions. Use `"Comment PILOT"` or a free template CTA.
-- **Content mix:** ~90% high-trust creator education (`craft-tools-psychology`, `fast-news`, `money-brand-deals`), ~10% `dealdock-build`. Cap DM/inbox-only topics at 1 in 12 ideas. Always pass `anti-ai-slop.md` (zero em-dashes, arrows, emoji bullets, `"unlock"`, `"game-changer"`, `"delve"`, etc.).
-- **Subtle brand palette (owner update, 14 Dec 2026):** Use DealDock orange `#FF7A1A` as a restrained accent or pale peach tint across product and educational posts, blended with neutrals and the chosen design language. Keep the brand connection without flooding the artwork with saturated orange or applying a heavy warm cast. Other colors may lead when they suit the design: blue, green, plum, red and other coordinated palettes are allowed. Brand orange is optional, not mandatory on every slide. Preserve a recognizable overall tone and series consistency; do not force a fixed color percentage. Never use yellow `#F9D84A`. This supersedes the older product-only orange rule.
-- **Disclosures and sources off artwork (owner update, 14 Dec 2026):** Never print "Not legal advice", "Not tax advice", other legal/financial disclaimers, source names, citations, reference names, source URLs, "from ..." credits, attribution footers, or research credits on any image or carousel slide. Put any required disclaimer in the caption. Keep verified sources and reference provenance in captions or research notes as appropriate. A regulator/platform can still be named when it is the actual subject, not an attribution footer.
-- **Unbranded & faceless:** Omit `DealDock` wordmarks, advertiser logos, handles, watermarks, floating `Example` labels, founder faces, hands, and the Manta Scout character from artwork. Disclose `"Example"` or `"AI-generated scene"` in captions/source notes when applicable.
+Draft from the brand's `Strategy/` notes and confirmed facts. When the owner wants content first, record the approved headline, body, slide purpose and caption in a versioned brief in `Building/<post>/`, and return substantive copy changes for approval. Run [fact-check](references/fact-check.md) on every factual claim and keep its pass/fail list in `Building/<post>/review.md`.
 
-## Visual Routes
+## 5. Design route (before artwork)
 
-- **Mode A — Generate with REG:** Choose an existing [catalogue](references/styles.json) entry, read its recipe/full spec, inspect its actual reference, and attach it to ImageGen. Read [original recipes](references/style-recipes.md) or [added owner recipes](references/owner-design-recipes.md). The catalogue contains single-image references and coordinated layout boards; a board is not a verified swipe sequence.
-- **Mode B — Add a New Owner Reference:** Inspect and measure the supplied reference, complete its clean-room spec, and catalogue it first. Then generate through Mode A using its registered `style_id`. Never bypass the library with an uncatalogued spec or a prompt-only fresh style.
+Follow [design choice](references/design-choice.md): ask once, with reply buttons and free text, whether to use a saved style, create an original design, or use a reference the owner will provide. Wait unless the request already chose. Order the saved-style options with `python scripts/brand.py styles <brand>`: the brand's house styles, then its [industry guide](references/industries/industries.json) shortlist, then the rest.
 
-- **Mode C — Explicit Original Design:** Only after the owner selects this route, define `original_design` and set `original_design_requested: true`. Use the same planner, DealDock checks and built-in ImageGen without a fabricated reference. Preserve the chosen direction through carousel slides and revisions.
+- **Saved style (Mode A):** pick a `style_id` from the [shared catalogue](references/styles.json) or the brand's `Brand/styles.json`. Read its recipe ([style recipes](references/style-recipes.md), [owner recipes](references/owner-design-recipes.md), `references/style-specs/`), inspect the actual image and attach it. A layout board is not a verified swipe sequence.
+- **New owner reference (Mode B):** inspect and measure it (`scripts/analyze_reference.py <image> --scaffold <spec.json> --id <id> --name "<Name>"`), complete every `TODO:` with observed evidence and a `do_not_copy` list, then register it: for one brand `scripts/catalogue_style.py <spec.json> --brand <brand>` (image in `Brand/style-library/`); for all brands, without `--brand`. Then use it as Mode A. See the [reverse-engineering protocol](references/reverse-engineering-protocol.md).
+- **Original design (Mode C):** only after the owner explicitly chooses it for this creative: set `original_design` and `original_design_requested: true`. Never an automatic fallback, never with a pretend reference.
 
-## Core Workflow (Content + REA-for-Images)
+Do not browse for or import outside templates. Check bundled files (`assets/design-references/`, see the [gallery](assets/design-references/GALLERY.md)) before saying a reference is missing.
 
-1. **Brief & Topic Validation:** Apply the design-choice gate before artwork; honor a route already chosen. Confirm DealDock pillar, target market (India/US/both), approved copy (checked against `anti-ai-slop.md` and `offer-and-claims.md`), carousel length (4–5 total by default), and visual mode (`style_id` for Mode A, target image path for Mode B, or explicitly authorized `original_design` for Mode C). **Always default to 4:5 (`1080x1350`)**—only change aspect ratio if explicitly requested (`custom_size_requested: true`). For carousels, use `carousel-design.md` for the selected design system and content-driven slide roles, and `viral-human-playbook.md` for dated editorial research. A type-only slide can have its own distinct typographic visual.
-2. **Scout & Evidence Deconstruction (reference routes):** For Mode C, write the original direction without claiming image-derived evidence; skip reference analysis. For Modes A/B, run read-only `scripts/analyze_reference.py <image>` on the chosen reference image and inspect it visually.
-   - For Mode A, read its recipe in [style recipes](references/style-recipes.md).
-   - For Mode B, run `scripts/analyze_reference.py <image> --scaffold <style-spec.json> --id <id> --name "<Name>"`, complete all `TODO:` fields with observed hierarchy, typography anatomy, medium/texture, layout anchors, and an explicit `do_not_copy` clean-room list. For multi-panel boards, isolate one panel only.
-3. **Prepare & Lint Prompts:** Resolve scripts relative to this skill directory (`scripts/`). For every image or slide, write `image_description` from its approved message and state why the chosen subject illustrates that message. Name the reference's subjects and props that must be excluded in the prompt. Run `scripts/prepare_plan.py <brief.json> --out <prompts.json>`. The planner checks copy, explicit attribution labels, full-canvas saturated orange/yellow, ratio and repeated image descriptions. Review the final ImageGen prompt to ensure the content-specific image description remains prominent and the reference is described as a style guide only. Also inspect all actual artwork: a linter cannot prove subject relevance, subtle color balance, or detect every bare source name.
-4. **Generate via Built-in ImageGen:** Invoke the **built-in ImageGen tool** with the prepared prompt and actual references listed by the plan (plus approved cover once selected). An explicitly authorized original design has no style-reference attachment. If no ImageGen tool is active in the session, output the validated prompt plan and stop—**never** substitute HTML/CSS/SVG/canvas/Pillow artwork or paid APIs.
-5. **Cover Options vs. Full Build:** For new cover choices, generate 4 cover alternatives within the chosen route + 1 numbered preview board. For the saved route, use suitable registered styles and attach each actual image. For an explicitly authorized original route, use the recorded direction without pretending to match a reference. An owner pick or explicit full-build request proceeds without re-asking. Keep option numbers off final images. Earlier unselected generated previews are not approved saved references.
-6. **Verify & Visual Diff Loop:** For reference routes, run `scripts/analyze_reference.py <reference> --compare <generated>` and inspect every raster against [visual checks](references/visual-checks.md). A board-wide comparison does not verify a chosen panel or target slide ratio. Confirm that the main visual illustrates the approved point and does not repeat the reference's person, pose, furniture, or props by accident. Verify exact copy, zero clean-room leakage, native dimensions, and DealDock compliance. If the subject is irrelevant or copied from the reference, revise it via ImageGen before delivery while preserving the intended style and prior versions.
-7. **Catalogue & Archive:** To save a reverse-engineered style permanently, run `scripts/catalogue_style.py <style-spec.json>`. Archive `design-brief.json`, any `style-spec.json`, prompts, references, versions, and `quality-review.md`. Never approve or publish on the owner's behalf.
+## 6. Feed theme (Instagram)
 
-## Supporting Resources
+Setup lets the owner choose a feed theme: 2, 3 or 4 colours (never more) and one pattern from [feed patterns](references/feed-patterns.json), shown as `Brand/feed/previews/all-patterns.svg` in the brand's own colours (`python scripts/feed_preview.py --brand <brand>`). Soft rotation is the default. It is saved as `feed_theme` in `brand.json`.
 
-- [DealDock knowledge pack](references/dealdock/README.md): brand, claims truth, voice, audience, anti-AI-slop, carousel playbook, and Obsidian research (`obsidian/`) + app specs (`product/`).
-- [Reverse-engineering protocol](references/reverse-engineering-protocol.md), [Style spec schema](references/style-spec-schema.json), [Brief schema](references/brief-schema.json).
-- [Style catalogue](references/styles.json), [Style recipes](references/style-recipes.md), [Typography](references/typography.md), [Visual checks](references/visual-checks.md), [Sources](references/sources.json), [Architecture study](references/architecture-study.md).
-- [Carousel design](references/carousel-design.md), [Added owner recipes](references/owner-design-recipes.md), [Reference rename index](references/design-reference-index.json), and full measured specs under `references/style-specs/`.
-- `scripts/analyze_reference.py`, `scripts/prepare_plan.py`, `scripts/dealdock_lint.py`, `scripts/catalogue_style.py`.
-- `references/examples/`: [Mode A brief example](references/examples/house-brief.example.json), [Mode B spec example](references/examples/reverse-engineered-spec.example.json).
+For every post of a brand with a feed theme: run `python scripts/feed_theme.py next <brand>` and use that role for the cover. Set the brief's `feed_role`; a colour role (L, D, A, S) means the cover background is that role's hex. Use `feed_override: true` only when the owner chooses to break the pattern. Approving a post adds it to `Output/feed-log.json`.
 
-The bundled visual gallery is [assets/design-references/GALLERY.md](assets/design-references/GALLERY.md). All 22 registered originals ship with the skill. The design-choice rule above takes precedence over older design-selection notes. For original designs, verify the raster against the recorded direction and visual checks; do not run a fictional reference comparison.
+## 7. Single posts and carousels
 
-## Owner-selected carousel styles
+- **Single post:** one slide in the brief. For a new cover, offer 4 cover options in the chosen route plus one numbered preview board; keep option numbers off final images.
+- **Carousel:** use [carousel design](references/carousel-design.md) for slide roles, sequence, selected board panels and ordered review. Brief `format: "carousel"`, ordered `slides` with `role`/`reference_panel` where useful, `series_notes` for the constants, and `approved_cover_path` once the cover is picked so later slides keep its type, spacing and palette. Keep one design system through the carousel and its revisions; do not ask the route again during revisions.
 
-The `minimal-creator-editorial` catalogue style preserves the approved cream, black type and restrained orange accent carousel. Choose images for the new content and avoid unnecessary decorative elements. See `references/carousel-design.md` for this style and the intake notes for the owner's torn-paper reference.
+## 8. Workflow
+
+1. **Brand gate and post folder** (sections 1-2). Confirm topic, market, approved copy, slide count and design route.
+2. **Reference evidence (Modes A and B):** run read-only `scripts/analyze_reference.py <image>` and inspect the image. Mode C writes its direction without claiming image evidence.
+3. **Plan:** write `Building/<post>/brief.json` with `brand`, then `python scripts/prepare_plan.py Building/<post>/brief.json --out Building/<post>/plan.json`. It checks copy, claims, amounts, name, colours, ratio, slide count, repeated images and the feed role, and writes the prompts. Read the prompts: the content-specific image must stay prominent and the reference stays a style guide. A linter cannot prove subject relevance or colour balance.
+4. **Generate:** use the built-in image generator with the planned prompt and the plan's reference images (plus the approved cover). Save each version as `slide-01-v1.png`, `slide-01-v2.png` ... in `Building/<post>/`. If no image generator is available (for example in Claude Code), deliver the validated prompt plan and stop. **Never** draw artwork with HTML, CSS, SVG, canvas, Pillow or paid APIs.
+5. **Verify:** for reference routes, `scripts/analyze_reference.py <reference> --compare <generated>`; check every image with [visual checks](references/visual-checks.md) at phone size: exact copy, no clipping, relevant subject, no copied reference subjects, dimensions, brand rules. Run `scripts/check_export.py <plan.json> <folder>` on the final files. Revise through the image generator and keep earlier versions.
+6. **Approve:** show the owner the final set. Only on their approval run `post_folders.py approve`. Then `brand.py check <brand>`.
+
+## 9. Resources
+
+- Brand: [brand setup](references/brand-setup.md), [brand profile schema](references/brand-profile-schema.json), [industry guides](references/industries/industries.json) ([saas](references/industries/saas.md), [cafe](references/industries/cafe.md), [gym](references/industries/gym.md)), note templates in `references/templates/`.
+- Copy: [quality rules](references/quality-rules.md), [fact-check](references/fact-check.md).
+- Design: [design choice](references/design-choice.md), [style catalogue](references/styles.json), [style recipes](references/style-recipes.md), [owner recipes](references/owner-design-recipes.md), [typography](references/typography.md), [visual checks](references/visual-checks.md), [carousel design](references/carousel-design.md), [feed patterns](references/feed-patterns.json), [reverse-engineering protocol](references/reverse-engineering-protocol.md), [style spec schema](references/style-spec-schema.json), [brief schema](references/brief-schema.json), [sources](references/sources.json), [reference index](references/design-reference-index.json).
+- Scripts (`scripts/`): `brand.py`, `post_folders.py`, `prepare_plan.py`, `copy_lint.py`, `feed_theme.py`, `feed_preview.py`, `analyze_reference.py`, `catalogue_style.py`, `check_export.py`.
+- Examples: [saved-style brief](references/examples/house-brief.example.json), [reverse-engineered spec](references/examples/reverse-engineered-spec.example.json).

@@ -1,7 +1,7 @@
 [project]
 name = "reg"
 version = "0.1.0"
-description = "REG (Reverse Engineer Graphics) — reference-led social artwork and visual reverse-engineering skill."
+description = "REG: on-brand single-image posts and 4:5 carousels for any business, with brand profiles, copy checks, feed themes and reference-led design."
 requires-python = ">=3.11"
 dependencies = [
   "pillow>=10.0.0",

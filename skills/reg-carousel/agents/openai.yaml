@@ -1,4 +1,0 @@
-interface:
-  display_name: "REG Carousel"
-  short_description: "DealDock carousel design from your visual references"
-  default_prompt: "Use $reg-carousel for a 4–5-slide DealDock carousel. Before artwork, offer design-route buttons with free text: saved REG, an explicitly chosen original design, or an owner reference. Keep one coordinated design system."

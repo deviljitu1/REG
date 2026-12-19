@@ -31,7 +31,7 @@ if __name__ == '__main__':
     parser.add_argument('plan', type=Path)
     parser.add_argument('folder', type=Path)
     args = parser.parse_args()
-    issues = check(json.loads(args.plan.read_text()), args.folder)
+    issues = check(json.loads(args.plan.read_text(encoding='utf-8-sig')), args.folder)
     if issues:
         raise SystemExit('Preview only\n' + '\n'.join(issues))
     print('File checks passed. Inspect each slide against the approved copy and visual brief.')

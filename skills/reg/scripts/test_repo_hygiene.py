@@ -1,6 +1,9 @@
 import json
 from pathlib import Path
 import re
+import subprocess
+import sys
+import tempfile
 import unittest
 
 from brand import load_brand
@@ -8,7 +11,7 @@ from check_export import check
 from prepare_plan import REPO, SKILL, prepare
 
 BINARY = {'.png', '.jpg', '.jpeg', '.heic', '.webp', '.gif', '.pyc'}
-PENDING_REWRITE = {'SKILL.md', 'agents/openai.yaml'}
+LINK = re.compile(r'\]\(([^)\s]+)\)')
 BRAND_DATA = re.compile(r'dealdock|deal dock|#FF7A1A|#F2D5C3|manta', re.IGNORECASE)
 
 
@@ -18,9 +21,8 @@ class RepoHygieneTests(unittest.TestCase):
         for path in SKILL.rglob('*'):
             if not path.is_file() or path.suffix.lower() in BINARY or '__pycache__' in path.parts:
                 continue
-            # Tests use the repo's DealDock brand as a fixture; SKILL.md and the
-            # agent file are rewritten for any brand in the next task.
-            if path.name.startswith('test_') or path.relative_to(SKILL).as_posix() in PENDING_REWRITE:
+            # Tests use the repo's DealDock brand as a fixture.
+            if path.name.startswith('test_'):
                 continue
             for n, line in enumerate(path.read_text(encoding='utf-8', errors='ignore').splitlines(), 1):
                 if BRAND_DATA.search(line):
@@ -40,6 +42,12 @@ class RepoHygieneTests(unittest.TestCase):
         self.assertEqual(brief['brand'], 'dealdock')
         plan = prepare(brief, base_dir=folder, brands_dir=REPO / 'BRANDS')
         self.assertEqual(check(plan, folder), [])
+        with tempfile.TemporaryDirectory() as tmp:
+            plan_path = Path(tmp) / 'plan.json'
+            plan_path.write_text(json.dumps(plan, ensure_ascii=False) + '\n', encoding='utf-8')
+            run = subprocess.run([sys.executable, str(SKILL / 'scripts/check_export.py'), str(plan_path), str(folder)],
+                                 capture_output=True, text=True, encoding='utf-8')
+            self.assertEqual(run.returncode, 0, run.stderr)
 
     def test_dealdock_brand_valid(self):
         brand = load_brand('dealdock', REPO / 'BRANDS')
@@ -48,6 +56,29 @@ class RepoHygieneTests(unittest.TestCase):
         self.assertTrue(all(f['confirmed'] for f in brand['facts']))
         for name in ('Strategy/offer-and-claims.md', 'Strategy/audience.md', 'CLIENT.md'):
             self.assertTrue((brand['_dir'] / name).is_file(), name)
+
+    def test_markdown_links_resolve(self):
+        # BRANDS/DEALDOCK/Research/ holds verbatim copies of the app's own docs, whose
+        # links point into the app repository; they are archival and not checked.
+        dealdock = [p for p in (REPO / 'BRANDS/DEALDOCK').rglob('*.md') if 'Research' not in p.parts]
+        files = [REPO / 'README.md', REPO / 'CONTEXT.md', *SKILL.rglob('*.md'), *dealdock]
+        broken = []
+        for path in files:
+            for target in LINK.findall(path.read_text(encoding='utf-8')):
+                if re.match(r'[a-z]+:', target) or target.startswith('#'):
+                    continue
+                target = target.split('#')[0]
+                if target and not (path.parent / target).exists():
+                    broken.append(f'{path.relative_to(REPO)} -> {target}')
+        self.assertEqual(broken, [], '\n'.join(broken))
+
+    def test_skill_frontmatter(self):
+        text = (SKILL / 'SKILL.md').read_text(encoding='utf-8')
+        self.assertTrue(text.startswith('---\nname: reg\ndescription: '), text[:80])
+        self.assertIn('for any business', text.split('---')[1])
+
+    def test_reg_carousel_removed(self):
+        self.assertFalse((REPO / 'skills/reg-carousel').exists())
 
 
 if __name__ == '__main__':
