@@ -3,6 +3,7 @@
   "title": "REG artwork brief (saved reference, owner reference, or explicitly chosen original design)",
   "type": "object",
   "required": [
+    "brand",
     "slides"
   ],
   "oneOf": [
@@ -104,6 +105,10 @@
     }
   ],
   "properties": {
+    "brand": {
+      "type": "string",
+      "description": "Brand id (slug). Its profile is BRANDS/<SLUG>/brand.json; run brand setup first."
+    },
     "caption": {
       "type": "string"
     },
@@ -177,13 +182,7 @@
     },
     "pillar": {
       "type": "string",
-      "enum": [
-        "craft-tools-psychology",
-        "fast-news",
-        "money-brand-deals",
-        "dealdock-build"
-      ],
-      "description": "DealDock content pillar for the piece."
+      "description": "One of the brand's pillars from brand.json (checked only when the brand lists pillars)."
     },
     "canvas": {
       "type": "object",
@@ -311,6 +310,13 @@
         }
       },
       "description": "Original direction, not a reference-derived spec. Requires original_design_requested: true; never fabricate source-image evidence."
+    },
+    "owner_supplied_amounts": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Prices or amounts the owner gave for this post (allowed under prices_policy owner_supplied_only)."
     }
   },
   "allOf": [

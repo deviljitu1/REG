@@ -1,6 +1,8 @@
 """Validate REG's dual-mode prompt planner, reference analyzer, catalogue promoter, and examples."""
 
 import json
+import os
+import time
 import copy
 from pathlib import Path
 import shutil
@@ -14,7 +16,17 @@ from PIL import Image
 
 from analyze_reference import analyze_image, compare_images, scaffold_style_spec
 from catalogue_style import promote_style
-from prepare_plan import REPO, SKILL, prepare, validate_slide_count
+from prepare_plan import REPO, SKILL, prepare as _prepare, validate_slide_count
+
+BRANDS = REPO / 'BRANDS'
+EXAMPLE_BRANDS = REPO / 'examples/BRANDS'
+
+
+def prepare(brief, base_dir=None, brands_dir=None):
+    """Existing tests use DealDock unless a brief names another brand."""
+    brief = dict(brief)
+    brief.setdefault('brand', 'dealdock')
+    return _prepare(brief, base_dir, brands_dir or BRANDS)
 
 SAMPLE_REF = REPO / 'skills/reg/assets/design-references/02_editorial-cutout.png'
 SCRIPTS_DIR = SKILL / 'scripts'
@@ -302,7 +314,7 @@ class PlanTests(unittest.TestCase):
                 'image_description': 'Overhead mechanical keyboard cutout on quiet paper.',
             }],
         }
-        with self.assertRaisesRegex(ValueError, 'omits DealDock'):
+        with self.assertRaisesRegex(ValueError, 'name_on_art'):
             prepare(brief)
         brief['slides'][0]['headline'] = 'Creator workflow'
         brief['caption'] = 'DealDock sends automatically'
@@ -344,7 +356,7 @@ class PlanTests(unittest.TestCase):
         brief = self.brief()
         brief.pop('style_id')
         brief['style_spec'] = spec
-        with self.assertRaisesRegex(ValueError, 'REG catalogue styles only'):
+        with self.assertRaisesRegex(ValueError, 'catalogued styles only'):
             prepare(brief)
         spec['id'] = 'editorial-cutout'
         spec['source']['reference_file'] = 'skills/reg/assets/design-references/05_jumbo-type.png'
@@ -430,10 +442,112 @@ class PlanTests(unittest.TestCase):
         product_post['slides'][0]['background'] = '#F2D5C3'
         result = prepare(product_post)
         self.assertTrue(result['is_product_post'])
-        self.assertIn('small accents or pale peach tints', result['slides'][0]['prompt'])
+        self.assertIn('restrained accents or tints', result['slides'][0]['prompt'])
+        self.assertIn('sample data', result['slides'][0]['prompt'])
         non_product['slides'][0]['background'] = '#F2D5C3'
         result = prepare(non_product)
-        self.assertIn('subtle brand-orange accents and pale tints are permitted', result['slides'][0]['prompt'])
+        self.assertIn('Never use #FF7A1A as a full-canvas background', result['slides'][0]['prompt'])
+
+    def test_brief_without_brand_rejected(self):
+        brief = self.brief()
+        with self.assertRaisesRegex(ValueError, 'brief.brand'):
+            _prepare(brief, brands_dir=BRANDS)
+        brief['brand'] = 'no-such-brand'
+        with self.assertRaisesRegex(ValueError, 'brand setup'):
+            _prepare(brief, brands_dir=BRANDS)
+
+    def test_dealdock_rules_come_from_profile(self):
+        brand_only = [
+            {'headline': 'Includes scam detection'},
+            {'body': 'Starts at ₹4,000/month.'},
+            {'headline': 'DealDock launch'},
+            {'background': '#FF7A1A'},
+            {'background': '#F9D84A'},
+        ]
+        universal = [{'headline': 'Unlock more deals'}, {'body': 'Net-60 — paid in March.'}]
+        for change in brand_only + universal:
+            with self.subTest(change=change):
+                brief = self.brief()
+                brief['slides'][0].update(change)
+                with self.assertRaises(ValueError):
+                    prepare(brief)
+                cafe = dict(brief, brand='copper-kettle-cafe')
+                if change in universal:
+                    with self.assertRaises(ValueError):
+                        prepare(cafe, brands_dir=EXAMPLE_BRANDS)
+                elif 'body' in change:
+                    with self.assertRaisesRegex(ValueError, 'owner_supplied_only'):
+                        prepare(cafe, brands_dir=EXAMPLE_BRANDS)
+                else:
+                    self.assertEqual(prepare(cafe, brands_dir=EXAMPLE_BRANDS)['brand'], 'copper-kettle-cafe')
+
+    def test_guardrails_follow_brand(self):
+        deal = prepare(self.brief())['slides'][0]['prompt']
+        self.assertIn('#FF7A1A', deal)
+        self.assertIn('faces', deal)
+        self.assertIn('Do not show the brand name', deal)
+        cafe = prepare(dict(self.brief(), brand='copper-kettle-cafe'), brands_dir=EXAMPLE_BRANDS)['slides'][0]['prompt']
+        self.assertNotIn('#FF7A1A', cafe)
+        self.assertNotIn('DealDock', cafe)
+        self.assertIn('#C2673F', cafe)
+
+    def make_brand(self, root: Path, **changes) -> Path:
+        folder = root / 'TEST-BRAND'
+        data = {'slug': 'test-brand', 'name': 'Test Brand', 'industry': 'other', 'one_liner': 'Test.',
+                'audience': 'Testers', 'goal': 'Testing', 'cta': 'Try it'}
+        data.update(changes)
+        (folder / 'Brand/style-library').mkdir(parents=True)
+        (folder / 'brand.json').write_text(json.dumps(data), encoding='utf-8')
+        return folder
+
+    def test_brand_catalogue_merge_and_clash(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            folder = self.make_brand(root)
+            shutil.copy(SAMPLE_REF, folder / 'Brand/style-library/own.png')
+            entry = {'id': 'test-brand-own', 'name': 'Own style', 'reference_file': 'Brand/style-library/own.png',
+                     'image_policy': 'required', 'composition': 'Top headline, lower object.',
+                     'prompt_dna': 'Clean paper with one object.', 'do_not_copy': 'No source text.'}
+            styles_path = folder / 'Brand/styles.json'
+            styles_path.write_text(json.dumps({'styles': [entry]}), encoding='utf-8')
+            brief = dict(self.brief('test-brand-own'), brand='test-brand')
+            plan = prepare(brief, brands_dir=root)
+            self.assertTrue(plan['slides'][0]['referenced_image_paths'][0].endswith('own.png'))
+
+            shutil.copy(SAMPLE_REF, folder / 'outside.png')
+            styles_path.write_text(json.dumps({'styles': [dict(entry, reference_file='outside.png')]}), encoding='utf-8')
+            with self.assertRaisesRegex(ValueError, 'style-library'):
+                prepare(brief, brands_dir=root)
+
+            styles_path.write_text(json.dumps({'styles': [dict(entry, id='editorial-cutout')]}), encoding='utf-8')
+            with self.assertRaisesRegex(ValueError, 'editorial-cutout'):
+                prepare(dict(self.brief(), brand='test-brand'), brands_dir=root)
+
+    def test_brand_default_canvas(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.make_brand(root, default_canvas={'width': 1080, 'height': 1080})
+            brief = dict(self.brief(), brand='test-brand')
+            brief.pop('canvas')
+            plan = prepare(brief, brands_dir=root)
+            self.assertEqual(plan['requested_canvas'], {'width': 1080, 'height': 1080})
+            self.assertIn("brand's default size", plan['slides'][0]['prompt'])
+            brief['canvas'] = {'width': 1080, 'height': 1350}
+            with self.assertRaises(ValueError):
+                prepare(brief, brands_dir=root)
+
+    def test_stale_notes_reported_in_plan(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            folder = self.make_brand(root)
+            (folder / 'Strategy').mkdir()
+            (folder / 'Strategy/rejected-and-preferences.md').write_text('no yellow', encoding='utf-8')
+            old = time.time() - 100
+            os.utime(folder / 'brand.json', (old, old))
+            plan = prepare(dict(self.brief(), brand='test-brand'), brands_dir=root)
+            self.assertEqual(len(plan['brand_notes_warnings']), 1)
+            self.assertIn('rejected-and-preferences', plan['brand_notes_warnings'][0])
+            self.assertEqual(prepare(self.brief())['brand_notes_warnings'], [])
 
     def test_source_attribution_stays_off_artwork_in_both_modes(self):
         for mode in ('reg-default', 'clean-room-external'):
@@ -504,6 +618,7 @@ class AnalyzerAndCatalogueTests(unittest.TestCase):
             brief_path = tmp_dir / 'brief.json'
             prompts_path = tmp_dir / 'prompts.json'
             brief_path.write_text(json.dumps({
+                'brand': 'dealdock',
                 'style_spec_path': 'scaffold.json',
                 'canvas': {'width': 1080, 'height': 1350},
                 'slides': [{
@@ -513,7 +628,8 @@ class AnalyzerAndCatalogueTests(unittest.TestCase):
                 }],
             }), encoding='utf-8')
             subprocess.run(
-                [sys.executable, str(SCRIPTS_DIR / 'prepare_plan.py'), str(brief_path), '--out', str(prompts_path)],
+                [sys.executable, str(SCRIPTS_DIR / 'prepare_plan.py'), str(brief_path), '--out', str(prompts_path),
+                 '--brands-dir', str(BRANDS)],
                 check=True,
                 capture_output=True,
                 text=True,

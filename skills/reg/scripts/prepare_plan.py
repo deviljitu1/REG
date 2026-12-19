@@ -1,8 +1,9 @@
 """Prepare built-in ImageGen prompts from a REG artwork brief.
 
-Supports Mode A (saved style_id in references/styles.json) and Mode B
-(registered owner style_spec or style_spec_path), plus explicitly requested
-original designs. No artwork or network calls.
+Every brief names a brand (brief.brand); its BRANDS/<SLUG>/brand.json supplies
+the copy rules, palette, art rules and default canvas. Supports saved styles
+(shared references/styles.json or the brand's Brand/styles.json), registered
+style specs, and explicitly requested original designs. No artwork or network calls.
 """
 
 import argparse
@@ -10,13 +11,13 @@ import json
 from pathlib import Path
 import re
 
-from dealdock_lint import lint_dealdock_slide, lint_dealdock_copy
+from brand import find_brands_dir, load_brand, stale_notes
+from copy_lint import lint_copy, lint_slide
 
 SKILL = Path(__file__).resolve().parents[1]
 REPO = SKILL.parents[1]
 VALID_IMAGE_POLICIES = {'required', 'conditional', 'optional', 'none'}
 VALID_TASTE_MODES = {'reg-default', 'clean-room-external'}
-VALID_PILLARS = {'craft-tools-psychology', 'fast-news', 'money-brand-deals', 'dealdock-build'}
 VALID_SLIDE_ROLES = {'cover', 'second-cover', 'content', 'proof', 'utility', 'close'}
 
 
@@ -94,7 +95,26 @@ def _validate_style_spec(spec: dict, base_dir: Path | None = None) -> tuple[dict
     return spec, ref_path
 
 
-def _resolve_style(brief: dict, base_dir: Path | None = None) -> tuple[dict, Path | None, str]:
+def load_catalogue(brand: dict | None) -> list[dict]:
+    """Shared saved styles plus the brand's own Brand/styles.json, if it has one."""
+    styles = json.loads((SKILL / 'references/styles.json').read_text(encoding='utf-8'))['styles']
+    if not brand:
+        return styles
+    path = brand['_dir'] / 'Brand/styles.json'
+    if not path.is_file():
+        return styles
+    shared_ids = {s['id'] for s in styles}
+    merged = list(styles)
+    for entry in json.loads(path.read_text(encoding='utf-8-sig')).get('styles', []):
+        if entry['id'] in shared_ids:
+            raise ValueError(f'Brand style id "{entry["id"]}" clashes with a shared REG style; rename it in Brand/styles.json.')
+        entry = dict(entry, catalogue='brand')
+        entry['reference_file'] = str((brand['_dir'] / entry['reference_file']).resolve())
+        merged.append(entry)
+    return merged
+
+
+def _resolve_style(brief: dict, base_dir: Path | None = None, brand: dict | None = None) -> tuple[dict, Path | None, str]:
     selectors = [k for k in ('style_id', 'style_spec', 'style_spec_path', 'original_design') if brief.get(k) is not None]
     if len(selectors) != 1:
         raise ValueError('Specify exactly one of style_id, style_spec, style_spec_path, or original_design.')
@@ -105,7 +125,7 @@ def _resolve_style(brief: dict, base_dir: Path | None = None) -> tuple[dict, Pat
         raise ValueError('An original design requires an explicit user choice recorded as original_design_requested: true and an original_design object.')
     if 'original_design' in selectors:
         if brief.get('taste_mode', 'reg-default') != 'reg-default':
-            raise ValueError('Original DealDock designs require taste_mode: reg-default.')
+            raise ValueError('Original designs require taste_mode: reg-default.')
         design = brief['original_design']
         if not isinstance(design, dict):
             raise ValueError('original_design must be an object.')
@@ -119,12 +139,12 @@ def _resolve_style(brief: dict, base_dir: Path | None = None) -> tuple[dict, Pat
         return {key: design[key] for key in ('name', 'composition', 'prompt_dna', 'do_not_copy', 'image_policy')} | {'id': 'original-design'}, None, 'original'
 
     if 'style_id' in selectors:
-        styles = json.loads((SKILL / 'references/styles.json').read_text(encoding='utf-8'))['styles']
+        styles = load_catalogue(brand)
         style = next((s for s in styles if s['id'] == brief.get('style_id')), None)
         if not style:
             raise ValueError('Select one known REG style_id.')
         ref_path = _resolve_reference_path(style['reference_file'])
-        _require_owner_reference(ref_path)
+        _require_owner_reference(ref_path, brand)
         if not ref_path.is_file():
             raise ValueError('Selected REG reference missing at ' + style['reference_file'] + '. Check bundled/legacy files, then offer saved REG, explicit original design, or an owner reference; do not demand a re-upload by default.')
         return style, ref_path, 'reg-house'
@@ -138,53 +158,64 @@ def _resolve_style(brief: dict, base_dir: Path | None = None) -> tuple[dict, Pat
             raise ValueError(f'style_spec_path not found: {raw_spec_path}')
         spec = json.loads(spec_path.read_text(encoding='utf-8-sig'))
         validated, ref_path = _validate_style_spec(spec, base_dir=spec_path.parent)
-        return _registered_spec_style(validated, ref_path)
+        return _registered_spec_style(validated, ref_path, brand)
 
     validated, ref_path = _validate_style_spec(brief['style_spec'], base_dir=base_dir)
-    return _registered_spec_style(validated, ref_path)
+    return _registered_spec_style(validated, ref_path, brand)
 
 
-def _registered_spec_style(spec: dict, reference: Path) -> tuple[dict, Path, str]:
+def _registered_spec_style(spec: dict, reference: Path, brand: dict | None = None) -> tuple[dict, Path, str]:
     """Specs may select a registered style, never bypass its canonical recipe/reference."""
-    styles = json.loads((SKILL / 'references/styles.json').read_text(encoding='utf-8'))['styles']
-    saved = next((s for s in styles if s['id'] == spec['id']), None)
+    saved = next((s for s in load_catalogue(brand) if s['id'] == spec['id']), None)
     if saved is None:
-        raise ValueError('DealDock designs must use REG catalogue styles only. Catalogue this reference first, then select its style_id.')
+        raise ValueError('Designs must use catalogued styles only (shared REG or this brand\'s Brand/styles.json). Catalogue this reference first, then select its style_id.')
     canonical_reference = _resolve_reference_path(saved['reference_file'])
-    _require_owner_reference(canonical_reference)
+    _require_owner_reference(canonical_reference, brand)
     if canonical_reference.resolve() != reference.resolve():
         raise ValueError('The style spec reference does not match its registered REG reference image.')
     return saved, canonical_reference, 'reverse-engineered'
 
 
-def _require_owner_reference(reference: Path) -> None:
-    allowed = ((SKILL / 'assets/design-references').resolve(),
-               (REPO / 'private-references/designs').resolve())
+def _require_owner_reference(reference: Path, brand: dict | None = None) -> None:
+    allowed = [(SKILL / 'assets/design-references').resolve(),
+               (REPO / 'private-references/designs').resolve()]
+    if brand:
+        allowed.append((brand['_dir'] / 'Brand/style-library').resolve())
     if not any(reference.resolve().is_relative_to(folder) for folder in allowed):
-        raise ValueError('Saved REG references must be owner-supplied images under the bundled assets/design-references/ or legacy private-references/designs/ folder. Original designs require the explicit original-design route.')
+        raise ValueError('Saved references must be owner-supplied images under the bundled assets/design-references/, the brand\'s Brand/style-library/ or legacy private-references/designs/ folder. Original designs require the explicit original-design route.')
 
 
-def _guardrail_lines(taste_mode: str, style_origin: str, is_product_post: bool) -> list[str]:
+def _guardrail_lines(brand: dict, taste_mode: str, style_origin: str, is_product_post: bool) -> list[str]:
     lines = [
-        ('Owner explicitly chose an original DealDock design for this creative. Develop the recorded design direction; do not claim a saved-template match.'
+        ('Owner explicitly chose an original design for this creative. Develop the recorded design direction; do not claim a saved-template match.'
          if style_origin == 'original' else
          'REG catalogue design only: use the attached registered reference and its canonical visual grammar; do not invent a new unrelated direction.'),
         'Clean-room rule: reference images, when present, supply visual grammar only. Omit source headlines, brand marks, copied credits/handles, page UI, option/page numbers, Example labels and watermarks. No invented metrics/testimonials.',
         'No legal or tax disclaimers, source or reference names, citations, attribution footers, source URLs or credits on ANY artwork. Put required disclaimers in captions and keep provenance in captions or research notes.',
-        'Current brand palette: subtly connect the design to DealDock orange (#FF7A1A) using small accents or pale peach tints blended with neutrals and the selected style. Avoid a saturated orange full-canvas field or heavy orange cast. Other coordinated colors may lead when they suit the design; orange is optional, not mandatory on every slide. Maintain an overall brand connection through tone, type and consistent craft. Do not force everything orange. Never use yellow (#F9D84A).',
     ]
-    if taste_mode == 'reg-default':
-        if is_product_post:
-            lines.append(
-                'DealDock product-post mode: omit DealDock wordmarks/logos from artwork; faceless only (no founder faces, hands, or Manta Scout character); label product UI context as sample data in captions.'
-            )
-        else:
-            lines.append(
-                'DealDock non-product mode: omit DealDock from on-art text; subtle brand-orange accents and pale tints are permitted; faceless only (no founder faces, hands, mascots, or Manta Scout character).'
-            )
+    palette = brand['palette']
+    colours = [c for c in [palette.get('primary'), *palette.get('accents', [])] if c]
+    if colours:
+        lines.append('Brand colours: ' + ', '.join(colours) + '. Use them as restrained accents or tints that suit the selected style; other coordinated colours may lead. Keep a recognisable, consistent brand tone without flooding the artwork.')
     else:
+        lines.append('No brand palette is set: follow the selected style\'s own palette.')
+    if palette.get('avoid_full_canvas'):
+        lines.append('Never use ' + ', '.join(palette['avoid_full_canvas']) + ' as a full-canvas background field or heavy colour cast.')
+    if palette.get('never_use'):
+        lines.append('Never use ' + ', '.join(palette['never_use']) + ' anywhere.')
+    if brand['name_on_art']:
+        lines.append('The brand name may appear only where the approved copy includes it; never draw or invent a logo.')
+    else:
+        lines.append('Do not show the brand name, wordmark or logo anywhere on the artwork.')
+    if brand['art_bans']:
+        lines.append('Never show: ' + ', '.join(brand['art_bans']) + '.')
+    if brand['tone']:
+        lines.append('Brand tone: ' + ', '.join(brand['tone']) + '.')
+    if is_product_post:
+        lines.append('Product post: show product UI as sample data; disclose sample data in the caption.')
+    if taste_mode != 'reg-default':
         lines.append(
-            'External style-match mode: follow the reverse-engineered medium and visual grammar, adapting its palette to the current owner rules and keeping output original and clean-room.'
+            'External style-match mode: follow the reverse-engineered medium and visual grammar, adapting its palette to the brand rules and keeping output original and clean-room.'
         )
     if style_origin == 'reverse-engineered':
         lines.append(
@@ -199,6 +230,7 @@ def _guardrail_lines(taste_mode: str, style_origin: str, is_product_post: bool) 
 
 
 def _build_slide_prompt(
+    brand: dict,
     style: dict,
     style_origin: str,
     taste_mode: str,
@@ -225,10 +257,17 @@ def _build_slide_prompt(
             f"Supporting copy: {typo.get('supporting_copy', 'Plain readable secondary text.')}"
         )
 
-    ratio_label = '4:5 portrait (REG default)' if abs((dims[0] / dims[1]) - DEFAULT_ASPECT_RATIO) <= ASPECT_TOLERANCE else 'explicitly requested custom size'
+    ratio = dims[0] / dims[1]
+    brand_canvas = brand['default_canvas']
+    if abs(ratio - DEFAULT_ASPECT_RATIO) <= ASPECT_TOLERANCE:
+        ratio_label = '4:5 portrait (REG default)'
+    elif abs(ratio - brand_canvas['width'] / brand_canvas['height']) <= ASPECT_TOLERANCE:
+        ratio_label = "brand's default size"
+    else:
+        ratio_label = 'explicitly requested custom size'
 
     lines = [
-        ('Create one original final postable DealDock social image from the owner-authorized design direction.'
+        ('Create one original final postable social image for this brand from the owner-authorized design direction.'
          if style_origin == 'original' else
          'Create one original final postable social image using the attached reference image for VISUAL TREATMENT only.'),
         f'Requested canvas: {dims[0]}x{dims[1]} ({ratio_label}); preserve this aspect ratio. Actual native output dimensions must be verified separately.',
@@ -241,7 +280,7 @@ def _build_slide_prompt(
         'Typography notes: ' + slide.get('typography_notes', default_type_note),
         'Layout notes: ' + slide.get('layout_notes', 'Keep all approved text visible with deliberate space.'),
         'Series notes: ' + series_notes,
-        *_guardrail_lines(taste_mode, style_origin, is_product_post),
+        *_guardrail_lines(brand, taste_mode, style_origin, is_product_post),
     ]
     if style.get('adaptation_notes'):
         lines.append('Owner-rule adaptations: ' + style['adaptation_notes'])
@@ -275,10 +314,11 @@ def validate_slide_count(slides: list, more_slides_requested: bool = False) -> N
         raise ValueError('More than five slides requires an explicit user request. Set more_slides_requested: true only for that request, including content-only drafts.')
 
 
-def _resolve_canvas(brief: dict) -> tuple[dict, list[int]]:
+def _resolve_canvas(brief: dict, brand: dict | None = None) -> tuple[dict, list[int]]:
+    default = dict(brand['default_canvas']) if brand else dict(DEFAULT_CANVAS)
     raw_canvas = brief.get('canvas')
     if raw_canvas is None:
-        canvas = dict(DEFAULT_CANVAS)
+        canvas = dict(default)
     elif isinstance(raw_canvas, dict):
         canvas = dict(raw_canvas)
     else:
@@ -301,17 +341,26 @@ def _resolve_canvas(brief: dict) -> tuple[dict, list[int]]:
         raise ValueError('custom_size_requested must be a boolean.')
 
     ratio = dims[0] / dims[1]
-    if abs(ratio - DEFAULT_ASPECT_RATIO) > ASPECT_TOLERANCE and not custom_requested:
+    default_ratio = default['width'] / default['height']
+    if abs(ratio - default_ratio) > ASPECT_TOLERANCE and not custom_requested:
         raise ValueError(
-            'Designs must stay 4:5 (e.g. 1080x1350) by default. Set custom_size_requested: true only when the user explicitly requests another size.'
+            f'Designs must stay at the brand default ratio ({default["width"]}x{default["height"]}; REG default 4:5, 1080x1350). '
+            'Set custom_size_requested: true only when the user explicitly requests another size.'
         )
     return canvas, dims
 
 
-def prepare(brief: dict, base_dir: Path | None = None) -> dict:
-    """Validate a REG artwork brief and build per-slide ImageGen prompts."""
+def prepare(brief: dict, base_dir: Path | None = None, brands_dir: Path | None = None) -> dict:
+    """Validate a REG artwork brief for its brand and build per-slide ImageGen prompts."""
     if not isinstance(brief, dict):
         raise ValueError('Brief must be an object.')
+    slug = brief.get('brand')
+    if not isinstance(slug, str) or not slug.strip():
+        raise ValueError('Name the brand (brief.brand, e.g. "dealdock"). Run brand setup first if it has no profile.')
+    brand = load_brand(slug, find_brands_dir(brands_dir))
+    amounts = brief.get('owner_supplied_amounts', [])
+    if not isinstance(amounts, list) or any(not isinstance(a, str) for a in amounts):
+        raise ValueError('owner_supplied_amounts must be a list of text amounts.')
 
     taste_mode = brief.get('taste_mode', 'reg-default')
     if taste_mode not in VALID_TASTE_MODES:
@@ -322,11 +371,11 @@ def prepare(brief: dict, base_dir: Path | None = None) -> dict:
         raise ValueError('is_product_post must be a boolean.')
 
     pillar = brief.get('pillar')
-    if pillar is not None and pillar not in VALID_PILLARS:
-        raise ValueError(f'pillar must be one of {sorted(VALID_PILLARS)}.')
+    if pillar is not None and brand['pillars'] and pillar not in brand['pillars']:
+        raise ValueError(f'pillar must be one of this brand\'s pillars: {", ".join(brand["pillars"])}.')
 
-    style, reference, style_origin = _resolve_style(brief, base_dir=base_dir)
-    canvas, dims = _resolve_canvas(brief)
+    style, reference, style_origin = _resolve_style(brief, base_dir=base_dir, brand=brand)
+    canvas, dims = _resolve_canvas(brief, brand)
 
     slides = brief.get('slides')
     more_slides_requested = brief.get('more_slides_requested', False)
@@ -351,7 +400,7 @@ def prepare(brief: dict, base_dir: Path | None = None) -> dict:
     caption = brief.get('caption', '')
     if not isinstance(caption, str):
         raise ValueError('Caption must be text.')
-    caption_errors = lint_dealdock_copy(caption)
+    caption_errors = lint_copy(caption, brand, amounts)
     if caption_errors:
         raise ValueError('Caption: ' + ' '.join(caption_errors))
 
@@ -381,7 +430,7 @@ def prepare(brief: dict, base_dir: Path | None = None) -> dict:
         background = slide.get('background', '')
         if not isinstance(background, str) or not re.fullmatch(r'#[0-9a-fA-F]{6}', background):
             raise ValueError(f'Slide {number} needs a six-digit background hex.')
-        lint_errors = lint_dealdock_slide(headline, body, background, is_product_post)
+        lint_errors = lint_slide(headline, body, background, brand, amounts)
         if lint_errors:
             raise ValueError(f'Slide {number}: ' + ' '.join(lint_errors))
         photo = slide.get('image_description', '')
@@ -397,6 +446,7 @@ def prepare(brief: dict, base_dir: Path | None = None) -> dict:
         image_descriptions.add(key)
 
         prompt = _build_slide_prompt(
+            brand=brand,
             style=style,
             style_origin=style_origin,
             taste_mode=taste_mode,
@@ -424,6 +474,8 @@ def prepare(brief: dict, base_dir: Path | None = None) -> dict:
         })
 
     return {
+        'brand': brand['slug'],
+        'brand_notes_warnings': [f'{name} changed after brand.json: run "update brand" to fold it in.' for name in stale_notes(brand)],
         'style_id': style['id'],
         'format': format_name,
         'more_slides_requested': more_slides_requested,
@@ -443,10 +495,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('brief', type=Path)
     parser.add_argument('--out', required=True, type=Path)
+    parser.add_argument('--brands-dir', type=Path, help='Folder holding BRANDS/<SLUG>/ (default: REG_BRANDS_DIR or ./BRANDS)')
     args = parser.parse_args()
     try:
         raw_brief = json.loads(args.brief.read_text(encoding='utf-8-sig'))
-        plan = prepare(raw_brief, base_dir=args.brief.resolve().parent)
+        plan = prepare(raw_brief, base_dir=args.brief.resolve().parent, brands_dir=args.brands_dir)
     except (ValueError, TypeError) as error:
         parser.error(str(error))
     if args.out.exists():
