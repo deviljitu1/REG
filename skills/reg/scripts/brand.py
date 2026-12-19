@@ -16,6 +16,8 @@ from string import Template
 SKILL = Path(__file__).resolve().parents[1]
 TEMPLATES = SKILL / 'references/templates'
 INDUSTRIES_PATH = SKILL / 'references/industries/industries.json'
+FEED_PATTERNS_PATH = SKILL / 'references/feed-patterns.json'
+FEED_ROLES = {2: {'L', 'A'}, 3: {'L', 'D', 'A'}, 4: {'L', 'D', 'A', 'S'}}
 
 BRAND_SUBFOLDERS = ('Brand', 'Strategy', 'Research', 'Building', 'Output')
 NOTE_FILES = ('audience', 'brand-voice', 'offer-and-claims', 'rejected-and-preferences')
@@ -138,7 +140,36 @@ def validate_brand(data: dict, slug: str) -> dict:
             raise BrandError(f'facts item {n} needs text and confirmed true/false.')
     if brand['logo_path'] is not None and not isinstance(brand['logo_path'], str):
         raise BrandError('logo_path must be text or null.')
+    if brand.get('feed_theme') is not None:
+        _check_feed_theme(brand['feed_theme'])
     return brand
+
+
+def _check_feed_theme(theme) -> None:
+    if not isinstance(theme, dict):
+        raise BrandError('feed_theme must be an object.')
+    colours = theme.get('colours')
+    if colours not in FEED_ROLES or isinstance(colours, bool):
+        raise BrandError('feed_theme.colours must be 2, 3 or 4 (never more than 4).')
+    patterns = {p['id']: p for p in json.loads(FEED_PATTERNS_PATH.read_text(encoding='utf-8'))['patterns']}
+    pattern = patterns.get(theme.get('pattern'))
+    if pattern is None:
+        raise BrandError(f'feed_theme.pattern must be one of: {", ".join(patterns)}.')
+    if pattern['min_colours'] > colours:
+        raise BrandError(f'feed_theme pattern {pattern["id"]} needs at least {pattern["min_colours"]} colours.')
+    roles = theme.get('roles')
+    if not isinstance(roles, dict) or set(roles) != FEED_ROLES[colours]:
+        raise BrandError(f'feed_theme.roles for {colours} colours must be exactly {", ".join(sorted(FEED_ROLES[colours]))}.')
+    for role, value in roles.items():
+        if not isinstance(value, str) or not HEX.fullmatch(value):
+            raise BrandError(f'feed_theme.roles.{role} needs a hex colour like #1A2B3C.')
+    if len({v.upper() for v in roles.values()}) != len(roles):
+        raise BrandError('feed_theme.roles must use a different colour for each role.')
+    cap = theme.get('accent_max_per_3', 1)
+    if not isinstance(cap, int) or isinstance(cap, bool) or not 0 <= cap <= 3:
+        raise BrandError('feed_theme.accent_max_per_3 must be 0-3.')
+    if theme.get('platform', 'instagram') != 'instagram':
+        raise BrandError('feed_theme.platform must be instagram (the only platform in v1).')
 
 
 def ensure_layout(brand_folder: Path) -> list[Path]:

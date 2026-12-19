@@ -223,7 +223,21 @@ def main():
     parser.add_argument('--palette', help='Theme colours by role, e.g. L=#F3EBDD,D=#3B2A20,A=#C2673F,S=#A8B59A')
     parser.add_argument('--colours', type=int, choices=(2, 3, 4),
                         help='Number of theme colours. Default: write 2-colours/, 3-colours/ and 4-colours/ sets.')
+    parser.add_argument('--brand', help="Brand id: preview in the brand's colours into BRANDS/<SLUG>/Brand/feed/previews/")
+    parser.add_argument('--brands-dir', type=Path)
     args = parser.parse_args()
+    if args.brand:
+        from brand import BrandError, find_brands_dir, load_brand
+        from feed_theme import palette_roles
+        try:
+            brand = load_brand(args.brand, find_brands_dir(args.brands_dir))
+        except BrandError as error:
+            parser.exit(2, f'{error}\n')
+        colours = args.colours or (brand.get('feed_theme') or {}).get('colours', 3)
+        out = brand['_dir'] / 'Brand/feed/previews'
+        written = write_previews(out, palette_roles(brand), colours)
+        print(f'Wrote {len(written)} feed pattern previews for {colours} colours to {out}')
+        return
     palette = _parse_palette(args.palette)
     counts = [args.colours] if args.colours else [2, 3, 4]
     for n in counts:

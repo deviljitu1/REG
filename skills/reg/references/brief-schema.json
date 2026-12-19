@@ -317,6 +317,26 @@
         "type": "string"
       },
       "description": "Prices or amounts the owner gave for this post (allowed under prices_policy owner_supplied_only)."
+    },
+    "feed_role": {
+      "type": "string",
+      "enum": [
+        "L",
+        "D",
+        "A",
+        "S",
+        "I",
+        "F",
+        "H",
+        "P",
+        "Z",
+        "T"
+      ],
+      "description": "The cover's role in the brand's Instagram feed theme (required when brand.json has feed_theme). Colour roles must match the cover background."
+    },
+    "feed_override": {
+      "type": "boolean",
+      "description": "True only when the owner chooses a different role than the feed theme suggests."
     }
   },
   "allOf": [

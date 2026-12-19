@@ -9,11 +9,14 @@ caption.txt to Output/<post>/. Folder names never carry dates.
 """
 
 import argparse
+from datetime import date
+import json
 from pathlib import Path
 import re
 import shutil
 
 from brand import BrandError, find_brands_dir, load_brand, slugify
+from feed_theme import append_log
 
 SLIDE = re.compile(r'^slide-(\d{2})(?:-v(\d+))?\.png$', re.IGNORECASE)
 
@@ -55,6 +58,16 @@ def approve_post(brand: dict, post_name: str) -> Path:
         shutil.copy2(path, target / f'slide-{number}.png')
     if (source / 'caption.txt').is_file():
         shutil.copy2(source / 'caption.txt', target / 'caption.txt')
+    plan = {}
+    if (source / 'plan.json').is_file():
+        plan = json.loads((source / 'plan.json').read_text(encoding='utf-8-sig'))
+    append_log(brand, {
+        'post': post_name,
+        'approved_on': date.today().isoformat(),
+        'role': plan.get('feed_role'),
+        'hex': plan.get('feed_hex'),
+        'style_id': plan.get('style_id'),
+    })
     return target
 
 

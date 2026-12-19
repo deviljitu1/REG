@@ -13,6 +13,8 @@ import re
 
 from brand import find_brands_dir, load_brand, stale_notes
 from copy_lint import lint_copy, lint_slide
+from feed_preview import load_patterns
+from feed_theme import COLOUR_ROLES, next_role, read_log
 
 SKILL = Path(__file__).resolve().parents[1]
 REPO = SKILL.parents[1]
@@ -350,6 +352,34 @@ def _resolve_canvas(brief: dict, brand: dict | None = None) -> tuple[dict, list[
     return canvas, dims
 
 
+def _feed_check(brief: dict, brand: dict, cover_background: str) -> tuple[str | None, str | None, str]:
+    """Check the cover against the brand's Instagram feed theme; returns role, hex and a prompt line."""
+    theme = brand.get('feed_theme')
+    if not theme:
+        return None, None, ''
+    role = brief.get('feed_role')
+    roles = theme['roles']
+    content_roles = {'I', 'F', 'H', 'P', 'Z', 'T'}
+    if role not in set(roles) | content_roles:
+        raise ValueError(f'This brand has a feed theme: set feed_role to one of {", ".join(sorted(set(roles) | content_roles))} '
+                         '(python scripts/feed_theme.py next <brand> gives the next one).')
+    override = brief.get('feed_override', False)
+    if not isinstance(override, bool):
+        raise ValueError('feed_override must be true or false.')
+    hex_value = roles.get(role)
+    if role in COLOUR_ROLES and cover_background.upper() != hex_value.upper():
+        raise ValueError(f'Cover background {cover_background} does not match feed role {role} ({hex_value}).')
+    expected = next_role(brand, read_log(brand))
+    if role != expected and not override:
+        raise ValueError(f'The feed theme says the next post is role {expected}, not {role}. '
+                         'Use that role, or set feed_override: true when the owner chooses otherwise.')
+    pattern = next(p for p in load_patterns()['patterns'] if p['id'] == theme['pattern'])
+    shown = f'{role} ({hex_value})' if hex_value else role
+    line = (f"Feed theme: {pattern['name']}; this post's role {shown}; theme palette {', '.join(roles.values())}; "
+            'keep the brand accent restrained.')
+    return role, hex_value, line
+
+
 def prepare(brief: dict, base_dir: Path | None = None, brands_dir: Path | None = None) -> dict:
     """Validate a REG artwork brief for its brand and build per-slide ImageGen prompts."""
     if not isinstance(brief, dict):
@@ -433,6 +463,8 @@ def prepare(brief: dict, base_dir: Path | None = None, brands_dir: Path | None =
         lint_errors = lint_slide(headline, body, background, brand, amounts)
         if lint_errors:
             raise ValueError(f'Slide {number}: ' + ' '.join(lint_errors))
+        if number == 1:
+            feed_role, feed_hex, feed_line = _feed_check(brief, brand, background)
         photo = slide.get('image_description', '')
         if not isinstance(photo, str):
             raise ValueError('image_description must be a string.')
@@ -455,6 +487,8 @@ def prepare(brief: dict, base_dir: Path | None = None, brands_dir: Path | None =
             slide=slide,
             series_notes=brief.get('series_notes', ''),
         )
+        if number == 1 and feed_line:
+            prompt += '\n' + feed_line
         references = [str(reference)] if reference is not None else []
         if approved_cover and number > 1:
             if reference is None or approved_cover.resolve() != reference.resolve():
@@ -483,6 +517,8 @@ def prepare(brief: dict, base_dir: Path | None = None, brands_dir: Path | None =
         'original_design_requested': style_origin == 'original',
         'taste_mode': taste_mode,
         'is_product_post': is_product_post,
+        'feed_role': feed_role,
+        'feed_hex': feed_hex,
         'requested_canvas': canvas,
         'caption': caption,
         'slides': output,

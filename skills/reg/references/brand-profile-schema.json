@@ -211,6 +211,63 @@
     "starter_rules_applied": {
       "type": "string",
       "description": "Industry whose starter rules setup already copied in; set once so removed rules never come back."
+    },
+    "feed_theme": {
+      "type": "object",
+      "description": "Instagram feed theme chosen at setup from the previews in Brand/feed/previews/.",
+      "required": [
+        "colours",
+        "pattern",
+        "roles"
+      ],
+      "properties": {
+        "platform": {
+          "const": "instagram"
+        },
+        "colours": {
+          "enum": [
+            2,
+            3,
+            4
+          ]
+        },
+        "pattern": {
+          "type": "string",
+          "description": "Pattern id from references/feed-patterns.json."
+        },
+        "roles": {
+          "type": "object",
+          "description": "Exactly L,A (2 colours); L,D,A (3); L,D,A,S (4). Different hex per role.",
+          "properties": {
+            "L": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "D": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "A": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "S": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "accent_max_per_3": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3,
+          "default": 1
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
     }
   }
 }
