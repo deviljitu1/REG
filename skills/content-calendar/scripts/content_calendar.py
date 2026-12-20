@@ -76,18 +76,20 @@ def _projected_feed_slots(brand: dict, count: int, pattern: str | None = None) -
         effective_theme = dict(theme)
         if pattern:
             effective_theme['pattern'] = pattern
+        raw_colours = effective_theme.get('colours')
+        colour_count: int | None = raw_colours if isinstance(raw_colours, int) and not isinstance(raw_colours, bool) else None
     else:
-        colours = 3
+        colour_count = 3
         effective_theme = {
             'platform': 'instagram',
-            'colours': colours,
+            'colours': colour_count,
             'pattern': pattern,
-            'roles': palette_roles(brand, colours),
+            'roles': palette_roles(brand, colour_count),
             'accent_max_per_3': 1,
         }
     effective_brand['feed_theme'] = effective_theme
 
-    roles_map = palette_roles(effective_brand, effective_theme.get('colours'))
+    roles_map = palette_roles(effective_brand, colour_count)
     avoid_set = {c.upper() for c in brand.get('palette', {}).get('avoid_full_canvas', [])}
     sim_log = list(read_log(brand))
     slots = []
@@ -120,7 +122,9 @@ def _projected_feed_slots(brand: dict, count: int, pattern: str | None = None) -
 def grid_choices_for(brand: dict, colours: int | None = None) -> dict:
     """List valid Instagram grid patterns for this brand's colour count with its saved choice marked."""
     theme = brand.get('feed_theme') or {}
-    count = colours or theme.get('colours') or 3
+    raw_colours = theme.get('colours')
+    saved_count = raw_colours if isinstance(raw_colours, int) and not isinstance(raw_colours, bool) else 3
+    count: int = colours if colours is not None else saved_count
     current = theme.get('pattern')
     options = []
     for pat in patterns_for(count):
