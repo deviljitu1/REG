@@ -120,7 +120,7 @@ def _resolve_schedule(brand_dir: Path, schedule_arg: Path | None) -> list[dict]:
 def main():
     utf8_output()
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('brand', help='Brand id, e.g. chia-cafe')
+    parser.add_argument('brand', help='Brand id, e.g. copper-kettle-cafe')
     parser.add_argument('--schedule', type=Path, help='Path to a Strategy/*schedule*.json file')
     parser.add_argument('--out', type=Path, help='Output image path (default: Brand/feed/grid-preview.jpg)')
     parser.add_argument('--chronological', action='store_true', help='Order oldest top-left instead of newest top-left')

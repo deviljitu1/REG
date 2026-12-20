@@ -251,7 +251,7 @@ def main():
     sched.add_argument('--json', action='store_true')
 
     stat = sub.add_parser('status', help='Show Building/ and Output/ readiness for a brand schedule.')
-    stat.add_argument('brand', help='Brand id, e.g. chia-cafe')
+    stat.add_argument('brand', help='Brand id, e.g. copper-kettle-cafe')
     stat.add_argument('--schedule', type=Path, help='Specific Strategy/*schedule*.json file')
     stat.add_argument('--brands-dir', type=Path)
     stat.add_argument('--json', action='store_true')
