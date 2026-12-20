@@ -55,6 +55,7 @@ Keep `BRANDS/<SLUG>/` clean so `brand.py check <brand>` reports zero stray files
 - **Calendar plan:** `BRANDS/<SLUG>/Strategy/<cadence>-content-calendar-<YYYY-MM-DD>.md` (plus optional `.json` schedule map) showing each post's exact **Scheduled Date (`YYYY-MM-DD`), Weekday, Posting Time (local timezone), Pillar, Format, Feed Role, and `Building/<post-slug>/` folder**.
 - **Ready posts & drafts:** `BRANDS/<SLUG>/Building/<post-slug>/` via `python skills/reg/scripts/post_folders.py new <brand> "<post-slug>"` containing `brief.json`, `caption.txt`, `review.md` (with `Scheduled for: YYYY-MM-DD (Weekday) at HH:MM TZ` at the top), and `plan.json` (validated via `prepare_plan.py` and `copy_lint.py`). Folder names never carry dates per REG rules; dates and times live in `Strategy/` and `review.md`.
 - **Never copy to `Output/` without approval:** Only run `post_folders.py approve` after the owner explicitly approves a finished post.
+- **Keep owner brands local (never push `BRANDS/`):** Everything under `BRANDS/<SLUG>/` (brand details, calendars, research, Insights, posts) stays local and git-ignored via `.gitignore`. Never copy real brand names, colours, or client assets into `skills/content-calendar/`, and never `git add -f` or push `BRANDS/` to GitHub.
 
 ## 5. Quality & Verification
 

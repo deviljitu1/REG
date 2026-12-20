@@ -99,6 +99,18 @@ class ContentCalendarTests(unittest.TestCase):
                     broken.append(f'{path.relative_to(SKILL)} -> {target}')
         self.assertEqual(broken, [], '\n'.join(broken))
 
+    def test_no_brand_data_in_content_calendar_skill(self):
+        from test_repo_hygiene import brand_markers
+        markers = brand_markers()
+        hits = []
+        for path in SKILL.rglob('*'):
+            if not path.is_file() or path.name.startswith('test_') or '__pycache__' in path.parts:
+                continue
+            for n, line in enumerate(path.read_text(encoding='utf-8', errors='ignore').splitlines(), 1):
+                if markers.search(line):
+                    hits.append(f'{path.relative_to(SKILL)}:{n}: {line.strip()[:80]}')
+        self.assertEqual(hits, [], '\n'.join(hits[:40]))
+
     def test_write_status_and_grid_preview(self):
         with tempfile.TemporaryDirectory() as tmp:
             import shutil

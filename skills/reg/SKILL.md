@@ -30,6 +30,7 @@ BRANDS/<SLUG>/          brand folders are always in CAPITALS
 
 - Start every post with `python <skill>/scripts/post_folders.py new <brand> "<post title>"` (no dates in names; repeats get `-2`).
 - Copy to `Output/` only with `python <skill>/scripts/post_folders.py approve <brand> <post>` and only after the owner says the post is approved. Never approve on the owner's behalf.
+- **Keep owner brands local (never push `BRANDS/`):** Everything inside `BRANDS/<SLUG>/` (client files, guidelines, Insights, drafts, approved outputs) is private local data excluded by `.gitignore`. Never copy real brand data into `skills/`, and never `git add -f` or push `BRANDS/` folders to GitHub.
 - Never save brand files, research or posts anywhere else. Before finishing, run `brand.py check <brand>` and fix or report what it lists. It reports stray files; it never moves them.
 
 ## 3. Universal rules (every brand)

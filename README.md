@@ -42,7 +42,8 @@ REG has two design libraries ([build routes](skills/reg/references/build-routes.
 
 ## Structure
 
-- `skills/reg/SKILL.md`: the one skill entrypoint (`$reg`); `skills/reg/agents/openai.yaml`: Codex UI metadata.
+- `skills/reg/SKILL.md`: the core REG skill entrypoint (`$reg`); `skills/reg/agents/openai.yaml`: Codex UI metadata.
+- `skills/content-calendar/SKILL.md`: companion skill (`$content-calendar`) that asks **Monthly, Weekly, or Daily content**, enforces a mixed single/carousel cadence, runs the Timing, Date & Day Research Agent + optional trend/news remix (with Skip) + Monthly/next-week Instagram Insights feedback loop, exports `--write` schedules, and renders real 3-column grid previews (`scripts/grid_preview.py`).
 - `skills/reg/references/`: brand setup, fact-check, quality rules, industry guides, note templates, schemas, style catalogue and recipes, carousel design, feed patterns, visual checks, reverse-engineering protocol.
 - `skills/reg/scripts/`: `brand.py`, `post_folders.py`, `prepare_plan.py`, `copy_lint.py`, `feed_theme.py`, `feed_preview.py`, `analyze_reference.py`, `catalogue_style.py`, `check_export.py`, and their tests.
 - `skills/reg/assets/design-references/`: 22 registered owner-supplied references ([gallery](skills/reg/assets/design-references/GALLERY.md)); `assets/feed-patterns/`: neutral feed previews for 2, 3 and 4 colours; `assets/font-references/`: typography screenshots (not font files).
