@@ -15,6 +15,7 @@ if str(REG_SCRIPTS) not in sys.path:
 from brand import BrandError, find_brands_dir, load_brand, load_industries, style_options, utf8_output
 from feed_preview import patterns_for
 from feed_theme import next_role, palette_roles, read_log
+from post_folders import SLIDE
 from prepare_plan import load_catalogue
 
 CADENCE_DEFAULTS = {
@@ -97,9 +98,13 @@ def _projected_feed_slots(brand: dict, count: int, pattern: str | None = None) -
         if is_avoid:
             eff_role = 'T'
             rec_bg = roles_map.get('L') or brand.get('palette', {}).get('primary')
-        else:
+        elif hex_code:
             eff_role = role
             rec_bg = hex_code
+        else:
+            eff_role = role
+            fallback_key = 'S' if role in ('I', 'P', 'Z') else 'L'
+            rec_bg = roles_map.get(fallback_key) or roles_map.get('L') or brand.get('palette', {}).get('primary')
         slots.append({
             'feed_role': role,
             'feed_hex': hex_code,
@@ -236,6 +241,11 @@ def write_schedule_files(brand: dict, schedule: dict) -> tuple[Path, Path]:
     return md_path, json_path
 
 
+def _unique_slide_count(folder: Path) -> int:
+    """Count distinct slide numbers in Output/ or Building/, ignoring revision duplicates."""
+    return len({m.group(1) for p in folder.iterdir() if p.is_file() and (m := SLIDE.match(p.name))})
+
+
 def schedule_status(brand: dict, schedule_path: Path | None = None) -> dict:
     """Check Building/ and Output/ readiness for every entry in a brand's Strategy/*schedule*.json."""
     strategy = brand['_dir'] / 'Strategy'
@@ -253,10 +263,10 @@ def schedule_status(brand: dict, schedule_path: Path | None = None) -> dict:
         out_dir = (brand['_dir'] / 'Output' / slug) if slug else None
         bld_dir = (brand['_dir'] / 'Building' / slug) if slug else None
         if out_dir and out_dir.is_dir():
-            pngs = len(list(out_dir.glob('slide-*.png')))
+            pngs = _unique_slide_count(out_dir)
             state = 'approved-in-output'
         elif bld_dir and bld_dir.is_dir():
-            pngs = len(list(bld_dir.glob('slide-*.png')))
+            pngs = _unique_slide_count(bld_dir)
             planned = entry.get('slides_planned') or (1 if entry.get('format') == 'single' else 4)
             state = 'artwork-ready' if pngs >= planned else ('partial-artwork' if pngs > 0 else 'brief-ready')
         else:
@@ -341,7 +351,10 @@ def main():
                 print(f"- {r['date']} ({r['weekday']} {r['time']}): `{r['post_folder'] or '-'}` [{r['format']}] -> {r['state']} ({r['pngs']} PNGs)")
         return
 
-    result = build_schedule(brand, args.cadence, start=args.start, posts=args.posts, days=args.days, pattern=args.pattern)
+    try:
+        result = build_schedule(brand, args.cadence, start=args.start, posts=args.posts, days=args.days, pattern=args.pattern)
+    except ValueError as error:
+        parser.exit(2, f'{error}\n')
     if args.write:
         md_path, json_path = write_schedule_files(brand, result)
         print(f'Wrote {md_path}\nWrote {json_path}')

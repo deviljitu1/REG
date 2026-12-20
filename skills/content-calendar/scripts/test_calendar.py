@@ -147,12 +147,17 @@ class ContentCalendarTests(unittest.TestCase):
             post_dir = brand_copy / 'Building/sample-post'
             post_dir.mkdir(parents=True)
             Image.new('RGB', (1080, 1350), (22, 76, 62)).save(post_dir / 'slide-01-v1.png')
+            Image.new('RGB', (1080, 1350), (22, 76, 62)).save(post_dir / 'slide-01-v2.png')
             stat = schedule_status(brand, json_path)
+            self.assertEqual(stat['posts'][0]['pngs'], 1)
             self.assertEqual(stat['posts'][0]['state'], 'partial-artwork')
             grid_out = render_grid_preview(brand, data['entries'], brand_copy / 'Brand/feed/grid-preview.jpg')
             self.assertTrue(grid_out.is_file())
             with Image.open(grid_out) as im:
                 self.assertEqual(im.format, 'JPEG')
+
+        content_rhythm = build_schedule(brand, 'weekly', start=date(2026, 12, 21), pattern='content-rhythm')
+        self.assertTrue(all(e['recommended_background'] for e in content_rhythm['entries']))
 
 
 if __name__ == '__main__':
