@@ -1,0 +1,4 @@
+interface:
+  display_name: "Content Calendar"
+  short_description: "Monthly, Weekly, and Daily content calendars with brand research and REG briefs"
+  default_prompt: "Use $content-calendar to plan on-brand content. Load the brand from BRANDS/<SLUG>/brand.json (run REG brand setup if missing), ask first: Monthly, Weekly, or Daily content? Before a Monthly or next-week plan, ask for Instagram Insights screenshots (with Skip) to analyze performance and update the brand. Run the Timing, Date & Day Research Agent + optional trend/news check, balance single posts and 4:5 carousels, use schedule --write, and inspect the 3-column grid preview."

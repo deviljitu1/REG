@@ -1,0 +1,298 @@
+"""Content calendar planner for Monthly, Weekly, and Daily schedules using REG brand profiles."""
+
+import argparse
+from datetime import date, timedelta
+import json
+from pathlib import Path
+import sys
+
+SKILL = Path(__file__).resolve().parents[1]
+REPO = SKILL.parents[1]
+REG_SCRIPTS = REPO / 'skills/reg/scripts'
+if str(REG_SCRIPTS) not in sys.path:
+    sys.path.insert(0, str(REG_SCRIPTS))
+
+from brand import BrandError, find_brands_dir, load_brand, load_industries, style_options, utf8_output
+from feed_theme import next_role, palette_roles, read_log
+from prepare_plan import load_catalogue
+
+CADENCE_DEFAULTS = {
+    'daily': {'days': 1, 'posts': 1},
+    'weekly': {'days': 7, 'posts': 7},
+    'monthly': {'days': 28, 'posts': 16},
+}
+
+INDUSTRY_RESEARCH_FOCUS = {
+    'cafe': 'Research cafe/coffee shop & F&B Instagram benchmarks, cafe operating hours, meal/hangout decision windows, weather (hot vs cold items), and local holidays.',
+    'saas': 'Research software/tech B2B Instagram benchmarks, customer timezones, workday breaks, and midweek launch/billing cycles.',
+    'gym': 'Research fitness studio Instagram benchmarks, morning vs evening workout peaks, Monday reset habits, and class schedules.',
+    'other': 'Research the brand vertical from CLIENT.md, local operating hours, audience routine, and niche holidays before setting dates/times.',
+}
+
+INDUSTRY_TIME_HINTS = {
+    'cafe': {'carousel': '11:30 AM (pre-lunch swipe; verify local hours/market)', 'single': '5:30 PM (pre-evening service; verify local hours/market)'},
+    'saas': {'carousel': '10:30 AM (mid-morning work break; verify audience TZ)', 'single': '1:00 PM (midday scroll; verify audience TZ)'},
+    'gym': {'carousel': '7:00 AM (morning routine window; verify audience TZ)', 'single': '5:30 PM (post-work training window; verify audience TZ)'},
+    'other': {'carousel': 'Verify audience peak window in Research/', 'single': 'Verify audience peak window in Research/'},
+}
+
+CADENCE_CHOICES = [
+    {'id': 'monthly', 'label': 'Monthly', 'description': '4-week content calendar (12-30 posts) with seasonal hooks, pillars, and feed rotation.'},
+    {'id': 'weekly', 'label': 'Weekly', 'description': '7-day calendar (4-7 posts) with full research, captions, and ready REG post briefs.'},
+    {'id': 'daily', 'label': 'Daily', 'description': 'Single-day post or daily focus routed straight into a REG brief and artwork.'},
+]
+
+
+def _pick_day_offsets(total_days: int, posts: int) -> list[int]:
+    """Spread post indices evenly across total_days without duplicates."""
+    if posts <= 0:
+        raise ValueError('posts must be positive.')
+    if posts >= total_days:
+        return [i % total_days for i in range(posts)]
+    if posts == 1:
+        return [0]
+    step = (total_days - 1) / (posts - 1)
+    offsets = []
+    for idx in range(posts):
+        day_offset = round(idx * step)
+        while day_offset in offsets and day_offset + 1 < total_days:
+            day_offset += 1
+        offsets.append(day_offset)
+    return offsets
+
+
+def _projected_feed_slots(brand: dict, count: int) -> list[dict]:
+    """Simulate consecutive feed_theme roles starting after Output/feed-log.json."""
+    theme = brand.get('feed_theme')
+    if not theme:
+        return [{'feed_role': None, 'feed_hex': None, 'effective_feed_role': None,
+                 'recommended_background': None, 'avoid_full_canvas': False,
+                 'feed_override': False} for _ in range(count)]
+
+    roles_map = palette_roles(brand, theme.get('colours'))
+    avoid_set = {c.upper() for c in brand.get('palette', {}).get('avoid_full_canvas', [])}
+    sim_log = list(read_log(brand))
+    slots = []
+    for _ in range(count):
+        role = next_role(brand, sim_log)
+        hex_code = roles_map.get(role) if role else None
+        is_avoid = bool(hex_code and hex_code.upper() in avoid_set)
+        if is_avoid:
+            eff_role = 'T'
+            rec_bg = roles_map.get('L') or brand.get('palette', {}).get('primary')
+        else:
+            eff_role = role
+            rec_bg = hex_code
+        slots.append({
+            'feed_role': role,
+            'feed_hex': hex_code,
+            'effective_feed_role': eff_role,
+            'recommended_background': rec_bg,
+            'avoid_full_canvas': is_avoid,
+            'feed_override': is_avoid,
+        })
+        sim_log.append({'role': role, 'hex': hex_code})
+    return slots
+
+
+def build_schedule(
+    brand: dict,
+    cadence: str,
+    start: date | None = None,
+    posts: int | None = None,
+    days: int | None = None,
+) -> dict:
+    """Build a structured Monthly, Weekly, or Daily calendar scaffold for a REG brand."""
+    if cadence not in CADENCE_DEFAULTS:
+        raise ValueError(f'Unknown cadence {cadence!r}; choose monthly, weekly or daily.')
+    cfg = CADENCE_DEFAULTS[cadence]
+    total_days = days or cfg['days']
+    total_posts = posts or cfg['posts']
+    start_date = start or date.today()
+
+    pillars = brand.get('pillars') or ['Core Story', 'Product / Offer', 'How It Works', 'Community & Proof']
+    catalogue_ids = [s['id'] for s in load_catalogue(brand)]
+    styles = style_options(brand, catalogue_ids, load_industries()) or ['micro-doodle-photo']
+    house_styles = [s for s in brand.get('house_styles', []) if s] or styles[:2]
+    feed_slots = _projected_feed_slots(brand, total_posts)
+    offsets = _pick_day_offsets(total_days, total_posts)
+    industry = brand.get('industry', 'other')
+    time_hints = INDUSTRY_TIME_HINTS.get(industry, INDUSTRY_TIME_HINTS['other'])
+
+    entries = []
+    for idx, day_offset in enumerate(offsets):
+        post_date = start_date + timedelta(days=day_offset)
+        fmt = 'carousel' if idx % 2 == 0 else 'single'
+        feed = feed_slots[idx]
+        entries.append({
+            'slot': idx + 1,
+            'date': post_date.isoformat(),
+            'weekday': post_date.strftime('%A'),
+            'suggested_time': time_hints[fmt],
+            'pillar': pillars[idx % len(pillars)],
+            'format': fmt,
+            'canvas': '1080x1350 (4:5)',
+            'suggested_style': house_styles[idx % len(house_styles)],
+            **feed,
+        })
+
+    format_mix = {
+        'carousel': sum(1 for e in entries if e['format'] == 'carousel'),
+        'single': sum(1 for e in entries if e['format'] == 'single'),
+    }
+
+    return {
+        'brand': brand['slug'],
+        'brand_name': brand['name'],
+        'industry': industry,
+        'timing_research_focus': INDUSTRY_RESEARCH_FOCUS.get(industry, INDUSTRY_RESEARCH_FOCUS['other']),
+        'cadence': cadence,
+        'start_date': start_date.isoformat(),
+        'end_date': (start_date + timedelta(days=total_days - 1)).isoformat(),
+        'total_posts': total_posts,
+        'format_mix': format_mix,
+        'feed_pattern': (brand.get('feed_theme') or {}).get('pattern'),
+        'entries': entries,
+    }
+
+
+def format_markdown(schedule: dict) -> str:
+    """Render a calendar scaffold dict as clean Markdown."""
+    mix = schedule.get('format_mix') or {}
+    mix_text = f"{mix.get('carousel', 0)} carousel(s), {mix.get('single', 0)} single(s)"
+    lines = [
+        f"# {schedule['brand_name']} — {schedule['cadence'].title()} Content Calendar",
+        '',
+        f"- **Range:** {schedule['start_date']} to {schedule['end_date']} ({schedule['total_posts']} posts)",
+        f"- **Industry research focus (`{schedule.get('industry', 'other')}`):** {schedule.get('timing_research_focus', '')}",
+        f"- **Format mix:** {mix_text}",
+        f"- **Feed pattern:** {schedule['feed_pattern'] or 'none'}",
+        '',
+        '| # | Date | Day | Time | Pillar | Format | Style | Feed Role | Suggested Cover Bg |',
+        '|---|---|---|---|---|---|---|---|---|',
+    ]
+    for e in schedule['entries']:
+        role_text = e['feed_role'] or '-'
+        if e['avoid_full_canvas']:
+            role_text = f"{e['feed_role']} (use {e['effective_feed_role']} accent; avoid full {e['feed_hex']})"
+        lines.append(
+            f"| {e['slot']} | {e['date']} | {e['weekday']} | {e['suggested_time']} | {e['pillar']} | "
+            f"{e['format']} | `{e['suggested_style']}` | {role_text} | `{e['recommended_background'] or '-'}` |"
+        )
+    return '\n'.join(lines) + '\n'
+
+
+def write_schedule_files(brand: dict, schedule: dict) -> tuple[Path, Path]:
+    """Save <cadence>-content-calendar-<start>.md and <cadence>-schedule-<start>.json in Strategy/."""
+    strategy = brand['_dir'] / 'Strategy'
+    strategy.mkdir(parents=True, exist_ok=True)
+    cadence = schedule['cadence']
+    start = schedule['start_date']
+    md_path = strategy / f'{cadence}-content-calendar-{start}.md'
+    json_path = strategy / f'{cadence}-schedule-{start}.json'
+    md_path.write_text(format_markdown(schedule), encoding='utf-8')
+    json_path.write_text(json.dumps(schedule, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    return md_path, json_path
+
+
+def schedule_status(brand: dict, schedule_path: Path | None = None) -> dict:
+    """Check Building/ and Output/ readiness for every entry in a brand's Strategy/*schedule*.json."""
+    strategy = brand['_dir'] / 'Strategy'
+    if schedule_path is None:
+        candidates = sorted(strategy.glob('*schedule*.json'))
+        if not candidates:
+            raise ValueError(f'No *schedule*.json found in {strategy}.')
+        schedule_path = candidates[-1]
+    data = json.loads(schedule_path.read_text(encoding='utf-8-sig'))
+    posts = data.get('posts') or data.get('entries') or []
+    rows = []
+    for entry in posts:
+        slug = entry.get('post_folder') or entry.get('slug') or ''
+        date_val = entry.get('scheduled_date') or entry.get('date') or ''
+        out_dir = (brand['_dir'] / 'Output' / slug) if slug else None
+        bld_dir = (brand['_dir'] / 'Building' / slug) if slug else None
+        if out_dir and out_dir.is_dir():
+            pngs = len(list(out_dir.glob('slide-*.png')))
+            state = 'approved-in-output'
+        elif bld_dir and bld_dir.is_dir():
+            pngs = len(list(bld_dir.glob('slide-*.png')))
+            planned = entry.get('slides_planned') or (1 if entry.get('format') == 'single' else 4)
+            state = 'artwork-ready' if pngs >= planned else ('partial-artwork' if pngs > 0 else 'brief-ready')
+        else:
+            pngs = 0
+            state = 'unstarted'
+        rows.append({
+            'date': date_val,
+            'weekday': entry.get('weekday', ''),
+            'time': entry.get('scheduled_time_ist') or entry.get('suggested_time', ''),
+            'post_folder': slug,
+            'format': entry.get('format', ''),
+            'pngs': pngs,
+            'state': state,
+        })
+    return {'brand': brand['slug'], 'schedule_file': str(schedule_path), 'posts': rows}
+
+
+def main():
+    utf8_output()
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest='command', required=True)
+
+    sub.add_parser('cadence', help='Print the Monthly / Weekly / Daily selection prompt and options.')
+
+    sched = sub.add_parser('schedule', help='Generate a Monthly, Weekly, or Daily calendar scaffold for a brand.')
+    sched.add_argument('brand', help='Brand id, e.g. copper-kettle-cafe')
+    sched.add_argument('--cadence', choices=('monthly', 'weekly', 'daily'), required=True)
+    sched.add_argument('--start', type=date.fromisoformat, default=None, help='YYYY-MM-DD start date (default: today)')
+    sched.add_argument('--posts', type=int, default=None, help='Override number of posts in window')
+    sched.add_argument('--days', type=int, default=None, help='Override window length in days')
+    sched.add_argument('--write', action='store_true', help='Save Markdown and JSON schedules directly to BRANDS/<SLUG>/Strategy/')
+    sched.add_argument('--brands-dir', type=Path)
+    sched.add_argument('--json', action='store_true')
+
+    stat = sub.add_parser('status', help='Show Building/ and Output/ readiness for a brand schedule.')
+    stat.add_argument('brand', help='Brand id, e.g. chia-cafe')
+    stat.add_argument('--schedule', type=Path, help='Specific Strategy/*schedule*.json file')
+    stat.add_argument('--brands-dir', type=Path)
+    stat.add_argument('--json', action='store_true')
+
+    args = parser.parse_args()
+    if args.command == 'cadence':
+        print(json.dumps({
+            'question': 'Do you want Monthly, Weekly, or Daily content?',
+            'options': CADENCE_CHOICES,
+        }, ensure_ascii=False, indent=2))
+        return
+
+    try:
+        brand = load_brand(args.brand, find_brands_dir(args.brands_dir))
+    except BrandError as error:
+        parser.exit(2, f'{error}\n')
+
+    if args.command == 'status':
+        try:
+            report = schedule_status(brand, args.schedule)
+        except ValueError as error:
+            parser.exit(2, f'{error}\n')
+        if args.json:
+            print(json.dumps(report, ensure_ascii=False, indent=2))
+        else:
+            print(f"# {brand['name']} — Schedule Status ({Path(report['schedule_file']).name})\n")
+            for r in report['posts']:
+                print(f"- {r['date']} ({r['weekday']} {r['time']}): `{r['post_folder'] or '-'}` [{r['format']}] -> {r['state']} ({r['pngs']} PNGs)")
+        return
+
+    result = build_schedule(brand, args.cadence, start=args.start, posts=args.posts, days=args.days)
+    if args.write:
+        md_path, json_path = write_schedule_files(brand, result)
+        print(f'Wrote {md_path}\nWrote {json_path}')
+        if not args.json:
+            return
+    if args.json:
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    else:
+        print(format_markdown(result))
+
+
+if __name__ == '__main__':
+    main()

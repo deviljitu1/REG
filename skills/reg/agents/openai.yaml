@@ -1,4 +1,4 @@
 interface:
   display_name: "REG"
   short_description: "On-brand single-image posts and 4:5 carousels for any business"
-  default_prompt: "Use $reg to make an on-brand post or carousel. Load the brand from BRANDS/<SLUG>/brand.json (run brand setup first if it is missing), fact-check the copy, then offer design-route buttons with free text before artwork: saved style, an explicitly chosen original design, or an owner reference."
+  default_prompt: "Use $reg to make an on-brand post or carousel. Load the brand from BRANDS/<SLUG>/brand.json (run brand setup first if it is missing), ask Monthly, Weekly, or Daily content if not specified (use $content-calendar for Weekly/Monthly plans), fact-check the copy, then offer design-route buttons with free text before artwork."

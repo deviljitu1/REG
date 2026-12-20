@@ -8,4 +8,4 @@ dependencies = [
 ]
 
 [tool.pyrefly]
-search-path = ["skills/reg/scripts"]
+search-path = ["skills/reg/scripts", "skills/content-calendar/scripts"]
