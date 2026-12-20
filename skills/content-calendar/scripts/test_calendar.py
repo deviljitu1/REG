@@ -18,7 +18,7 @@ if str(REPO / 'skills/reg/scripts') not in sys.path:
     sys.path.insert(0, str(REPO / 'skills/reg/scripts'))
 
 from brand import load_brand
-from content_calendar import build_schedule, format_markdown, schedule_status, write_schedule_files
+from content_calendar import build_schedule, format_markdown, grid_choices_for, schedule_status, write_schedule_files
 from grid_preview import render_grid_preview
 
 
@@ -110,6 +110,25 @@ class ContentCalendarTests(unittest.TestCase):
                 if markers.search(line):
                     hits.append(f'{path.relative_to(SKILL)}:{n}: {line.strip()[:80]}')
         self.assertEqual(hits, [], '\n'.join(hits[:40]))
+
+    def test_grid_choices_and_pattern_override(self):
+        brand = load_brand('copper-kettle-cafe', EXAMPLES)
+        brand = dict(brand)
+        brand['feed_theme'] = {
+            'platform': 'instagram',
+            'colours': 3,
+            'pattern': 'soft-rotation',
+            'roles': {'L': '#F3EBDD', 'D': '#3B2A20', 'A': '#C2673F'},
+            'accent_max_per_3': 1,
+        }
+        choices = grid_choices_for(brand)
+        self.assertIn('Which Instagram grid pattern', choices['question'])
+        self.assertEqual(choices['current_pattern'], 'soft-rotation')
+        self.assertTrue(any(o['id'] == 'checkerboard' for o in choices['options']))
+
+        checker = build_schedule(brand, 'weekly', start=date(2026, 12, 21), pattern='checkerboard')
+        self.assertEqual(checker['feed_pattern'], 'checkerboard')
+        self.assertEqual([e['feed_role'] for e in checker['entries'][:4]], ['L', 'D', 'L', 'D'])
 
     def test_write_status_and_grid_preview(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -32,7 +32,7 @@ Ask: **"Do you already have brand material?"** Buttons: *Upload files* / *Paste 
   1. Ask for the feed: screenshots of their Instagram grid, or images dropped in `Brand/feed/`. Measure them with `<skill>/scripts/analyze_reference.py <image>` and propose 2-4 colours with roles (L light, D dark, A brand accent, S secondary) from what is there plus the brand palette. With no feed, propose roles from the palette and the industry guide's look.
   2. Ask how many colours the feed should use: *2* (light + brand colour, calm and minimal) / *3* (light + dark + brand colour, the usual choice) / *4* (adds one secondary colour, more variety). Never more than 4.
   3. Save the brand first (step 5) so its folder exists, then run `python <skill>/scripts/feed_preview.py --brand <brand> --colours <n>` and show `Brand/feed/previews/all-patterns.svg`. Only patterns that work with that many colours are drawn, in the brand's colours.
-  4. The owner picks one pattern; *Soft rotation* is the default. Save it with the answers as `"feed_theme": {"platform": "instagram", "colours": n, "pattern": "<id>", "roles": {...}, "accent_max_per_3": 1, "notes": ""}` and run `brand.py save` again.
+  4. **Explicitly ask the owner with reply buttons + free text: *"Which Instagram grid pattern do you want to select?"*** List the patterns rendered for their colour count (`Soft rotation` first as recommended, plus options such as `Content rhythm`, `Photo first`, `Checkerboard`, `Row stripes`, `Split tiles`, `Brand type`, `One pop`). Save their chosen pattern as `"feed_theme": {"platform": "instagram", "colours": n, "pattern": "<id>", "roles": {...}, "accent_max_per_3": 1, "notes": ""}` and run `brand.py save` again.
 
 ## Step 4. Safety
 

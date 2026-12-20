@@ -32,14 +32,18 @@ Only skip this question if the current request already named `monthly`, `weekly`
 6. **Ask for Instagram Insights Monthly & Between Weeks ([analytics feedback](references/analytics-feedback.md)):** Whenever starting a **Monthly** calendar or a **subsequent Weekly** calendar (`Output/feed-log.json` or an earlier `Strategy/*content-calendar*.md` exists), ask the owner upfront for an **Instagram Insights screenshot** (`Most Active Times`, saves/shares, reach, top posts) or summary (with a `Skip` option). Analyze what worked, save notes in `Research/instagram-insights.md` (template: [instagram insights template](references/templates/instagram-insights.md)), update `Strategy/rejected-and-preferences.md` (plus `brand.json` via `"update brand"` if rules/times change), and double down on winning topics, formats, and `Account-verified` hours.
 7. **Verify external facts:** Any weather, holiday, local event, trend/news claim, timing benchmark, market stat, or platform claim must follow REG [fact-check](../reg/references/fact-check.md) (open source, check date and wording, cite source URL + checked date in `Research/`, never put URLs/citations on artwork).
 
-## 3. Generate the Calendar Scaffold & Grid Preview
+## 3. Choose Grid Pattern, Build Calendar Scaffold & Grid Preview
 
+- **Grid pattern selection (ask the user):** Before locking a Monthly or Weekly schedule or generating a grid preview, list matching patterns with `python skills/content-calendar/scripts/content_calendar.py grids <brand>` (and `Brand/feed/previews/all-patterns.svg` from `feed_preview.py`), and ask with reply buttons + free text:
+  > **"Which Instagram grid pattern do you want to select?"**
+  Put the brand's current `feed_theme.pattern` (or *Soft rotation*) first as recommended, alongside valid options for that brand's 2–4 colours (`content-rhythm`, `photo-first`, `checkerboard`, `row-stripes`, `balanced-rows`, `split-tiles`, `brand-type`, `one-pop`, etc.). Pass `--pattern <id>` if the user picks a different grid for this cycle (or run `"update brand"` to save it permanently in `brand.json`).
 - **Mandatory format mix:** Weekly and Monthly calendars must include a balanced mix of **`single`** posts and **`carousel`** posts (never all-singles or all-carousels; alternate `carousel` and `single` across consecutive slots, e.g. `4 carousels + 3 singles` in a 7-day week).
 
 Use `skills/content-calendar/scripts/content_calendar.py` to project exact dates, pillar rotation, `carousel`/`single` mix, style suggestions (`brand.py styles <brand>`), and Instagram `feed_theme` colour roles without colliding with `avoid_full_canvas`. Pass `--write` to save directly into `BRANDS/<SLUG>/Strategy/`, run `status` to track `Building/` and `Output/` readiness, and run `grid_preview.py` to render a real 3-column Instagram grid preview from all generated covers:
 
 ```sh
-python skills/content-calendar/scripts/content_calendar.py schedule <brand> --cadence weekly --start YYYY-MM-DD --write
+python skills/content-calendar/scripts/content_calendar.py grids <brand>
+python skills/content-calendar/scripts/content_calendar.py schedule <brand> --cadence weekly --start YYYY-MM-DD --pattern soft-rotation --write
 python skills/content-calendar/scripts/content_calendar.py status <brand>
 python skills/content-calendar/scripts/grid_preview.py <brand>
 ```

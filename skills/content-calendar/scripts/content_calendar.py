@@ -13,6 +13,7 @@ if str(REG_SCRIPTS) not in sys.path:
     sys.path.insert(0, str(REG_SCRIPTS))
 
 from brand import BrandError, find_brands_dir, load_brand, load_industries, style_options, utf8_output
+from feed_preview import patterns_for
 from feed_theme import next_role, palette_roles, read_log
 from prepare_plan import load_catalogue
 
@@ -61,20 +62,36 @@ def _pick_day_offsets(total_days: int, posts: int) -> list[int]:
     return offsets
 
 
-def _projected_feed_slots(brand: dict, count: int) -> list[dict]:
+def _projected_feed_slots(brand: dict, count: int, pattern: str | None = None) -> list[dict]:
     """Simulate consecutive feed_theme roles starting after Output/feed-log.json."""
     theme = brand.get('feed_theme')
-    if not theme:
+    if not theme and not pattern:
         return [{'feed_role': None, 'feed_hex': None, 'effective_feed_role': None,
                  'recommended_background': None, 'avoid_full_canvas': False,
                  'feed_override': False} for _ in range(count)]
 
-    roles_map = palette_roles(brand, theme.get('colours'))
+    effective_brand = dict(brand)
+    if theme:
+        effective_theme = dict(theme)
+        if pattern:
+            effective_theme['pattern'] = pattern
+    else:
+        colours = 3
+        effective_theme = {
+            'platform': 'instagram',
+            'colours': colours,
+            'pattern': pattern,
+            'roles': palette_roles(brand, colours),
+            'accent_max_per_3': 1,
+        }
+    effective_brand['feed_theme'] = effective_theme
+
+    roles_map = palette_roles(effective_brand, effective_theme.get('colours'))
     avoid_set = {c.upper() for c in brand.get('palette', {}).get('avoid_full_canvas', [])}
     sim_log = list(read_log(brand))
     slots = []
     for _ in range(count):
-        role = next_role(brand, sim_log)
+        role = next_role(effective_brand, sim_log)
         hex_code = roles_map.get(role) if role else None
         is_avoid = bool(hex_code and hex_code.upper() in avoid_set)
         if is_avoid:
@@ -89,10 +106,33 @@ def _projected_feed_slots(brand: dict, count: int) -> list[dict]:
             'effective_feed_role': eff_role,
             'recommended_background': rec_bg,
             'avoid_full_canvas': is_avoid,
-            'feed_override': is_avoid,
+            'feed_override': is_avoid or bool(pattern and theme and pattern != theme.get('pattern')),
         })
         sim_log.append({'role': role, 'hex': hex_code})
     return slots
+
+
+def grid_choices_for(brand: dict, colours: int | None = None) -> dict:
+    """List valid Instagram grid patterns for this brand's colour count with its saved choice marked."""
+    theme = brand.get('feed_theme') or {}
+    count = colours or theme.get('colours') or 3
+    current = theme.get('pattern')
+    options = []
+    for pat in patterns_for(count):
+        options.append({
+            'id': pat['id'],
+            'name': pat['name'],
+            'sturdiness': pat['sturdiness'],
+            'rule': pat['rule'],
+            'is_current': pat['id'] == current,
+        })
+    return {
+        'brand': brand['slug'],
+        'colours': count,
+        'current_pattern': current,
+        'question': 'Which Instagram grid pattern do you want to select?',
+        'options': options,
+    }
 
 
 def build_schedule(
@@ -101,6 +141,7 @@ def build_schedule(
     start: date | None = None,
     posts: int | None = None,
     days: int | None = None,
+    pattern: str | None = None,
 ) -> dict:
     """Build a structured Monthly, Weekly, or Daily calendar scaffold for a REG brand."""
     if cadence not in CADENCE_DEFAULTS:
@@ -114,7 +155,7 @@ def build_schedule(
     catalogue_ids = [s['id'] for s in load_catalogue(brand)]
     styles = style_options(brand, catalogue_ids, load_industries()) or ['micro-doodle-photo']
     house_styles = [s for s in brand.get('house_styles', []) if s] or styles[:2]
-    feed_slots = _projected_feed_slots(brand, total_posts)
+    feed_slots = _projected_feed_slots(brand, total_posts, pattern=pattern)
     offsets = _pick_day_offsets(total_days, total_posts)
     industry = brand.get('industry', 'other')
     time_hints = INDUSTRY_TIME_HINTS.get(industry, INDUSTRY_TIME_HINTS['other'])
@@ -151,7 +192,7 @@ def build_schedule(
         'end_date': (start_date + timedelta(days=total_days - 1)).isoformat(),
         'total_posts': total_posts,
         'format_mix': format_mix,
-        'feed_pattern': (brand.get('feed_theme') or {}).get('pattern'),
+        'feed_pattern': pattern or (brand.get('feed_theme') or {}).get('pattern'),
         'entries': entries,
     }
 
@@ -246,9 +287,16 @@ def main():
     sched.add_argument('--start', type=date.fromisoformat, default=None, help='YYYY-MM-DD start date (default: today)')
     sched.add_argument('--posts', type=int, default=None, help='Override number of posts in window')
     sched.add_argument('--days', type=int, default=None, help='Override window length in days')
+    sched.add_argument('--pattern', help='Override feed grid pattern id (run grids command to list choices)')
     sched.add_argument('--write', action='store_true', help='Save Markdown and JSON schedules directly to BRANDS/<SLUG>/Strategy/')
     sched.add_argument('--brands-dir', type=Path)
     sched.add_argument('--json', action='store_true')
+
+    grids = sub.add_parser('grids', help='List selectable Instagram grid patterns for this brand.')
+    grids.add_argument('brand', help='Brand id, e.g. copper-kettle-cafe')
+    grids.add_argument('--colours', type=int, choices=(2, 3, 4))
+    grids.add_argument('--brands-dir', type=Path)
+    grids.add_argument('--json', action='store_true')
 
     stat = sub.add_parser('status', help='Show Building/ and Output/ readiness for a brand schedule.')
     stat.add_argument('brand', help='Brand id, e.g. copper-kettle-cafe')
@@ -269,6 +317,17 @@ def main():
     except BrandError as error:
         parser.exit(2, f'{error}\n')
 
+    if args.command == 'grids':
+        choices = grid_choices_for(brand, colours=args.colours)
+        if args.json:
+            print(json.dumps(choices, ensure_ascii=False, indent=2))
+        else:
+            print(choices['question'] + f" (for {choices['colours']} colours)\n")
+            for opt in choices['options']:
+                tag = ' [current]' if opt['is_current'] else ''
+                print(f"- {opt['id']}{tag}: {opt['name']} (sturdiness: {opt['sturdiness']}) — {opt['rule']}")
+        return
+
     if args.command == 'status':
         try:
             report = schedule_status(brand, args.schedule)
@@ -282,7 +341,7 @@ def main():
                 print(f"- {r['date']} ({r['weekday']} {r['time']}): `{r['post_folder'] or '-'}` [{r['format']}] -> {r['state']} ({r['pngs']} PNGs)")
         return
 
-    result = build_schedule(brand, args.cadence, start=args.start, posts=args.posts, days=args.days)
+    result = build_schedule(brand, args.cadence, start=args.start, posts=args.posts, days=args.days, pattern=args.pattern)
     if args.write:
         md_path, json_path = write_schedule_files(brand, result)
         print(f'Wrote {md_path}\nWrote {json_path}')
