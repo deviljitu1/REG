@@ -409,7 +409,7 @@ def render_reel(brief_path: Path, brands_dir: Path | None = None) -> dict:
             part_mp4 = tmp_dir / f'part_{idx}.mp4'
 
             if src.suffix.lower() in IMAGE_EXTS:
-                frames = max(1, int(round(dur * FPS)))
+                frames = max(1, round(dur * FPS))
                 vf = (
                     f"[0:v]scale=1200:-2,zoompan=z='min(zoom+0.0008,1.10)':d={frames}:s={OUT_W}x{OUT_H}:fps={FPS},"
                     f"format=yuv420p[base];[base][1:v]overlay=0:0:format=auto[v]"

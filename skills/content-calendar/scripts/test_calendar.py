@@ -238,7 +238,9 @@ class WholeWeekTests(unittest.TestCase):
         self.assertEqual(run.returncode, 0, run.stderr)
         with Image.open(brand['_dir'] / 'Brand/feed/grid-preview.jpg') as im:
             # Slot 2 of 7, newest first: last tile of the second row.
-            r, g, b = im.convert('RGB').getpixel((840, 700))
+            pixel = im.convert('RGB').getpixel((840, 700))
+        assert isinstance(pixel, tuple)
+        r, g, b = pixel[:3]
         self.assertTrue(g > 150 and r < 60 and b < 60, (r, g, b))
 
     def test_new_post_keeps_notes_and_refuses_a_used_or_missing_slot(self):
@@ -365,10 +367,12 @@ class GridPreviewTests(unittest.TestCase):
 
     def test_caption_shows_the_whole_time(self):
         from grid_preview import tile_caption
-        entry = {'date': '2027-01-04', 'weekday': 'Monday', 'format': 'carousel', 'feed_role': 'D',
-                 'suggested_time': '11:30 AM (pre-lunch swipe; verify local hours/market)'}
+        entry: dict[str, str | None] = {
+            'date': '2027-01-04', 'weekday': 'Monday', 'format': 'carousel', 'feed_role': 'D',
+            'suggested_time': '11:30 AM (pre-lunch swipe; verify local hours/market)',
+        }
         self.assertEqual(tile_caption(entry, 1), 'Mon 01-04 • 11:30 AM • Carousel • D')
-        entry.update(suggested_time='Verify audience peak window in Research/', format='single', feed_role=None)
+        entry.update({'suggested_time': 'Verify audience peak window in Research/', 'format': 'single', 'feed_role': None})
         self.assertEqual(tile_caption(entry, 1), 'Mon 01-04 • time to confirm • Single')
         entry['suggested_time'] = '8:15 PM IST'
         self.assertIn('8:15 PM', tile_caption(entry, 1))
@@ -382,7 +386,9 @@ class GridPreviewTests(unittest.TestCase):
             folder.mkdir(parents=True)
             for v in (1, 2, 9, 10):
                 Image.new('RGB', (8, 10)).save(folder / f'slide-01-v{v}.png')
-            self.assertEqual(grid_preview._find_post_cover(Path(tmp), 'soup').name, 'slide-01-v10.png')
+            cover = grid_preview._find_post_cover(Path(tmp), 'soup')
+            assert cover is not None
+            self.assertEqual(cover.name, 'slide-01-v10.png')
 
 
 def contrast(rgb, hex_colour):
