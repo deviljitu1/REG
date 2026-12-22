@@ -7,15 +7,17 @@ from pathlib import Path
 import sys
 
 SKILL = Path(__file__).resolve().parents[1]
-REPO = SKILL.parents[1]
-REG_SCRIPTS = REPO / 'skills/reg/scripts'
+REG_SCRIPTS = SKILL.parent / 'reg/scripts'
+if not REG_SCRIPTS.is_dir():
+    sys.exit(f'Install the reg skill next to content-calendar: {REG_SCRIPTS} was not found.')
 if str(REG_SCRIPTS) not in sys.path:
     sys.path.insert(0, str(REG_SCRIPTS))
 
 from brand import BrandError, find_brands_dir, load_brand, load_industries, style_options, utf8_output
+from calendar_slots import read_schedule, read_schedules, schedule_entries
 from feed_preview import patterns_for
 from feed_theme import next_role, palette_roles, read_log
-from post_folders import SLIDE
+from post_folders import SLIDE, new_post
 from prepare_plan import load_catalogue
 
 CADENCE_DEFAULTS = {
@@ -206,6 +208,10 @@ def build_schedule(
     }
 
 
+def _folder_cell(entry: dict) -> str:
+    return f"`Building/{entry['post_folder']}/`" if entry.get('post_folder') else '-'
+
+
 def format_markdown(schedule: dict) -> str:
     """Render a calendar scaffold dict as clean Markdown."""
     mix = schedule.get('format_mix') or {}
@@ -218,8 +224,8 @@ def format_markdown(schedule: dict) -> str:
         f"- **Format mix:** {mix_text}",
         f"- **Feed pattern:** {schedule['feed_pattern'] or 'none'}",
         '',
-        '| # | Date | Day | Time | Pillar | Format | Style | Feed Role | Suggested Cover Bg |',
-        '|---|---|---|---|---|---|---|---|---|',
+        '| # | Date | Day | Time | Pillar | Format | Style | Feed Role | Suggested Cover Bg | Post folder |',
+        '|---|---|---|---|---|---|---|---|---|---|',
     ]
     for e in schedule['entries']:
         role_text = e['feed_role'] or '-'
@@ -227,22 +233,61 @@ def format_markdown(schedule: dict) -> str:
             role_text = f"{e['feed_role']} (use {e['effective_feed_role']} accent; avoid full {e['feed_hex']})"
         lines.append(
             f"| {e['slot']} | {e['date']} | {e['weekday']} | {e['suggested_time']} | {e['pillar']} | "
-            f"{e['format']} | `{e['suggested_style']}` | {role_text} | `{e['recommended_background'] or '-'}` |"
+            f"{e['format']} | `{e['suggested_style']}` | {role_text} | `{e['recommended_background'] or '-'}` | {_folder_cell(e)} |"
         )
     return '\n'.join(lines) + '\n'
 
 
-def write_schedule_files(brand: dict, schedule: dict) -> tuple[Path, Path]:
-    """Save <cadence>-content-calendar-<start>.md and <cadence>-schedule-<start>.json in Strategy/."""
+def write_schedule_files(brand: dict, schedule: dict, replace: bool = False) -> tuple[Path, Path]:
+    """Save <cadence>-content-calendar-<start>.md and <cadence>-schedule-<start>.json in Strategy/.
+
+    A saved calendar may hold the owner's edits and linked posts, so it is only replaced on request.
+    """
     strategy = brand['_dir'] / 'Strategy'
     strategy.mkdir(parents=True, exist_ok=True)
     cadence = schedule['cadence']
     start = schedule['start_date']
     md_path = strategy / f'{cadence}-content-calendar-{start}.md'
     json_path = strategy / f'{cadence}-schedule-{start}.json'
+    existing = [p.name for p in (md_path, json_path) if p.exists()]
+    if existing and not replace:
+        raise ValueError(f'Already saved in {strategy}: {", ".join(existing)}. Nothing was changed. Edit those files, or add '
+                         '--replace if the owner wants a new plan (edits and linked post folders in the old one are lost).')
     md_path.write_text(format_markdown(schedule), encoding='utf-8')
     json_path.write_text(json.dumps(schedule, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     return md_path, json_path
+
+
+def pick_schedule(brand: dict, schedule_path: Path | None = None) -> tuple[Path, dict]:
+    """The given schedule file, or the brand's newest one (latest start date)."""
+    if schedule_path is not None:
+        return schedule_path, read_schedule(schedule_path)
+    saved = read_schedules(brand)
+    if not saved:
+        raise ValueError(f'No *schedule*.json found in {brand["_dir"] / "Strategy"}. Run content_calendar.py schedule --write first.')
+    return saved[-1]
+
+
+def start_post(brand: dict, slot: int, title: str, schedule_path: Path | None = None) -> tuple[Path, dict]:
+    """Make the Building/ folder for a calendar slot and link it in the schedule's JSON and Markdown."""
+    path, data = pick_schedule(brand, schedule_path)
+    entry = next((e for n, e in enumerate(schedule_entries(data), 1) if e.get('slot', n) == slot), None)
+    if entry is None:
+        raise ValueError(f'{path.name} has no slot {slot} (it has {len(schedule_entries(data))} posts).')
+    if entry.get('post_folder'):
+        raise ValueError(f'Slot {slot} in {path.name} already has Building/{entry["post_folder"]}/.')
+    folder = new_post(brand, title)
+    entry['post_folder'] = folder.name
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    md_path = path.with_name(path.name.replace('-schedule-', '-content-calendar-')).with_suffix('.md')
+    if md_path.is_file():
+        # Fill only the empty folder cell of this slot's row, so notes and edits stay.
+        lines = md_path.read_text(encoding='utf-8').split('\n')
+        for i, line in enumerate(lines):
+            if line.startswith(f'| {slot} | {entry.get("date")} |') and line.rstrip().endswith('| - |'):
+                lines[i] = line.rstrip()[:-len('- |')] + f'{_folder_cell(entry)} |'
+        md_path.write_text('\n'.join(lines), encoding='utf-8')
+    return folder, entry
 
 
 def _unique_slide_count(folder: Path) -> int:
@@ -252,14 +297,8 @@ def _unique_slide_count(folder: Path) -> int:
 
 def schedule_status(brand: dict, schedule_path: Path | None = None) -> dict:
     """Check Building/ and Output/ readiness for every entry in a brand's Strategy/*schedule*.json."""
-    strategy = brand['_dir'] / 'Strategy'
-    if schedule_path is None:
-        candidates = sorted(strategy.glob('*schedule*.json'))
-        if not candidates:
-            raise ValueError(f'No *schedule*.json found in {strategy}.')
-        schedule_path = candidates[-1]
-    data = json.loads(schedule_path.read_text(encoding='utf-8-sig'))
-    posts = data.get('posts') or data.get('entries') or []
+    schedule_path, data = pick_schedule(brand, schedule_path)
+    posts = schedule_entries(data)
     rows = []
     for entry in posts:
         slug = entry.get('post_folder') or entry.get('slug') or ''
@@ -272,7 +311,10 @@ def schedule_status(brand: dict, schedule_path: Path | None = None) -> dict:
         elif bld_dir and bld_dir.is_dir():
             pngs = _unique_slide_count(bld_dir)
             planned = entry.get('slides_planned') or (1 if entry.get('format') == 'single' else 4)
-            state = 'artwork-ready' if pngs >= planned else ('partial-artwork' if pngs > 0 else 'brief-ready')
+            if pngs:
+                state = 'artwork-ready' if pngs >= planned else 'partial-artwork'
+            else:
+                state = 'brief-ready' if (bld_dir / 'brief.json').is_file() else 'needs-brief'
         else:
             pngs = 0
             state = 'unstarted'
@@ -303,8 +345,16 @@ def main():
     sched.add_argument('--days', type=int, default=None, help='Override window length in days')
     sched.add_argument('--pattern', help='Override feed grid pattern id (run grids command to list choices)')
     sched.add_argument('--write', action='store_true', help='Save Markdown and JSON schedules directly to BRANDS/<SLUG>/Strategy/')
+    sched.add_argument('--replace', action='store_true', help='With --write: replace a calendar already saved for this start date')
     sched.add_argument('--brands-dir', type=Path)
     sched.add_argument('--json', action='store_true')
+
+    post = sub.add_parser('new-post', help="Make a calendar slot's Building/ folder and link it in the schedule.")
+    post.add_argument('brand', help='Brand id, e.g. copper-kettle-cafe')
+    post.add_argument('slot', type=int, help='Slot number (# column in the calendar)')
+    post.add_argument('title', help='Post title; becomes the folder name (no dates)')
+    post.add_argument('--schedule', type=Path, help='Specific Strategy/*schedule*.json file (default: the newest)')
+    post.add_argument('--brands-dir', type=Path)
 
     grids = sub.add_parser('grids', help='List selectable Instagram grid patterns for this brand.')
     grids.add_argument('brand', help='Brand id, e.g. copper-kettle-cafe')
@@ -342,6 +392,16 @@ def main():
                 print(f"- {opt['id']}{tag}: {opt['name']} (sturdiness: {opt['sturdiness']}) — {opt['rule']}")
         return
 
+    if args.command == 'new-post':
+        try:
+            folder, entry = start_post(brand, args.slot, args.title, args.schedule)
+        except ValueError as error:
+            parser.exit(2, f'{error}\n')
+        print(folder)
+        if entry.get('feed_role'):
+            print(f"feed_role: {entry['effective_feed_role']}, cover background: {entry['recommended_background']}")
+        return
+
     if args.command == 'status':
         try:
             report = schedule_status(brand, args.schedule)
@@ -360,7 +420,10 @@ def main():
     except ValueError as error:
         parser.exit(2, f'{error}\n')
     if args.write:
-        md_path, json_path = write_schedule_files(brand, result)
+        try:
+            md_path, json_path = write_schedule_files(brand, result, replace=args.replace)
+        except ValueError as error:
+            parser.exit(2, f'{error}\n')
         print(f'Wrote {md_path}\nWrote {json_path}')
         if not args.json:
             return

@@ -5,14 +5,14 @@ description: "Make on-brand single-image posts and 4:5 carousels for any busines
 
 # REG: on-brand posts and carousels for any business
 
-REG makes **single-image posts and carousels** (default **4:5, `1080x1350`**) for any business. Every post follows that brand's profile (`BRANDS/<SLUG>/brand.json`): its facts, claims rules, palette, art rules and Instagram feed theme. Artwork comes only from the built-in image generator, in a design route the owner chooses.
+REG makes **single-image posts and carousels** (default **4:5, `1080x1350`**) for any business. Every post follows that brand's profile (`BRANDS/<SLUG>/brand.json`): its facts, claims rules, palette, art rules and Instagram feed theme. Artwork comes from the built-in image generator or, without one, the bundled code library ([build routes](references/build-routes.md)), in a design route the owner chooses.
 
 ## 1. Brand gate and cadence check (every request)
 
 1. Work from the owner's workspace (the folder that holds, or will hold, `BRANDS/`), never from inside this skill's folder. `<skill>` below means this skill's folder (where this `SKILL.md` is). Scripts find the brands folder from `--brands-dir`, else the `REG_BRANDS_DIR` environment variable, else the nearest `BRANDS/` in the current folder or a parent; they refuse to save a brand inside the skill.
 2. Load the brand: `python <skill>/scripts/brand.py show <brand>`. The brand id is lowercase with dashes (`copper-kettle-cafe`); its folder is the id in capitals (`BRANDS/COPPER-KETTLE-CAFE/`).
 3. If the error lists other brands, check the spelling with the owner before anything else. **No profile yet, or the owner says "update brand":** run [brand setup](references/brand-setup.md) before any content. Never invent brand rules; setup saves only through `brand.py save`.
-4. **Content cadence choice (`Monthly, Weekly, or Daily`):** When the user asks to plan content, build a calendar, or start posts without specifying a horizon (`monthly`, `weekly`, or `daily`), ask once with reply buttons (plus free text): **"Do you want Monthly, Weekly, or Daily content?"** — **Monthly** (4-week calendar via [content calendar](../content-calendar/SKILL.md)), **Weekly** (7-day researched calendar with a balanced mix of single posts and 4:5 carousels + ready briefs via [content calendar](../content-calendar/SKILL.md)), or **Daily** (today's post or carousel straight into REG). Before generating daily or timely campaign posts, check if any widely followed trend or news in the brand's market fits cleanly ([trend and news research](../content-calendar/references/trend-and-news-research.md)) and let the maker **use or skip** it before creating artwork.
+4. **Content cadence choice (`Monthly, Weekly, or Daily`):** Only when the user asks to plan content, build a calendar or make a batch of posts without specifying a horizon (`monthly`, `weekly`, or `daily`), ask once with reply buttons (plus free text): **"Do you want Monthly, Weekly, or Daily content?"** Never ask it for a single post or carousel: go straight to that post. Options: **Monthly** (4-week calendar via [content calendar](../content-calendar/SKILL.md)), **Weekly** (7-day researched calendar with a balanced mix of single posts and 4:5 carousels + ready briefs via [content calendar](../content-calendar/SKILL.md)), or **Daily** (today's post or carousel straight into REG). For calendar plans and timely campaign posts, check if any widely followed trend or news in the brand's market fits cleanly ([trend and news research](../content-calendar/references/trend-and-news-research.md)) and let the maker **use or skip** it before creating artwork.
 5. Run `python <skill>/scripts/brand.py check <brand>` and tell the owner what it reports (stray files, empty fields, facts still to confirm). When a plan reports `brand_notes_warnings`, offer to fold the newer notes into `brand.json` ("update brand") before making the post.
 
 ## 2. Where files go
@@ -28,7 +28,7 @@ BRANDS/<SLUG>/          brand folders are always in CAPITALS
   Output/<post>/        approved slide-01.png ... and caption.txt only; feed-log.json
 ```
 
-- Start every post with `python <skill>/scripts/post_folders.py new <brand> "<post title>"` (no dates in names; repeats get `-2`).
+- Start every post with `python <skill>/scripts/post_folders.py new <brand> "<post title>"` (no dates in names; repeats get `-2`). A post from a content calendar starts with that skill's `new-post` command instead, which links it to its slot.
 - Copy to `Output/` only with `python <skill>/scripts/post_folders.py approve <brand> <post>` and only after the owner says the post is approved. Never approve on the owner's behalf.
 - **Keep owner brands local (never push `BRANDS/`):** Everything inside `BRANDS/<SLUG>/` (client files, guidelines, Insights, drafts, approved outputs) is private local data excluded by `.gitignore`. Never copy real brand data into `skills/`, and never `git add -f` or push `BRANDS/` folders to GitHub.
 - Never save brand files, research or posts anywhere else. Before finishing, run `brand.py check <brand>` and fix or report what it lists. It reports stray files; it never moves them.
@@ -63,7 +63,7 @@ Do not browse for or import outside templates. Check bundled files (`assets/desi
 
 Setup lets the owner choose a feed theme: 2, 3 or 4 colours (never more) and one pattern from [feed patterns](references/feed-patterns.json), shown as `Brand/feed/previews/all-patterns.svg` in the brand's own colours (`python <skill>/scripts/feed_preview.py --brand <brand>`). Soft rotation is the default. It is saved as `feed_theme` in `brand.json`.
 
-For every post of a brand with a feed theme: run `python <skill>/scripts/feed_theme.py next <brand>` and use that role for the cover. Set the brief's `feed_role`; a colour role (L, D, A, S) means the cover background is that role's hex. Use `feed_override: true` only when the owner chooses to break the pattern. Approving a post adds it to `Output/feed-log.json`.
+For every post of a brand with a feed theme: run `python <skill>/scripts/feed_theme.py next <brand>` and use that role for the cover. Set the brief's `feed_role`; a colour role (L, D, A, S) means the cover background is that role's hex. A post linked to a content calendar uses its slot's role instead, and the planner checks it against the calendar. Use `feed_override: true` only when the owner chooses to break the pattern. Approving a post adds it to `Output/feed-log.json`.
 
 ## 7. Single posts and carousels
 

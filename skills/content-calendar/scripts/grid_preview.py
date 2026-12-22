@@ -1,18 +1,20 @@
 """Render a 3-column Instagram profile grid preview from real scheduled post covers."""
 
 import argparse
-import json
 from pathlib import Path
 import sys
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 SKILL = Path(__file__).resolve().parents[1]
-REPO = SKILL.parents[1]
-REG_SCRIPTS = REPO / 'skills/reg/scripts'
+REG_SCRIPTS = SKILL.parent / 'reg/scripts'
+if not REG_SCRIPTS.is_dir():
+    sys.exit(f'Install the reg skill next to content-calendar: {REG_SCRIPTS} was not found.')
 if str(REG_SCRIPTS) not in sys.path:
     sys.path.insert(0, str(REG_SCRIPTS))
 
 from brand import BrandError, find_brands_dir, load_brand, utf8_output
+from calendar_slots import schedule_entries
+from content_calendar import pick_schedule
 
 TILE_W, TILE_H, GAP = 324, 405, 8  # Exact 4:5 (0.8) ratio thumbnails
 FOOTER_H = 34
@@ -106,15 +108,8 @@ def render_grid_preview(
     return out_path
 
 
-def _resolve_schedule(brand_dir: Path, schedule_arg: Path | None) -> list[dict]:
-    if schedule_arg:
-        data = json.loads(Path(schedule_arg).read_text(encoding='utf-8-sig'))
-        return data.get('posts') or data.get('entries') or []
-    candidates = sorted((brand_dir / 'Strategy').glob('*schedule*.json'))
-    if not candidates:
-        raise ValueError(f'No *schedule*.json found in {brand_dir / "Strategy"}. Run content_calendar.py schedule --write first.')
-    data = json.loads(candidates[-1].read_text(encoding='utf-8-sig'))
-    return data.get('posts') or data.get('entries') or []
+def _resolve_schedule(brand: dict, schedule_arg: Path | None) -> list[dict]:
+    return schedule_entries(pick_schedule(brand, schedule_arg)[1])
 
 
 def main():
@@ -133,7 +128,7 @@ def main():
         parser.exit(2, f'{error}\n')
 
     try:
-        posts = _resolve_schedule(brand['_dir'], args.schedule)
+        posts = _resolve_schedule(brand, args.schedule)
         out_path = args.out or (brand['_dir'] / 'Brand/feed/grid-preview.jpg')
         written = render_grid_preview(brand, posts, out_path, newest_first=not args.chronological)
     except ValueError as error:

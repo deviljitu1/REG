@@ -30,11 +30,39 @@ The repository ships no real brand. Your brands live in your own `BRANDS/` folde
 
 ## Install
 
-Keep this repository on disk and link `skills/reg` into your agent's skills folder.
+Keep this repository on disk and link both skills, `skills/reg` and `skills/content-calendar`, into your agent's skills folder. They must sit side by side: the calendar uses REG's scripts.
 
-- **Codex (global):** Windows PowerShell: `New-Item -ItemType Directory -Force "$env:USERPROFILE\.codex\skills" | Out-Null; New-Item -ItemType Junction -Path "$env:USERPROFILE\.codex\skills\reg" -Target "$PWD\skills\reg"`. macOS/Linux: `mkdir -p "$HOME/.codex/skills" && ln -s "$PWD/skills/reg" "$HOME/.codex/skills/reg"`.
-- **Claude Code (global):** Windows PowerShell: `New-Item -ItemType Directory -Force "$env:USERPROFILE\.claude\skills" | Out-Null; New-Item -ItemType Junction -Path "$env:USERPROFILE\.claude\skills\reg" -Target "$PWD\skills\reg"`. macOS/Linux: `mkdir -p "$HOME/.claude/skills" && ln -s "$PWD/skills/reg" "$HOME/.claude/skills/reg"`.
-- **Repo-local Codex:** `.agents/skills/reg` pointing at `skills/reg` (`.agents/` is git-ignored).
+**Codex**, Windows PowerShell, from the repository root:
+
+```powershell
+New-Item -ItemType Directory -Force "$env:USERPROFILE\.codex\skills" | Out-Null
+foreach ($s in 'reg', 'content-calendar') { New-Item -ItemType Junction -Path "$env:USERPROFILE\.codex\skills\$s" -Target "$PWD\skills\$s" }
+```
+
+macOS/Linux:
+
+```sh
+mkdir -p "$HOME/.codex/skills"
+ln -s "$PWD/skills/reg" "$HOME/.codex/skills/reg"
+ln -s "$PWD/skills/content-calendar" "$HOME/.codex/skills/content-calendar"
+```
+
+**Claude Code**, Windows PowerShell, from the repository root:
+
+```powershell
+New-Item -ItemType Directory -Force "$env:USERPROFILE\.claude\skills" | Out-Null
+foreach ($s in 'reg', 'content-calendar') { New-Item -ItemType Junction -Path "$env:USERPROFILE\.claude\skills\$s" -Target "$PWD\skills\$s" }
+```
+
+macOS/Linux:
+
+```sh
+mkdir -p "$HOME/.claude/skills"
+ln -s "$PWD/skills/reg" "$HOME/.claude/skills/reg"
+ln -s "$PWD/skills/content-calendar" "$HOME/.claude/skills/content-calendar"
+```
+
+**Repo-local Codex:** `.agents/skills/reg` and `.agents/skills/content-calendar`, pointing at the same folders (`.agents/` is git-ignored).
 
 Run REG from the folder that holds (or should hold) `BRANDS/`, or set `REG_BRANDS_DIR`. The first request for a new brand starts brand setup.
 
@@ -45,7 +73,7 @@ REG has two design libraries ([build routes](skills/reg/references/build-routes.
 - `skills/reg/SKILL.md`: the core REG skill entrypoint (`$reg`); `skills/reg/agents/openai.yaml`: Codex UI metadata.
 - `skills/content-calendar/SKILL.md`: companion skill (`$content-calendar`) that asks **Monthly, Weekly, or Daily content**, enforces a mixed single/carousel cadence, runs the Timing, Date & Day Research Agent + optional trend/news remix (with Skip) + Monthly/next-week Instagram Insights feedback loop, exports `--write` schedules, and renders real 3-column grid previews (`scripts/grid_preview.py`).
 - `skills/reg/references/`: brand setup, fact-check, quality rules, industry guides, note templates, schemas, style catalogue and recipes, carousel design, feed patterns, visual checks, reverse-engineering protocol.
-- `skills/reg/scripts/`: `brand.py`, `post_folders.py`, `prepare_plan.py`, `copy_lint.py`, `feed_theme.py`, `feed_preview.py`, `analyze_reference.py`, `catalogue_style.py`, `check_export.py`, and their tests.
+- `skills/reg/scripts/`: `brand.py`, `post_folders.py`, `prepare_plan.py`, `copy_lint.py`, `feed_theme.py`, `feed_preview.py`, `calendar_slots.py`, `analyze_reference.py`, `catalogue_style.py`, `check_export.py`, and their tests.
 - `skills/reg/assets/design-references/`: 22 registered owner-supplied references ([gallery](skills/reg/assets/design-references/GALLERY.md)); `assets/feed-patterns/`: neutral feed previews for 2, 3 and 4 colours; `assets/font-references/`: typography screenshots (not font files).
 - `examples/`: the fictional example brands and a finished example carousel.
 
@@ -55,6 +83,7 @@ From the repository root (Python 3.11+, Pillow):
 
 ```sh
 python -m unittest discover -s skills/reg/scripts -t skills/reg/scripts
+python -m unittest discover -s skills/content-calendar/scripts -t skills/content-calendar/scripts
 ```
 
 ## Review a finished carousel

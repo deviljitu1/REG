@@ -1,6 +1,6 @@
 # Cadence Modes (Monthly, Weekly, Daily)
 
-Always ask the owner upfront whether they want **Monthly**, **Weekly**, or **Daily** content unless their prompt already specifies it.
+Always ask the owner upfront whether they want **Monthly**, **Weekly**, or **Daily** content unless their prompt already specifies it. A request for one post needs no calendar and no question.
 
 ## 1. Monthly (`--cadence monthly`)
 
@@ -32,7 +32,7 @@ Always ask the owner upfront whether they want **Monthly**, **Weekly**, or **Dai
 - **Horizon:** Single day (`--start`, 1 post by default, or `--posts 2..3`).
 - **What to include:**
   - Next `feed_theme` role from `Output/feed-log.json` (`feed_theme.py next <brand>`)
-  - Immediate post folder via `post_folders.py new`, fact-check in `review.md`, `prepare_plan.py`, and REG artwork generation in the owner's chosen route.
+  - Immediate post folder (`content_calendar.py new-post` when a schedule is saved, else `post_folders.py new`), fact-check in `review.md`, `prepare_plan.py`, and REG artwork generation in the owner's chosen route.
 
 ## Accent Colour Handling (`avoid_full_canvas`)
 

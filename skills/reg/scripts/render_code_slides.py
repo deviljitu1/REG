@@ -84,8 +84,11 @@ def template_ids() -> set[str]:
     return set(re.findall(r'"([a-z0-9-]+)"\s*:', block.group(1))) if block else set()
 
 
-def check_brief(brief: dict, registry: dict, brand: dict) -> dict:
-    """Validate a code-route brief for its brand; returns style, slides, dims, accent and feed role."""
+def check_brief(brief: dict, registry: dict, brand: dict, post_dir: Path | None = None) -> dict:
+    """Validate a code-route brief for its brand; returns style, slides, dims, accent and feed role.
+
+    post_dir is the post's Building/ folder, so a post in a content calendar gets the calendar's feed role.
+    """
     if not isinstance(brief, dict):
         raise ValueError('Brief must be an object.')
     if str(brief.get('brand', '')).lower() != brand['slug']:
@@ -131,7 +134,7 @@ def check_brief(brief: dict, registry: dict, brand: dict) -> dict:
             raise ValueError(f'Slide {n}: body has {len(body.split())} words; {style_id} allows {style["max_body_words"]}.')
         out.append({'role': role, 'headline': headline, 'body': body, 'background': bg,
                     'accent': accent_for(brand, bg), 'image_description': str(raw.get('image_description', '') or '')})
-    feed_role, feed_hex, _ = _feed_check(brief, brand, out[0]['background'])
+    feed_role, feed_hex, _ = _feed_check(brief, brand, out[0]['background'], post_dir)
     return {'style': style, 'slides': out, 'dims': dims, 'accent': out[0]['accent'],
             'feed_role': feed_role, 'feed_hex': feed_hex}
 
@@ -187,9 +190,9 @@ def render(brief_path: Path, brands_dir: Path | None = None) -> list[Path]:
     if not isinstance(brief, dict) or not brief.get('brand'):
         raise ValueError('Name the brand (brief.brand). Run brand setup first if it has no profile.')
     brand = load_brand(str(brief['brand']), find_brands_dir(brands_dir))
-    checked = check_brief(brief, load_registry(), brand)
-    require_renderer()
     folder = brief_path.resolve().parent
+    checked = check_brief(brief, load_registry(), brand, folder)
+    require_renderer()
     version = next_version(folder)
     width, height = checked['dims']
     cut_dir = folder / 'cutouts'
@@ -239,7 +242,7 @@ def main():
         if args.request_cutouts:
             brief = read_json(args.brief)
             brand = load_brand(str(brief.get('brand', '')), find_brands_dir(args.brands_dir))
-            checked = check_brief(brief, load_registry(), brand)
+            checked = check_brief(brief, load_registry(), brand, args.brief.resolve().parent)
             print(f'Wrote {write_cutout_request(args.brief, checked["slides"], checked["style"])}. Nothing rendered, nothing sent.')
             return
         outs = render(args.brief, args.brands_dir)

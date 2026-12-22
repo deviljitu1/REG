@@ -2,6 +2,7 @@ from datetime import date
 import json
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -132,7 +133,6 @@ class ContentCalendarTests(unittest.TestCase):
 
     def test_write_status_and_grid_preview(self):
         with tempfile.TemporaryDirectory() as tmp:
-            import shutil
             from PIL import Image
             brand_copy = Path(tmp) / 'COPPER-KETTLE-CAFE'
             shutil.copytree(EXAMPLES / 'COPPER-KETTLE-CAFE', brand_copy)
@@ -158,6 +158,127 @@ class ContentCalendarTests(unittest.TestCase):
 
         content_rhythm = build_schedule(brand, 'weekly', start=date(2026, 12, 21), pattern='content-rhythm')
         self.assertTrue(all(e['recommended_background'] for e in content_rhythm['entries']))
+
+
+class WholeWeekTests(unittest.TestCase):
+    """Plan a week, start every post and prepare it, the way SKILL.md describes."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.brands = Path(tmp.name) / 'BRANDS'
+        roles = {'copper-kettle-cafe': {'L': '#F3EBDD', 'D': '#3B2A20', 'A': '#C2673F'},
+                 'tallybird': {'L': '#F7F5F0', 'D': '#1B1F2A', 'A': '#FF6B2C'}}
+        for slug, hexes in roles.items():
+            folder = self.brands / slug.upper()
+            shutil.copytree(EXAMPLES / slug.upper(), folder)
+            profile = json.loads((folder / 'brand.json').read_text(encoding='utf-8'))
+            profile['feed_theme'] = {'platform': 'instagram', 'colours': 3, 'pattern': 'soft-rotation',
+                                     'roles': hexes, 'accent_max_per_3': 1}
+            (folder / 'brand.json').write_text(json.dumps(profile), encoding='utf-8')
+
+    def cli(self, *args, script=None):
+        return subprocess.run([sys.executable, str(script or SCRIPTS / 'content_calendar.py'), *args,
+                               '--brands-dir', str(self.brands)], capture_output=True, text=True, encoding='utf-8')
+
+    def write_week(self, slug='copper-kettle-cafe', *extra):
+        return self.cli('schedule', slug, '--cadence', 'weekly', '--start', '2027-01-04', '--write', *extra)
+
+    def test_every_post_of_a_week_can_be_prepared_before_any_is_approved(self):
+        from prepare_plan import prepare
+        for slug in ('copper-kettle-cafe', 'tallybird'):
+            self.assertEqual(self.write_week(slug).returncode, 0)
+            brand = load_brand(slug, self.brands)
+            for slot in range(1, 8):
+                run = self.cli('new-post', slug, str(slot), f'Plain topic {slot}')
+                self.assertEqual(run.returncode, 0, run.stderr)
+            schedule = json.loads((brand['_dir'] / 'Strategy/weekly-schedule-2027-01-04.json').read_text(encoding='utf-8'))
+            for e in schedule['entries']:
+                with self.subTest(brand=slug, slot=e['slot']):
+                    self.assertEqual(e['post_folder'], f"plain-topic-{e['slot']}")
+                    folder = brand['_dir'] / 'Building' / e['post_folder']
+                    plan = prepare({'brand': slug, 'style_id': e['suggested_style'], 'feed_role': e['effective_feed_role'],
+                                    'slides': [{'headline': 'A plain line', 'background': e['recommended_background'],
+                                                'image_description': 'A plain object.'}]},
+                                   base_dir=folder, brands_dir=self.brands)
+                    self.assertEqual(plan['feed_role'], e['effective_feed_role'])
+
+    def test_new_post_links_status_preview_and_markdown(self):
+        from PIL import Image
+        self.write_week()
+        brand = load_brand('copper-kettle-cafe', self.brands)
+        self.cli('new-post', 'copper-kettle-cafe', '2', 'Winter soup menu')
+        rows = schedule_status(brand)['posts']
+        self.assertEqual((rows[1]['post_folder'], rows[1]['state']), ('winter-soup-menu', 'needs-brief'))
+        md = (brand['_dir'] / 'Strategy/weekly-content-calendar-2027-01-04.md').read_text(encoding='utf-8')
+        self.assertIn('`Building/winter-soup-menu/`', md)
+        folder = brand['_dir'] / 'Building/winter-soup-menu'
+        (folder / 'brief.json').write_text('{}', encoding='utf-8')
+        self.assertEqual(schedule_status(brand)['posts'][1]['state'], 'brief-ready')
+        Image.new('RGB', (1080, 1350), (10, 200, 10)).save(folder / 'slide-01-v1.png')
+        self.assertEqual(schedule_status(brand)['posts'][1]['state'], 'artwork-ready')
+        run = self.cli('copper-kettle-cafe', script=SCRIPTS / 'grid_preview.py')
+        self.assertEqual(run.returncode, 0, run.stderr)
+        with Image.open(brand['_dir'] / 'Brand/feed/grid-preview.jpg') as im:
+            # Slot 2 of 7, newest first: last tile of the second row.
+            r, g, b = im.convert('RGB').getpixel((840, 700))
+        self.assertTrue(g > 150 and r < 60 and b < 60, (r, g, b))
+
+    def test_new_post_keeps_notes_and_refuses_a_used_or_missing_slot(self):
+        self.write_week()
+        md = self.brands / 'COPPER-KETTLE-CAFE/Strategy/weekly-content-calendar-2027-01-04.md'
+        md.write_text(md.read_text(encoding='utf-8') + '\n## Day notes\nOwner wants soup on Tuesday.\n', encoding='utf-8')
+        self.assertEqual(self.cli('new-post', 'copper-kettle-cafe', '2', 'Soup').returncode, 0)
+        self.assertIn('Owner wants soup on Tuesday.', md.read_text(encoding='utf-8'))
+        again = self.cli('new-post', 'copper-kettle-cafe', '2', 'Other')
+        self.assertEqual(again.returncode, 2)
+        self.assertIn('soup', again.stderr)
+        self.assertFalse((self.brands / 'COPPER-KETTLE-CAFE/Building/other').exists())
+        missing = self.cli('new-post', 'copper-kettle-cafe', '9', 'Other')
+        self.assertEqual(missing.returncode, 2)
+        self.assertIn('slot 9', missing.stderr)
+
+    def test_write_never_replaces_a_saved_calendar_silently(self):
+        self.write_week()
+        self.cli('new-post', 'copper-kettle-cafe', '1', 'Soup')
+        path = self.brands / 'COPPER-KETTLE-CAFE/Strategy/weekly-schedule-2027-01-04.json'
+        before = path.read_text(encoding='utf-8')
+        run = self.write_week()
+        self.assertEqual(run.returncode, 2)
+        self.assertIn('--replace', run.stderr)
+        self.assertEqual(path.read_text(encoding='utf-8'), before)
+        self.assertEqual(self.write_week('copper-kettle-cafe', '--replace').returncode, 0)
+        self.assertNotEqual(path.read_text(encoding='utf-8'), before)
+
+    def test_status_and_preview_open_the_newest_plan(self):
+        self.write_week()
+        self.cli('schedule', 'copper-kettle-cafe', '--cadence', 'monthly', '--start', '2027-02-01', '--write')
+        self.assertIn('monthly-schedule-2027-02-01.json', self.cli('status', 'copper-kettle-cafe').stdout)
+        self.assertIn('(16 tiles)', self.cli('copper-kettle-cafe', script=SCRIPTS / 'grid_preview.py').stdout)
+
+    def test_installed_side_by_side_works_from_any_workspace(self):
+        root = Path(self.brands).parent / 'agent-skills'
+        ignore = shutil.ignore_patterns('node_modules', '__pycache__', 'assets')
+        for name in ('reg', 'content-calendar'):
+            shutil.copytree(REPO / 'skills' / name, root / name, ignore=ignore)
+        run = self.cli('grids', 'copper-kettle-cafe', script=root / 'content-calendar/scripts/content_calendar.py')
+        self.assertEqual(run.returncode, 0, run.stderr)
+        shutil.rmtree(root / 'reg')
+        run = self.cli('grids', 'copper-kettle-cafe', script=root / 'content-calendar/scripts/content_calendar.py')
+        self.assertNotEqual(run.returncode, 0)
+        self.assertIn('Install the reg skill next to content-calendar', run.stderr)
+
+    def test_docs_match_an_installed_skill(self):
+        for path in [*SKILL.rglob('*.md'), *SKILL.rglob('*.yaml')]:
+            with self.subTest(file=path.name):
+                self.assertNotRegex(path.read_text(encoding='utf-8'), r'python skills/|`skills/')
+        readme = (REPO / 'README.md').read_text(encoding='utf-8')
+        for host in ('.codex', '.claude'):
+            self.assertIn(f'$HOME/{host}/skills/content-calendar', readme)
+        reg = (REPO / 'skills/reg/SKILL.md').read_text(encoding='utf-8')
+        self.assertIn('Never ask it for a single post', reg)
+        self.assertNotIn('Artwork comes only from the built-in image generator', reg)
+        self.assertNotIn('if not specified', (REPO / 'skills/reg/agents/openai.yaml').read_text(encoding='utf-8'))
 
 
 if __name__ == '__main__':

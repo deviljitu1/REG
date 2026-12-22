@@ -12,6 +12,7 @@ from pathlib import Path
 import re
 
 from brand import BrandError, find_brands_dir, load_brand, read_json, stale_notes, utf8_output
+from calendar_slots import slot_for_post
 from copy_lint import lint_copy, lint_slide, normalize_amount
 from feed_preview import load_patterns
 from feed_theme import COLOUR_ROLES, next_role, read_log
@@ -358,8 +359,13 @@ def _resolve_canvas(brief: dict, brand: dict | None = None) -> tuple[dict, list[
     return canvas, dims
 
 
-def _feed_check(brief: dict, brand: dict, cover_background: str) -> tuple[str | None, str | None, str]:
-    """Check the cover against the brand's Instagram feed theme; returns role, hex and a prompt line."""
+def _feed_check(brief: dict, brand: dict, cover_background: str,
+                post_dir: Path | None = None) -> tuple[str | None, str | None, str]:
+    """Check the cover against the brand's Instagram feed theme; returns role, hex and a prompt line.
+
+    A post planned in a content calendar (post_dir is its Building/ folder) takes the
+    calendar's role; any other post takes the next role after the approved posts.
+    """
     theme = brand.get('feed_theme')
     if not theme:
         return None, None, ''
@@ -375,11 +381,15 @@ def _feed_check(brief: dict, brand: dict, cover_background: str) -> tuple[str | 
     hex_value = roles.get(role)
     if role in COLOUR_ROLES and cover_background.upper() != hex_value.upper():
         raise ValueError(f'Cover background {cover_background} does not match feed role {role} ({hex_value}).')
-    expected = next_role(brand, read_log(brand))
+    slot = slot_for_post(brand, post_dir) or {}
+    planned = slot.get('effective_feed_role') or slot.get('feed_role')
+    expected = planned or next_role(brand, read_log(brand))
     if role != expected and not override:
-        raise ValueError(f'The feed theme says the next post is role {expected}, not {role}. '
+        source = f'The calendar ({slot["_schedule"]}) gives this post' if planned else 'The feed theme says the next post is'
+        raise ValueError(f'{source} role {expected}, not {role}. '
                          'Use that role, or set feed_override: true when the owner chooses otherwise.')
-    pattern = next(p for p in load_patterns()['patterns'] if p['id'] == theme['pattern'])
+    patterns = {p['id']: p for p in load_patterns()['patterns']}
+    pattern = patterns.get(slot.get('_pattern')) or patterns[theme['pattern']]
     shown = f'{role} ({hex_value})' if hex_value else role
     line = (f"Feed theme: {pattern['name']}; this post's role {shown}; theme palette {', '.join(roles.values())}; "
             'keep the brand accent restrained.')
@@ -473,7 +483,7 @@ def prepare(brief: dict, base_dir: Path | None = None, brands_dir: Path | None =
         if lint_errors:
             raise ValueError(f'Slide {number}: ' + ' '.join(lint_errors))
         if number == 1:
-            feed_role, feed_hex, feed_line = _feed_check(brief, brand, background)
+            feed_role, feed_hex, feed_line = _feed_check(brief, brand, background, base_dir)
         photo = slide.get('image_description', '')
         if not isinstance(photo, str):
             raise ValueError('image_description must be a string.')
