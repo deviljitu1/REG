@@ -1,7 +1,7 @@
 import unittest
 
 from brand import validate_brand
-from copy_lint import find_amounts, lint_copy, lint_slide, normalize_amount
+from copy_lint import find_amounts, lint_caption, lint_copy, lint_slide, normalize_amount
 
 
 def tallybird(**changes):
@@ -94,6 +94,41 @@ class CopyLintTests(unittest.TestCase):
         self.assertTrue(lint_copy('Honestly we’re #1', cafe(never_claim=["we're #1"])))
         self.assertTrue(lint_copy('In today’s market', cafe()))
         self.assertTrue(any('name_on_art' in e for e in lint_slide('Tally-Bird helps', '', '#FFFFFF', tallybird())))
+    def slide(self, headline, body='', brand=None):
+        return ' '.join(lint_slide(headline, body, '#FFFFFF', brand or cafe()))
+
+    def test_no_exclamation_marks_on_slides_and_one_in_a_caption(self):
+        self.assertIn('exclamation', self.slide('Fresh soup today!'))
+        self.assertIn('exclamation', self.slide('Fresh soup today', 'Come early!'))
+        self.assertEqual(lint_caption('Soup is on! See you at noon.', cafe()), [])
+        self.assertIn('exclamation', ' '.join(lint_caption('Soup is on! See you at noon!', cafe())))
+        # A name that has one in it is fine.
+        self.assertEqual(self.slide('Soup day at Zing!', brand=cafe(aliases=['Zing!'])), '')
+        self.assertEqual(self.slide('A Yum! moment', brand=cafe(allow_words=['Yum!'])), '')
+
+    def test_title_case_headlines_are_caught(self):
+        for headline in ('The Best Way To Warm Your Evening', 'How to Price Your First Reel',
+                         'Fresh Soup Served Daily', 'Closing early? Tell People Before They Walk Over',
+                         'The best way\nto Warm Your Evening Fast'):
+            with self.subTest(headline=headline):
+                self.assertIn('Title Case', self.slide(headline))
+
+    def test_normal_headlines_are_not_title_case(self):
+        for headline in ('The best way to warm your evening', 'One Reel. Everywhere. Forever. Same fee?',
+                         'Plan\nShoot\nEdit\nPost', 'SOUP IS ON TODAY', 'Open Monday, Tuesday, Wednesday and Friday',
+                         'Meet Priya Sharma from Delhi', 'Weekday Lunch Menu', 'GST, TDS, PAN and UPI explained',
+                         'Copper Kettle Cafe India'):
+            with self.subTest(headline=headline):
+                self.assertEqual(self.slide(headline), '')
+        self.assertEqual(self.slide('A plain line', 'Ask For The Winter Menu'), '')   # body text is not a headline
+
+    def test_names_the_brand_gave_do_not_count_as_title_case(self):
+        headline = 'Try Smoked Paneer Kathi Roll'
+        self.assertIn('allow_words', self.slide(headline))
+        self.assertEqual(self.slide(headline, brand=cafe(allow_words=['Smoked Paneer Kathi Roll'])), '')
+        fact = [{'text': 'Smoked Paneer Kathi Roll is on the menu', 'confirmed': True}]
+        self.assertEqual(self.slide(headline, brand=cafe(facts=fact)), '')
+
 
 if __name__ == '__main__':
     unittest.main()

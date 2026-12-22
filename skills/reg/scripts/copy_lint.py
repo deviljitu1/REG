@@ -48,6 +48,14 @@ AMOUNT_PATTERN = re.compile(
 CURRENCY = {'₹': '₹', '$': '$', '€': '€', '£': '£', 'rs': '₹', 'rs.': '₹', 'inr': '₹'}
 
 
+WORD = re.compile(r"[^\W\d_][\w'&-]*")
+SENTENCE_BREAK = re.compile(r'[.?!:;|\n\u2022\u2013\u201c\u201d"()]+')
+CALENDAR_NAMES = {
+    'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday',
+    'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August',
+    'September', 'October', 'November', 'December',
+}
+
 APOSTROPHES = str.maketrans({'\u2019': "'", '\u2018': "'", '\u02bc': "'", '\u2032': "'"})
 
 
@@ -137,6 +145,46 @@ def lint_copy(text: str, brand: dict, owner_supplied_amounts=()) -> list[str]:
     return errors
 
 
+def _given_names(brand: dict) -> list[str]:
+    """Wording the brand gave us, which keeps its own capitals and punctuation."""
+    facts = [f['text'] for f in brand.get('facts', []) if f.get('confirmed') is True]
+    return [_clean(t) for t in [brand.get('name', ''), *brand.get('aliases', []), *brand.get('markets', []),
+                                *brand.get('allow_words', []), *facts] if t.strip()]
+
+
+def _exclamations(text: str, brand: dict) -> int:
+    """Exclamation marks in the text, not counting ones inside a name the brand gave."""
+    text = _clean(text)
+    for name in _given_names(brand):
+        if '!' in name:
+            text = re.sub(re.escape(name), '', text, flags=re.IGNORECASE)
+    return len(re.findall('[!\uff01]', text))
+
+
+def is_title_case(headline: str, brand: dict) -> bool:
+    """True when a sentence in the headline Capitalises Every Main Word.
+
+    Each sentence's first word, acronyms, days, months and the brand's own names don't count.
+    It needs three more capitalised words and no plain lowercase main word, so a headline
+    with a person's or place's name in it passes.
+    """
+    known = {w for name in _given_names(brand) for w in WORD.findall(name)} | CALENDAR_NAMES
+    for sentence in SENTENCE_BREAK.split(_clean(headline)):
+        words = [w for w in WORD.findall(sentence)[1:] if w not in known and sum(c.isupper() for c in w) < 2]
+        main = [w for w in words if w[0].isupper() and len(w) > 1 or len(w) > 3]
+        if len(main) >= 3 and all(w[0].isupper() for w in main):
+            return True
+    return False
+
+
+def lint_caption(caption: str, brand: dict, owner_supplied_amounts=()) -> list[str]:
+    """All checks for a caption."""
+    errors = lint_copy(caption, brand, owner_supplied_amounts)
+    if _exclamations(caption, brand) > 1:
+        errors.append('More than one exclamation mark in the caption (quality-rules.md allows one).')
+    return errors
+
+
 def lint_slide(headline: str, body: str, background: str, brand: dict, owner_supplied_amounts=()) -> list[str]:
     """All checks for one slide's visible text and background colour."""
     text = _clean(f'{headline}\n{body}')
@@ -147,6 +195,11 @@ def lint_slide(headline: str, body: str, background: str, brand: dict, owner_sup
                 errors.append(f'"{name}" on artwork: this brand has name_on_art false.')
                 break
     errors.extend(lint_copy(text, brand, owner_supplied_amounts))
+    if _exclamations(text, brand):
+        errors.append('No exclamation marks on slides (quality-rules.md).')
+    if is_title_case(headline, brand):
+        errors.append(f'Title Case headline "{" ".join(headline.split())}": write it as a normal sentence. '
+                      'If the capitals are a real name, add that name to the brand\'s allow_words.')
     palette = brand.get('palette', {})
     colour = background.upper()
     if colour in {c.upper() for c in palette.get('never_use', [])}:

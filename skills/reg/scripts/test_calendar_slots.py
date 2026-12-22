@@ -73,6 +73,13 @@ class CalendarSlotTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'weekly-schedule-2027-01-11.json'):
             read_schedules(self.brand)
 
+    def test_both_routes_check_caption_exclamation_marks(self):
+        brief = self.brief('L', caption='Soup is on! Come by!')
+        with self.assertRaisesRegex(ValueError, 'Caption: .*exclamation'):
+            prepare(brief, base_dir=self.post, brands_dir=self.brands)
+        with self.assertRaisesRegex(ValueError, 'Caption: .*exclamation'):
+            rcs.check_brief(brief, rcs.load_registry(), self.brand, self.post)
+
 
 if __name__ == '__main__':
     unittest.main()

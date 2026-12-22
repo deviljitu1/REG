@@ -45,7 +45,7 @@ Wikipedia's list adds: significance puffery ("stands as a testament", "pivotal m
 - Emoji as bullets (✅ ✨ 🚀 💡 👉 🔥), arrows (→) in copy, ≈
 - More than one **bold** phrase per slide or per caption paragraph
 - Em dash (—) anywhere in posted copy. Use a full stop, comma or brackets. En dash (–) only for ranges ("₹20,000–₹40,000")
-- Title Case Headlines Like This
+- Title Case Headlines Like This. `copy_lint.py` stops these; a real name with capitals goes in the brand's `allow_words`
 
 ### Soft limits (allowed, but count them)
 | Pattern | Limit per post |

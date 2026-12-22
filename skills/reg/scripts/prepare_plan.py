@@ -13,7 +13,7 @@ import re
 
 from brand import BrandError, find_brands_dir, load_brand, read_json, stale_notes, utf8_output
 from calendar_slots import slot_for_post
-from copy_lint import lint_copy, lint_slide, normalize_amount
+from copy_lint import lint_caption, lint_slide, normalize_amount
 from feed_preview import load_patterns
 from feed_theme import COLOUR_ROLES, next_role, read_log
 
@@ -449,7 +449,7 @@ def prepare(brief: dict, base_dir: Path | None = None, brands_dir: Path | None =
     caption = brief.get('caption', '')
     if not isinstance(caption, str):
         raise ValueError('Caption must be text.')
-    caption_errors = lint_copy(caption, brand, amounts)
+    caption_errors = lint_caption(caption, brand, amounts)
     if caption_errors:
         raise ValueError('Caption: ' + ' '.join(caption_errors))
 

@@ -56,6 +56,8 @@ Pass `--cadence monthly` (default `16` posts across 28 days, or `--posts 28` for
 - **Start every calendar post with `new-post`** (not `post_folders.py new`). It makes `Building/<post>/`, links it to that slot in the saved schedule, and prints the cover's `feed_role` and background. `status` and `grid_preview.py` only find linked posts.
 - **Prepare the whole week up front.** For a linked post, REG's planner takes the feed role from the calendar, not from the last approved post. Keep `brief.json` in the post's own `Building/` folder and set its `feed_role` to the slot's `effective_feed_role`.
 - **A saved calendar is never overwritten.** `--write` stops if one exists for that start date. Edit the saved files, or add `--replace` only when the owner wants a new plan: it drops their edits and the links to posts already started.
+- **Two style columns.** `Style (ImageGen)` (`suggested_style`) needs a built-in image generator. Without one (Claude Code), use `Style (code)` (`code_style`), which the code library can render in that format. Follow [build routes](../reg/references/build-routes.md).
+- **Topics rotate through both formats,** and a new calendar carries on from the ones already saved, so a topic that was a carousel last week can be a single this week. A week may therefore start with either format. At most 3 posts a day.
 - `status`, `new-post` and `grid_preview.py` use the schedule with the latest start date. Pass `--schedule <file>` for another one.
 
 ## 4. Where Files Go
@@ -73,7 +75,7 @@ Keep `BRANDS/<SLUG>/` clean so `brand.py check <brand>` reports zero stray files
 
 Before presenting a Weekly or Monthly calendar (or ready briefs):
 
-1. Check every caption and slide headline/body with `<reg>/scripts/copy_lint.py` / `prepare_plan.py` (no banned AI clichés, no `!` on slides, no em dashes, no Title Case headlines, zero `never_claim` violations).
+1. Check every caption and slide headline/body with `<reg>/scripts/copy_lint.py` / `prepare_plan.py` (no banned AI clichés, no `!` on slides and at most one in a caption, no em dashes, no Title Case headlines (add a real name to the brand's `allow_words`), zero `never_claim` violations).
 2. Confirm every price is verified under `prices_policy` and listed in `owner_supplied_amounts`.
 3. Run `python <reg>/scripts/brand.py check <brand>` to verify folder hygiene.
 4. Before generating artwork for any day in the calendar, honor REG's [design choice](../reg/references/design-choice.md) and [build routes](../reg/references/build-routes.md).

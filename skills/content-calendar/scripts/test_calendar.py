@@ -280,6 +280,101 @@ class WholeWeekTests(unittest.TestCase):
         self.assertNotIn('Artwork comes only from the built-in image generator', reg)
         self.assertNotIn('if not specified', (REPO / 'skills/reg/agents/openai.yaml').read_text(encoding='utf-8'))
 
+    def test_every_topic_gets_both_formats_and_styles_vary(self):
+        for slug in ('tallybird', 'copper-kettle-cafe'):
+            entries = build_schedule(load_brand(slug, self.brands), 'monthly', start=date(2027, 1, 4))['entries']
+            formats = {}
+            for e in entries:
+                formats.setdefault(e['pillar'], set()).add(e['format'])
+            self.assertEqual(set(map(frozenset, formats.values())), {frozenset({'carousel', 'single'})}, formats)
+            self.assertEqual([e['format'] for e in entries[:4]], ['carousel', 'single', 'carousel', 'single'])
+        tally = build_schedule(load_brand('tallybird', self.brands), 'monthly', start=date(2027, 1, 4))['entries']
+        for fmt in ('carousel', 'single'):
+            self.assertEqual(len({e['suggested_style'] for e in tally if e['format'] == fmt}), 2)
+
+    def test_next_week_carries_on_from_the_last_saved_week(self):
+        brand = load_brand('tallybird', self.brands)
+        first = build_schedule(brand, 'weekly', start=date(2027, 1, 4))
+        write_schedule_files(brand, first)
+        second = build_schedule(brand, 'weekly', start=date(2027, 1, 11))
+        month = build_schedule(load_brand('tallybird', EXAMPLES), 'monthly', start=date(2027, 1, 4))
+        key = lambda es: [(e['pillar'], e['format']) for e in es]
+        self.assertEqual(key(first['entries'] + second['entries']), key(month['entries'])[:14])
+        # Planning the same week again gives the same plan.
+        self.assertEqual(key(build_schedule(brand, 'weekly', start=date(2027, 1, 4))['entries']), key(first['entries']))
+
+    def test_code_style_can_be_rendered_for_each_format(self):
+        import render_code_slides as rcs
+        registry = rcs.load_registry()
+        for slug in ('tallybird', 'copper-kettle-cafe'):
+            sched = build_schedule(load_brand(slug, self.brands), 'monthly', start=date(2027, 1, 4))
+            for e in sched['entries']:
+                self.assertIn(e['code_style'], registry)
+                if e['format'] == 'carousel':
+                    self.assertIn('content', registry[e['code_style']]['roles'])
+            self.assertIn('jumbo-type', {e['code_style'] for e in sched['entries'] if e['format'] == 'single'})
+            self.assertIn('| Style (code) |', format_markdown(sched))
+
+    def test_impossible_numbers_are_refused(self):
+        for args, message in ((('--posts', '0'), 'at least 1 post'), (('--posts', '-2'), 'at least 1 post'),
+                              (('--days', '-3'), 'between 1 and 366'), (('--days', '0'), 'between 1 and 366'),
+                              (('--posts', '40'), '3 posts a day')):
+            with self.subTest(args=args):
+                run = self.cli('schedule', 'tallybird', '--cadence', 'weekly', '--start', '2027-01-04', *args)
+                self.assertEqual(run.returncode, 2)
+                self.assertIn(message, run.stderr)
+
+    def test_several_posts_a_day_stay_in_time_order(self):
+        brand = load_brand('copper-kettle-cafe', self.brands)
+        sched = build_schedule(brand, 'weekly', start=date(2027, 1, 4), posts=10)
+        entries = sched['entries']
+        self.assertEqual([e['date'] for e in entries], sorted(e['date'] for e in entries))
+        self.assertEqual((entries[0]['date'], entries[-1]['date']), ('2027-01-04', '2027-01-10'))
+        self.assertEqual([e['slot'] for e in entries], list(range(1, 11)))
+        self.assertEqual(sched['format_mix'], {'carousel': 5, 'single': 5})
+        for a, b in zip(entries, entries[1:]):
+            if a['date'] == b['date']:
+                self.assertEqual((a['format'], b['format']), ('carousel', 'single'))   # morning, then evening
+        three = build_schedule(brand, 'daily', start=date(2027, 1, 4), posts=3)['entries']
+        self.assertEqual(len({e['suggested_time'] for e in three}), 3)
+
+
+class GridPreviewTests(unittest.TestCase):
+    def test_label_reads_on_dark_and_light_tiles(self):
+        from grid_preview import text_on
+        for tile in ('#3B2A20', '#C2673F', '#F3EBDD', '#1B1F2A', '#FFFFFF', '#808080'):
+            with self.subTest(tile=tile):
+                self.assertGreaterEqual(contrast(text_on(tile), tile), 4.5)
+
+    def test_caption_shows_the_whole_time(self):
+        from grid_preview import tile_caption
+        entry = {'date': '2027-01-04', 'weekday': 'Monday', 'format': 'carousel', 'feed_role': 'D',
+                 'suggested_time': '11:30 AM (pre-lunch swipe; verify local hours/market)'}
+        self.assertEqual(tile_caption(entry, 1), 'Mon 01-04 • 11:30 AM • Carousel • D')
+        entry.update(suggested_time='Verify audience peak window in Research/', format='single', feed_role=None)
+        self.assertEqual(tile_caption(entry, 1), 'Mon 01-04 • time to confirm • Single')
+        entry['suggested_time'] = '8:15 PM IST'
+        self.assertIn('8:15 PM', tile_caption(entry, 1))
+
+    def test_newest_cover_wins_and_tiles_match_the_profile_grid(self):
+        from PIL import Image
+        import grid_preview
+        self.assertEqual(grid_preview.TILE_W * 4, grid_preview.TILE_H * 3)
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / 'Building/soup'
+            folder.mkdir(parents=True)
+            for v in (1, 2, 9, 10):
+                Image.new('RGB', (8, 10)).save(folder / f'slide-01-v{v}.png')
+            self.assertEqual(grid_preview._find_post_cover(Path(tmp), 'soup').name, 'slide-01-v10.png')
+
+
+def contrast(rgb, hex_colour):
+    def lum(channels):
+        c = [v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4 for v in (x / 255 for x in channels)]
+        return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+    a, b = sorted((lum(rgb), lum(bytes.fromhex(hex_colour[1:]))), reverse=True)
+    return (a + 0.05) / (b + 0.05)
+
 
 if __name__ == '__main__':
     unittest.main()

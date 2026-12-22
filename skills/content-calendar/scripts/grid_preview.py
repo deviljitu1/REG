@@ -2,6 +2,7 @@
 
 import argparse
 from pathlib import Path
+import re
 import sys
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
@@ -16,27 +17,42 @@ from brand import BrandError, find_brands_dir, load_brand, utf8_output
 from calendar_slots import schedule_entries
 from content_calendar import pick_schedule
 
-TILE_W, TILE_H, GAP = 324, 405, 8  # Exact 4:5 (0.8) ratio thumbnails
+TILE_W, TILE_H, GAP = 324, 432, 8  # 3:4, how the profile grid crops posts (same as REG's feed previews)
 FOOTER_H = 34
 PADDING = 20
+COVER = re.compile(r'^slide-01(?:-v(\d+))?\.(png|jpe?g)$', re.IGNORECASE)
+CLOCK = re.compile(r'\d{1,2}:\d{2}(?:\s*[AP]M)?', re.IGNORECASE)
 
 
 def _find_post_cover(brand_dir: Path, slug: str) -> Path | None:
-    """Locate the newest slide-01 PNG/JPG in Output/<slug>/ or Building/<slug>/."""
+    """The newest slide-01 image in Output/<slug>/, else Building/<slug>/ (v10 is newer than v9)."""
     for area in ('Output', 'Building'):
         folder = brand_dir / area / slug
         if not folder.is_dir():
             continue
-        direct = folder / 'slide-01.png'
-        if direct.is_file():
-            return direct
-        versioned = sorted(folder.glob('slide-01-v*.png'))
-        if versioned:
-            return versioned[-1]
-        jpgs = sorted(folder.glob('slide-01*.jpg'))
-        if jpgs:
-            return jpgs[-1]
+        found = [(m.group(2).lower() == 'png', int(m.group(1) or 0), p)
+                 for p in folder.iterdir() if p.is_file() and (m := COVER.match(p.name))]
+        if found:
+            return max(found)[2]
     return None
+
+
+def text_on(background: str) -> tuple[int, int, int]:
+    """Near-black or white, whichever reads better on this #RRGGBB tile."""
+    channels = [int(background[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    r, g, b = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
+    luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b
+    return (255, 255, 255) if 1.05 / (luminance + 0.05) > (luminance + 0.05) / 0.05 else (0, 0, 0)
+
+
+def tile_caption(entry: dict, slot: int) -> str:
+    """'Mon 01-04 • 11:30 AM • Carousel • D' (the time without its planning note)."""
+    day = entry.get('scheduled_date') or entry.get('date') or ''
+    when = f"{(entry.get('weekday') or '')[:3]} {day[5:]}".strip() or f'Slot {slot}'
+    clock = CLOCK.search(entry.get('scheduled_time_ist') or entry.get('suggested_time') or '')
+    parts = [when, clock.group().strip() if clock else 'time to confirm',
+             (entry.get('format') or '').capitalize(), entry.get('feed_role') or '']
+    return ' • '.join(p for p in parts if p)
 
 
 def _load_font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
@@ -93,15 +109,9 @@ def render_grid_preview(
             role = entry.get('effective_feed_role') or entry.get('feed_role') or 'L'
             bg_hex = entry.get('recommended_background') or palette_roles.get(role) or '#EBEBEB'
             draw.rectangle([x, y, x + TILE_W, y + TILE_H], fill=bg_hex, outline=(210, 210, 210))
-            draw.text((x + 16, y + TILE_H // 2 - 8), 'Cover pending', fill=(80, 80, 80), font=label_font)
+            draw.text((x + 16, y + TILE_H // 2 - 8), 'Cover pending', fill=text_on(bg_hex), font=label_font)
 
-        date_str = entry.get('scheduled_date') or entry.get('date') or f'Slot {idx + 1}'
-        day_str = (entry.get('weekday') or '')[:3]
-        time_str = entry.get('scheduled_time_ist') or entry.get('suggested_time') or ''
-        fmt_tag = (entry.get('format') or '')[:1].upper()
-        role_tag = entry.get('feed_role') or ''
-        meta = f"{day_str} {date_str[5:]} • {time_str.replace(' IST', '')} • {fmt_tag}/{role_tag}".strip(' •')
-        draw.text((x + 2, y + TILE_H + 6), meta[:44], fill=(65, 65, 65), font=label_font)
+        draw.text((x + 2, y + TILE_H + 6), tile_caption(entry, idx + 1), fill=(65, 65, 65), font=label_font)
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     canvas.save(out_path, quality=92)

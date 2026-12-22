@@ -19,6 +19,7 @@ from feed_preview import patterns_for
 from feed_theme import next_role, palette_roles, read_log
 from post_folders import SLIDE, new_post
 from prepare_plan import load_catalogue
+from render_code_slides import load_registry, template_ids
 
 CADENCE_DEFAULTS = {
     'daily': {'days': 1, 'posts': 1},
@@ -47,22 +48,40 @@ CADENCE_CHOICES = [
 ]
 
 
+MAX_DAYS, MAX_POSTS_PER_DAY = 366, 3
+
+
 def _pick_day_offsets(total_days: int, posts: int) -> list[int]:
-    """Spread post indices evenly across total_days without duplicates."""
-    if posts <= 0:
-        raise ValueError('posts must be positive.')
-    if posts >= total_days:
-        return [i % total_days for i in range(posts)]
+    """Spread posts evenly across total_days, in date order."""
     if posts == 1:
         return [0]
-    step = (total_days - 1) / (posts - 1)
-    offsets = []
-    for idx in range(posts):
-        day_offset = round(idx * step)
-        while day_offset in offsets and day_offset + 1 < total_days:
-            day_offset += 1
-        offsets.append(day_offset)
-    return offsets
+    if posts >= total_days:
+        return [i * total_days // posts for i in range(posts)]
+    return [round(i * (total_days - 1) / (posts - 1)) for i in range(posts)]
+
+
+def _rotate(items: list, k: int):
+    """Item k of an endless rotation that moves on by one each round when the count is even.
+
+    Formats alternate carousel, single, carousel ... so without that step an even number
+    of topics would tie each topic to one format for good.
+    """
+    n = len(items)
+    return items[(k + k // n) % n] if n % 2 == 0 else items[k % n]
+
+
+def _posts_before(brand: dict, start: date) -> int:
+    """How many posts earlier saved calendars hold, so a new one carries on the rotation."""
+    return sum(len(schedule_entries(data)) for _, data in read_schedules(brand)
+               if str(data.get('start_date') or '9999') < start.isoformat())
+
+
+def _code_styles(brand: dict) -> dict[str, list[str]]:
+    """Code-library styles that can make each format; a carousel needs one with content slides."""
+    registry = load_registry()
+    drawable = [i for i in registry if i in template_ids()]
+    ordered = style_options(brand, drawable, load_industries())
+    return {'single': ordered, 'carousel': [i for i in ordered if 'content' in registry[i]['roles']]}
 
 
 def _projected_feed_slots(brand: dict, count: int, pattern: str | None = None) -> list[dict]:
@@ -158,8 +177,15 @@ def build_schedule(
     if cadence not in CADENCE_DEFAULTS:
         raise ValueError(f'Unknown cadence {cadence!r}; choose monthly, weekly or daily.')
     cfg = CADENCE_DEFAULTS[cadence]
-    total_days = days or cfg['days']
-    total_posts = posts or cfg['posts']
+    total_days = cfg['days'] if days is None else days
+    if not 1 <= total_days <= MAX_DAYS:
+        raise ValueError(f'--days must be between 1 and {MAX_DAYS}, not {total_days}.')
+    total_posts = min(cfg['posts'], total_days) if posts is None else posts
+    if total_posts < 1:
+        raise ValueError(f'A calendar needs at least 1 post, not {total_posts}.')
+    if total_posts > total_days * MAX_POSTS_PER_DAY:
+        raise ValueError(f'{total_posts} posts in {total_days} day(s) is more than {MAX_POSTS_PER_DAY} posts a day. '
+                         'Use fewer --posts or more --days.')
     start_date = start or date.today()
 
     pillars = brand.get('pillars') or ['Core Story', 'Product / Offer', 'How It Works', 'Community & Proof']
@@ -171,21 +197,35 @@ def build_schedule(
     industry = brand.get('industry', 'other')
     time_hints = INDUSTRY_TIME_HINTS.get(industry, INDUSTRY_TIME_HINTS['other'])
 
+    code_styles = _code_styles(brand)
+    before = _posts_before(brand, start_date)
+    planned = []
+    for k, day_offset in enumerate(offsets, before):
+        fmt = ('carousel', 'single')[k % 2]
+        planned.append((day_offset, fmt, _rotate(pillars, k), _rotate(house_styles, k // 2),
+                        _rotate(code_styles[fmt], k // 2) if code_styles[fmt] else None))
+    # Two posts on one day go out carousel first: its suggested time is the earlier one.
+    planned.sort(key=lambda p: (p[0], p[1] != 'carousel'))
+
     entries = []
-    for idx, day_offset in enumerate(offsets):
+    used_times = set()
+    for idx, (day_offset, fmt, pillar, style, code_style) in enumerate(planned):
         post_date = start_date + timedelta(days=day_offset)
-        fmt = 'carousel' if idx % 2 == 0 else 'single'
-        feed = feed_slots[idx]
+        time = time_hints[fmt]
+        if (day_offset, fmt) in used_times:
+            time = f'Pick a later time (second {fmt} this day)'
+        used_times.add((day_offset, fmt))
         entries.append({
             'slot': idx + 1,
             'date': post_date.isoformat(),
             'weekday': post_date.strftime('%A'),
-            'suggested_time': time_hints[fmt],
-            'pillar': pillars[idx % len(pillars)],
+            'suggested_time': time,
+            'pillar': pillar,
             'format': fmt,
             'canvas': '1080x1350 (4:5)',
-            'suggested_style': house_styles[idx % len(house_styles)],
-            **feed,
+            'suggested_style': style,
+            'code_style': code_style,
+            **feed_slots[idx],
         })
 
     format_mix = {
@@ -224,8 +264,8 @@ def format_markdown(schedule: dict) -> str:
         f"- **Format mix:** {mix_text}",
         f"- **Feed pattern:** {schedule['feed_pattern'] or 'none'}",
         '',
-        '| # | Date | Day | Time | Pillar | Format | Style | Feed Role | Suggested Cover Bg | Post folder |',
-        '|---|---|---|---|---|---|---|---|---|---|',
+        '| # | Date | Day | Time | Pillar | Format | Style (ImageGen) | Style (code) | Feed Role | Suggested Cover Bg | Post folder |',
+        '|---|---|---|---|---|---|---|---|---|---|---|',
     ]
     for e in schedule['entries']:
         role_text = e['feed_role'] or '-'
@@ -233,7 +273,7 @@ def format_markdown(schedule: dict) -> str:
             role_text = f"{e['feed_role']} (use {e['effective_feed_role']} accent; avoid full {e['feed_hex']})"
         lines.append(
             f"| {e['slot']} | {e['date']} | {e['weekday']} | {e['suggested_time']} | {e['pillar']} | "
-            f"{e['format']} | `{e['suggested_style']}` | {role_text} | `{e['recommended_background'] or '-'}` | {_folder_cell(e)} |"
+            f"{e['format']} | `{e['suggested_style']}` | `{e.get('code_style') or '-'}` | {role_text} | `{e['recommended_background'] or '-'}` | {_folder_cell(e)} |"
         )
     return '\n'.join(lines) + '\n'
 

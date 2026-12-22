@@ -28,7 +28,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from brand import BrandError, find_brands_dir, load_brand, read_json, utf8_output  # noqa: E402
-from copy_lint import lint_copy, lint_slide, normalize_amount  # noqa: E402
+from copy_lint import lint_caption, lint_slide, normalize_amount  # noqa: E402
 from prepare_plan import VALID_SLIDE_ROLES, _feed_check, _resolve_canvas, validate_slide_count  # noqa: E402
 
 SKILL = Path(__file__).resolve().parents[1]
@@ -106,7 +106,7 @@ def check_brief(brief: dict, registry: dict, brand: dict, post_dir: Path | None 
     _, dims = _resolve_canvas(brief, brand)
     slides = brief.get('slides')
     validate_slide_count(slides, brief.get('more_slides_requested', False))
-    caption_errors = lint_copy(brief.get('caption', '') or '', brand, amounts)
+    caption_errors = lint_caption(brief.get('caption', '') or '', brand, amounts)
     if caption_errors:
         raise ValueError('Caption: ' + ' '.join(caption_errors))
     out = []
