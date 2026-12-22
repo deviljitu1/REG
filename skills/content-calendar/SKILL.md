@@ -39,13 +39,14 @@ Only skip this question if the current request already named `monthly`, `weekly`
 - **Grid pattern selection (ask the user):** Before locking a Monthly or Weekly schedule or generating a grid preview, list matching patterns with `python <skill>/scripts/content_calendar.py grids <brand>` (and `Brand/feed/previews/all-patterns.svg` from `feed_preview.py`), and ask with reply buttons + free text:
   > **"Which Instagram grid pattern do you want to select?"**
   Put the brand's current `feed_theme.pattern` (or *Soft rotation*) first as recommended, alongside valid options for that brand's 2–4 colours (`content-rhythm`, `photo-first`, `checkerboard`, `row-stripes`, `balanced-rows`, `split-tiles`, `brand-type`, `one-pop`, etc.). Pass `--pattern <id>` if the user picks a different grid for this cycle (or run `"update brand"` to save it permanently in `brand.json`).
-- **Mandatory format mix:** Weekly and Monthly calendars must include a balanced mix of **`single`** posts and **`carousel`** posts (never all-singles or all-carousels; alternate `carousel` and `single` across consecutive slots, e.g. `4 carousels + 3 singles` in a 7-day week).
+- **Mandatory format mix:** Weekly and Monthly calendars must include a balanced mix of **`single`** posts and **`carousel`** posts (never all-singles or all-carousels; alternate `carousel` and `single` across consecutive slots, e.g. `4 carousels + 3 singles` in a 7-day week). Pass `--include-reels` to also mix **`reel`** slots (`9:16` video + `4:5` profile cover via the zero-API [reels](../reels/SKILL.md) companion skill).
 
 Use `<skill>/scripts/content_calendar.py` to project exact dates, pillar rotation, `carousel`/`single` mix, style suggestions (`brand.py styles <brand>`), and Instagram `feed_theme` colour roles without colliding with `avoid_full_canvas`. Pass `--write` to save directly into `BRANDS/<SLUG>/Strategy/`, run `status` to track `Building/` and `Output/` readiness, and run `grid_preview.py` to render a real 3-column Instagram grid preview from all generated covers:
 
 ```sh
 python <skill>/scripts/content_calendar.py grids <brand>
 python <skill>/scripts/content_calendar.py schedule <brand> --cadence weekly --start YYYY-MM-DD --pattern soft-rotation --write
+python <skill>/scripts/content_calendar.py schedule <brand> --cadence weekly --start YYYY-MM-DD --include-reels --write
 python <skill>/scripts/content_calendar.py new-post <brand> <slot> "<post title>"
 python <skill>/scripts/content_calendar.py status <brand>
 python <skill>/scripts/grid_preview.py <brand>

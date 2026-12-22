@@ -159,6 +159,23 @@ class ContentCalendarTests(unittest.TestCase):
         content_rhythm = build_schedule(brand, 'weekly', start=date(2026, 12, 21), pattern='content-rhythm')
         self.assertTrue(all(e['recommended_background'] for e in content_rhythm['entries']))
 
+    def test_include_reels_mix_and_cover_preview(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            import shutil
+            from PIL import Image
+            brand_copy = Path(tmp) / 'COPPER-KETTLE-CAFE'
+            shutil.copytree(EXAMPLES / 'COPPER-KETTLE-CAFE', brand_copy)
+            brand = load_brand('copper-kettle-cafe', Path(tmp))
+            sched = build_schedule(brand, 'weekly', start=date(2026, 12, 21), include_reels=True)
+            self.assertEqual([e['format'] for e in sched['entries'][:3]], ['carousel', 'single', 'reel'])
+            self.assertGreater(sched['format_mix']['reel'], 0)
+            sched['entries'][2]['post_folder'] = 'sample-reel'
+            reel_dir = brand_copy / 'Building/sample-reel'
+            reel_dir.mkdir(parents=True)
+            Image.new('RGB', (1080, 1350), (22, 76, 62)).save(reel_dir / 'cover-v1.png')
+            grid_out = render_grid_preview(brand, sched['entries'], brand_copy / 'Brand/feed/reel-grid.jpg')
+            self.assertTrue(grid_out.is_file())
+
 
 class WholeWeekTests(unittest.TestCase):
     """Plan a week, start every post and prepare it, the way SKILL.md describes."""

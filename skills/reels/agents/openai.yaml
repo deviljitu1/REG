@@ -1,0 +1,4 @@
+interface:
+  display_name: "Reels"
+  short_description: "No-API 9:16 Reels via FFmpeg footage editing, code motion, and safe-zone checks"
+  default_prompt: "Use $reels to make a zero-API 9:16 Instagram Reel and 4:5 grid cover for a brand in BRANDS/<SLUG>/. Run reels.py inspect-footage first, check all copy with REG copy_lint, render locally with FFmpeg/Pillow or Remotion code motion, verify Instagram safe zones in safe-zone-review.jpg, and keep BRANDS/ strictly local."

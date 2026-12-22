@@ -20,7 +20,7 @@ from content_calendar import pick_schedule
 TILE_W, TILE_H, GAP = 324, 432, 8  # 3:4, how the profile grid crops posts (same as REG's feed previews)
 FOOTER_H = 34
 PADDING = 20
-COVER = re.compile(r'^slide-01(?:-v(\d+))?\.(png|jpe?g)$', re.IGNORECASE)
+COVER = re.compile(r'^(?:slide-01|cover)(?:-v(\d+))?\.(png|jpe?g)$', re.IGNORECASE)
 CLOCK = re.compile(r'\d{1,2}:\d{2}(?:\s*[AP]M)?', re.IGNORECASE)
 
 

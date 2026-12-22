@@ -35,10 +35,26 @@ INDUSTRY_RESEARCH_FOCUS = {
 }
 
 INDUSTRY_TIME_HINTS = {
-    'cafe': {'carousel': '11:30 AM (pre-lunch swipe; verify local hours/market)', 'single': '5:30 PM (pre-evening service; verify local hours/market)'},
-    'saas': {'carousel': '10:30 AM (mid-morning work break; verify audience TZ)', 'single': '1:00 PM (midday scroll; verify audience TZ)'},
-    'gym': {'carousel': '7:00 AM (morning routine window; verify audience TZ)', 'single': '5:30 PM (post-work training window; verify audience TZ)'},
-    'other': {'carousel': 'Verify audience peak window in Research/', 'single': 'Verify audience peak window in Research/'},
+    'cafe': {
+        'carousel': '11:30 AM (pre-lunch swipe; verify local hours/market)',
+        'single': '5:30 PM (pre-evening service; verify local hours/market)',
+        'reel': '6:30 PM (evening reel discovery; verify local hours/market)',
+    },
+    'saas': {
+        'carousel': '10:30 AM (mid-morning work break; verify audience TZ)',
+        'single': '1:00 PM (midday scroll; verify audience TZ)',
+        'reel': '11:30 AM (midday short video; verify audience TZ)',
+    },
+    'gym': {
+        'carousel': '7:00 AM (morning routine window; verify audience TZ)',
+        'single': '5:30 PM (post-work training window; verify audience TZ)',
+        'reel': '7:30 AM (morning routine scroll; verify audience TZ)',
+    },
+    'other': {
+        'carousel': 'Verify audience peak window in Research/',
+        'single': 'Verify audience peak window in Research/',
+        'reel': 'Verify audience peak window in Research/',
+    },
 }
 
 CADENCE_CHOICES = [
@@ -172,6 +188,7 @@ def build_schedule(
     posts: int | None = None,
     days: int | None = None,
     pattern: str | None = None,
+    include_reels: bool = False,
 ) -> dict:
     """Build a structured Monthly, Weekly, or Daily calendar scaffold for a REG brand."""
     if cadence not in CADENCE_DEFAULTS:
@@ -199,13 +216,20 @@ def build_schedule(
 
     code_styles = _code_styles(brand)
     before = _posts_before(brand, start_date)
+    format_cycle = ('carousel', 'single', 'reel') if include_reels else ('carousel', 'single')
     planned = []
     for k, day_offset in enumerate(offsets, before):
-        fmt = ('carousel', 'single')[k % 2]
-        planned.append((day_offset, fmt, _rotate(pillars, k), _rotate(house_styles, k // 2),
-                        _rotate(code_styles[fmt], k // 2) if code_styles[fmt] else None))
+        fmt = format_cycle[k % len(format_cycle)]
+        if fmt == 'reel':
+            ig_style = 'reels:footage-edit'
+            c_style = 'reels:code-motion'
+        else:
+            ig_style = _rotate(house_styles, k // len(format_cycle))
+            c_style = _rotate(code_styles[fmt], k // len(format_cycle)) if code_styles[fmt] else None
+        planned.append((day_offset, fmt, _rotate(pillars, k), ig_style, c_style))
     # Two posts on one day go out carousel first: its suggested time is the earlier one.
-    planned.sort(key=lambda p: (p[0], p[1] != 'carousel'))
+    order_rank = {'carousel': 0, 'single': 1, 'reel': 2}
+    planned.sort(key=lambda p: (p[0], order_rank.get(p[1], 9)))
 
     entries = []
     used_times = set()
@@ -215,6 +239,7 @@ def build_schedule(
         if (day_offset, fmt) in used_times:
             time = f'Pick a later time (second {fmt} this day)'
         used_times.add((day_offset, fmt))
+        canvas_label = '1080x1920 (9:16) + 1080x1350 cover' if fmt == 'reel' else '1080x1350 (4:5)'
         entries.append({
             'slot': idx + 1,
             'date': post_date.isoformat(),
@@ -222,7 +247,7 @@ def build_schedule(
             'suggested_time': time,
             'pillar': pillar,
             'format': fmt,
-            'canvas': '1080x1350 (4:5)',
+            'canvas': canvas_label,
             'suggested_style': style,
             'code_style': code_style,
             **feed_slots[idx],
@@ -232,6 +257,8 @@ def build_schedule(
         'carousel': sum(1 for e in entries if e['format'] == 'carousel'),
         'single': sum(1 for e in entries if e['format'] == 'single'),
     }
+    if include_reels:
+        format_mix['reel'] = sum(1 for e in entries if e['format'] == 'reel')
 
     return {
         'brand': brand['slug'],
@@ -256,6 +283,8 @@ def format_markdown(schedule: dict) -> str:
     """Render a calendar scaffold dict as clean Markdown."""
     mix = schedule.get('format_mix') or {}
     mix_text = f"{mix.get('carousel', 0)} carousel(s), {mix.get('single', 0)} single(s)"
+    if 'reel' in mix:
+        mix_text += f", {mix['reel']} reel(s)"
     lines = [
         f"# {schedule['brand_name']} — {schedule['cadence'].title()} Content Calendar",
         '',
@@ -345,7 +374,18 @@ def schedule_status(brand: dict, schedule_path: Path | None = None) -> dict:
         date_val = entry.get('scheduled_date') or entry.get('date') or ''
         out_dir = (brand['_dir'] / 'Output' / slug) if slug else None
         bld_dir = (brand['_dir'] / 'Building' / slug) if slug else None
-        if out_dir and out_dir.is_dir():
+        if entry.get('format') == 'reel':
+            if out_dir and out_dir.is_dir():
+                pngs = 1 if (out_dir / 'reel.mp4').is_file() else _unique_slide_count(out_dir)
+                state = 'approved-in-output'
+            elif bld_dir and bld_dir.is_dir():
+                has_mp4 = any(bld_dir.glob('reel-v*.mp4')) or (bld_dir / 'reel.mp4').is_file()
+                pngs = len(list(bld_dir.glob('reel-v*.mp4')))
+                state = 'reel-ready' if has_mp4 else ('brief-ready' if (bld_dir / 'reel-brief.json').is_file() else 'needs-brief')
+            else:
+                pngs = 0
+                state = 'unstarted'
+        elif out_dir and out_dir.is_dir():
             pngs = _unique_slide_count(out_dir)
             state = 'approved-in-output'
         elif bld_dir and bld_dir.is_dir():
@@ -384,6 +424,7 @@ def main():
     sched.add_argument('--posts', type=int, default=None, help='Override number of posts in window')
     sched.add_argument('--days', type=int, default=None, help='Override window length in days')
     sched.add_argument('--pattern', help='Override feed grid pattern id (run grids command to list choices)')
+    sched.add_argument('--include-reels', action='store_true', help='Mix 9:16 Reels alongside carousels and single posts (via $reels)')
     sched.add_argument('--write', action='store_true', help='Save Markdown and JSON schedules directly to BRANDS/<SLUG>/Strategy/')
     sched.add_argument('--replace', action='store_true', help='With --write: replace a calendar already saved for this start date')
     sched.add_argument('--brands-dir', type=Path)
@@ -456,7 +497,10 @@ def main():
         return
 
     try:
-        result = build_schedule(brand, args.cadence, start=args.start, posts=args.posts, days=args.days, pattern=args.pattern)
+        result = build_schedule(
+            brand, args.cadence, start=args.start, posts=args.posts, days=args.days,
+            pattern=args.pattern, include_reels=args.include_reels,
+        )
     except ValueError as error:
         parser.exit(2, f'{error}\n')
     if args.write:
