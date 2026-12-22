@@ -27,6 +27,21 @@ CADENCE_DEFAULTS = {
     'monthly': {'days': 28, 'posts': 16},
 }
 
+DEFAULT_VISUAL_MIX_BY_INDUSTRY = {
+    'cafe': 'alternating',
+    'gym': 'alternating',
+    'saas': 'graphic-led',
+    'other': 'balanced',
+}
+
+VISUAL_MIX_CYCLES = {
+    'alternating': ('graphic', 'original-photo'),
+    'photo-heavy': ('original-photo', 'original-photo', 'graphic'),
+    'balanced': ('graphic', 'graphic', 'original-photo'),
+    'graphic-led': ('graphic', 'graphic', 'graphic', 'original-photo'),
+    'graphic-only': ('graphic',),
+}
+
 INDUSTRY_RESEARCH_FOCUS = {
     'cafe': 'Research cafe/coffee shop & F&B Instagram benchmarks, cafe operating hours, meal/hangout decision windows, weather (hot vs cold items), and local holidays.',
     'saas': 'Research software/tech B2B Instagram benchmarks, customer timezones, workday breaks, and midweek launch/billing cycles.',
@@ -189,6 +204,7 @@ def build_schedule(
     days: int | None = None,
     pattern: str | None = None,
     include_reels: bool = False,
+    visual_mix: str | None = None,
 ) -> dict:
     """Build a structured Monthly, Weekly, or Daily calendar scaffold for a REG brand."""
     if cadence not in CADENCE_DEFAULTS:
@@ -212,6 +228,10 @@ def build_schedule(
     feed_slots = _projected_feed_slots(brand, total_posts, pattern=pattern)
     offsets = _pick_day_offsets(total_days, total_posts)
     industry = brand.get('industry', 'other')
+    mix_mode = visual_mix or DEFAULT_VISUAL_MIX_BY_INDUSTRY.get(industry, 'balanced')
+    if mix_mode not in VISUAL_MIX_CYCLES:
+        raise ValueError(f'Unknown --visual-mix {mix_mode!r}; choose from {", ".join(VISUAL_MIX_CYCLES)}.')
+    visual_cycle = VISUAL_MIX_CYCLES[mix_mode]
     time_hints = INDUSTRY_TIME_HINTS.get(industry, INDUSTRY_TIME_HINTS['other'])
 
     code_styles = _code_styles(brand)
@@ -219,27 +239,34 @@ def build_schedule(
     format_cycle = ('carousel', 'single', 'reel') if include_reels else ('carousel', 'single')
     planned = []
     for k, day_offset in enumerate(offsets, before):
-        fmt = format_cycle[k % len(format_cycle)]
-        if fmt == 'reel':
+        vtype = visual_cycle[k % len(visual_cycle)]
+        if include_reels and format_cycle[k % len(format_cycle)] == 'reel':
+            fmt = 'reel'
             ig_style = 'reels:footage-edit'
             c_style = 'reels:code-motion'
+            vtype = 'original-footage'
         else:
+            fmt = 'single' if vtype == 'original-photo' else format_cycle[k % len(format_cycle)]
             ig_style = _rotate(house_styles, k // len(format_cycle))
             c_style = _rotate(code_styles[fmt], k // len(format_cycle)) if code_styles[fmt] else None
-        planned.append((day_offset, fmt, _rotate(pillars, k), ig_style, c_style))
+        planned.append((day_offset, fmt, vtype, _rotate(pillars, k), ig_style, c_style))
     # Two posts on one day go out carousel first: its suggested time is the earlier one.
     order_rank = {'carousel': 0, 'single': 1, 'reel': 2}
     planned.sort(key=lambda p: (p[0], order_rank.get(p[1], 9)))
 
     entries = []
     used_times = set()
-    for idx, (day_offset, fmt, pillar, style, code_style) in enumerate(planned):
+    for idx, (day_offset, fmt, vtype, pillar, style, code_style) in enumerate(planned):
         post_date = start_date + timedelta(days=day_offset)
         time = time_hints[fmt]
         if (day_offset, fmt) in used_times:
             time = f'Pick a later time (second {fmt} this day)'
         used_times.add((day_offset, fmt))
         canvas_label = '1080x1920 (9:16) + 1080x1350 cover' if fmt == 'reel' else '1080x1350 (4:5)'
+        feed_data = dict(feed_slots[idx])
+        if vtype == 'original-photo' and feed_data.get('feed_role'):
+            feed_data['effective_feed_role'] = 'I'
+            feed_data['feed_override'] = True
         entries.append({
             'slot': idx + 1,
             'date': post_date.isoformat(),
@@ -247,10 +274,11 @@ def build_schedule(
             'suggested_time': time,
             'pillar': pillar,
             'format': fmt,
+            'visual_type': vtype,
             'canvas': canvas_label,
             'suggested_style': style,
             'code_style': code_style,
-            **feed_slots[idx],
+            **feed_data,
         })
 
     format_mix = {
@@ -259,6 +287,12 @@ def build_schedule(
     }
     if include_reels:
         format_mix['reel'] = sum(1 for e in entries if e['format'] == 'reel')
+    visual_breakdown = {
+        'graphic': sum(1 for e in entries if e['visual_type'] == 'graphic'),
+        'original-photo': sum(1 for e in entries if e['visual_type'] == 'original-photo'),
+    }
+    if include_reels:
+        visual_breakdown['original-footage'] = sum(1 for e in entries if e['visual_type'] == 'original-footage')
 
     return {
         'brand': brand['slug'],
@@ -270,6 +304,8 @@ def build_schedule(
         'end_date': (start_date + timedelta(days=total_days - 1)).isoformat(),
         'total_posts': total_posts,
         'format_mix': format_mix,
+        'visual_mix_mode': mix_mode,
+        'visual_mix': visual_breakdown,
         'feed_pattern': pattern or (brand.get('feed_theme') or {}).get('pattern'),
         'entries': entries,
     }
@@ -285,24 +321,29 @@ def format_markdown(schedule: dict) -> str:
     mix_text = f"{mix.get('carousel', 0)} carousel(s), {mix.get('single', 0)} single(s)"
     if 'reel' in mix:
         mix_text += f", {mix['reel']} reel(s)"
+    vmix = schedule.get('visual_mix') or {}
+    vmix_text = ', '.join(f'{v} {k}' for k, v in vmix.items() if v)
     lines = [
         f"# {schedule['brand_name']} — {schedule['cadence'].title()} Content Calendar",
         '',
         f"- **Range:** {schedule['start_date']} to {schedule['end_date']} ({schedule['total_posts']} posts)",
         f"- **Industry research focus (`{schedule.get('industry', 'other')}`):** {schedule.get('timing_research_focus', '')}",
         f"- **Format mix:** {mix_text}",
+        f"- **Visual mix ({schedule.get('visual_mix_mode', 'alternating')}):** {vmix_text or 'mixed'}",
         f"- **Feed pattern:** {schedule['feed_pattern'] or 'none'}",
         '',
-        '| # | Date | Day | Time | Pillar | Format | Style (ImageGen) | Style (code) | Feed Role | Suggested Cover Bg | Post folder |',
-        '|---|---|---|---|---|---|---|---|---|---|---|',
+        '| # | Date | Day | Time | Pillar | Format | Visual | Style (ImageGen) | Style (code) | Feed Role | Suggested Cover Bg | Post folder |',
+        '|---|---|---|---|---|---|---|---|---|---|---|---|',
     ]
     for e in schedule['entries']:
         role_text = e['feed_role'] or '-'
-        if e['avoid_full_canvas']:
+        if e.get('visual_type') == 'original-photo' and e.get('feed_role'):
+            role_text = f"I (clean photo; grid breath)"
+        elif e['avoid_full_canvas']:
             role_text = f"{e['feed_role']} (use {e['effective_feed_role']} accent; avoid full {e['feed_hex']})"
         lines.append(
             f"| {e['slot']} | {e['date']} | {e['weekday']} | {e['suggested_time']} | {e['pillar']} | "
-            f"{e['format']} | `{e['suggested_style']}` | `{e.get('code_style') or '-'}` | {role_text} | `{e['recommended_background'] or '-'}` | {_folder_cell(e)} |"
+            f"{e['format']} | {e.get('visual_type', 'graphic')} | `{e['suggested_style']}` | `{e.get('code_style') or '-'}` | {role_text} | `{e['recommended_background'] or '-'}` | {_folder_cell(e)} |"
         )
     return '\n'.join(lines) + '\n'
 
@@ -425,6 +466,7 @@ def main():
     sched.add_argument('--days', type=int, default=None, help='Override window length in days')
     sched.add_argument('--pattern', help='Override feed grid pattern id (run grids command to list choices)')
     sched.add_argument('--include-reels', action='store_true', help='Mix 9:16 Reels alongside carousels and single posts (via $reels)')
+    sched.add_argument('--visual-mix', choices=tuple(VISUAL_MIX_CYCLES), help='Override original-photo vs graphic balance (default follows brand industry)')
     sched.add_argument('--write', action='store_true', help='Save Markdown and JSON schedules directly to BRANDS/<SLUG>/Strategy/')
     sched.add_argument('--replace', action='store_true', help='With --write: replace a calendar already saved for this start date')
     sched.add_argument('--brands-dir', type=Path)
@@ -499,7 +541,7 @@ def main():
     try:
         result = build_schedule(
             brand, args.cadence, start=args.start, posts=args.posts, days=args.days,
-            pattern=args.pattern, include_reels=args.include_reels,
+            pattern=args.pattern, include_reels=args.include_reels, visual_mix=args.visual_mix,
         )
     except ValueError as error:
         parser.exit(2, f'{error}\n')

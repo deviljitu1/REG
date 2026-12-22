@@ -61,7 +61,7 @@ class ContentCalendarTests(unittest.TestCase):
             'roles': {'L': '#F3EBDD', 'D': '#3B2A20', 'A': '#C2673F', 'S': '#A8B59A'},
             'accent_max_per_3': 1,
         }
-        sched = build_schedule(brand, 'weekly', start=date(2026, 12, 21))
+        sched = build_schedule(brand, 'weekly', start=date(2026, 12, 21), visual_mix='graphic-only')
         accent_slots = [e for e in sched['entries'] if e['feed_role'] == 'A']
         self.assertTrue(accent_slots)
         for slot in accent_slots:
@@ -69,6 +69,30 @@ class ContentCalendarTests(unittest.TestCase):
             self.assertTrue(slot['feed_override'])
             self.assertEqual(slot['effective_feed_role'], 'T')
             self.assertEqual(slot['recommended_background'], '#F3EBDD')
+
+    def test_visual_mix_defaults_and_original_photo_role(self):
+        cafe = dict(load_brand('copper-kettle-cafe', EXAMPLES))
+        cafe['feed_theme'] = {
+            'platform': 'instagram',
+            'colours': 3,
+            'pattern': 'soft-rotation',
+            'roles': {'L': '#F3EBDD', 'D': '#3B2A20', 'A': '#C2673F'},
+            'accent_max_per_3': 1,
+        }
+        saas = load_brand('tallybird', EXAMPLES)
+        cafe_sched = build_schedule(cafe, 'weekly', start=date(2026, 12, 21))
+        saas_sched = build_schedule(saas, 'weekly', start=date(2026, 12, 21))
+        self.assertEqual(cafe_sched['visual_mix_mode'], 'alternating')
+        self.assertEqual(saas_sched['visual_mix_mode'], 'graphic-led')
+        self.assertEqual([e['visual_type'] for e in cafe_sched['entries'][:4]],
+                         ['graphic', 'original-photo', 'graphic', 'original-photo'])
+        self.assertEqual([e['visual_type'] for e in saas_sched['entries'][:4]],
+                         ['graphic', 'graphic', 'graphic', 'original-photo'])
+        photo_slot = cafe_sched['entries'][1]
+        self.assertEqual(photo_slot['effective_feed_role'], 'I')
+        self.assertTrue(photo_slot['feed_override'])
+        from grid_preview import tile_caption
+        self.assertIn('Photo • I', tile_caption(photo_slot, 2))
 
     def test_cli_cadence_and_markdown_output(self):
         run = subprocess.run([sys.executable, str(SCRIPTS / 'content_calendar.py'), 'cadence'],

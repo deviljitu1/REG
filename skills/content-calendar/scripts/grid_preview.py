@@ -50,8 +50,9 @@ def tile_caption(entry: dict, slot: int) -> str:
     day = entry.get('scheduled_date') or entry.get('date') or ''
     when = f"{(entry.get('weekday') or '')[:3]} {day[5:]}".strip() or f'Slot {slot}'
     clock = CLOCK.search(entry.get('scheduled_time_ist') or entry.get('suggested_time') or '')
-    parts = [when, clock.group().strip() if clock else 'time to confirm',
-             (entry.get('format') or '').capitalize(), entry.get('feed_role') or '']
+    label = 'Photo' if entry.get('visual_type') == 'original-photo' else (entry.get('format') or '').capitalize()
+    role = entry.get('effective_feed_role') or entry.get('feed_role') or ''
+    parts = [when, clock.group().strip() if clock else 'time to confirm', label, role]
     return ' • '.join(p for p in parts if p)
 
 
