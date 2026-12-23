@@ -20,8 +20,22 @@ On mobile `1080x1920` playback, Instagram overlays UI chrome over the edges:
 - **Quick Discovery / Dish Reel (`7–12s`):** `1.5s–2.0s` visual hook + short bold claim -> `3–4` brisk cuts (`1.3s–1.8s` each) showing plating/pour/steam/ambience -> `2.0s` clean logo/visit close.
 - **Story / Menu / Product Walkthrough (`15–25s`):** `2.0s` problem or craving hook -> `4–6` clean product shots (`2.2s–3.0s` each) with exact verified price/detail -> `2.5s` location/CTA close.
 
-## 4. Build Modes (No Paid APIs)
+## 4. Build Modes (Local Tools First)
 
-1. **`footage-edit` (Default when real/stock clips exist):** Uses `ffmpeg` + `Pillow` transparent brand overlays (`reels.py render`). Fastest, sharp, works completely offline.
-2. **`code-motion` (When no video footage exists, e.g., SaaS/offers):** Uses Remotion (`../reg/renderer/`) in `1080x1920` (`Composition` at `30fps`) to animate kinetic brand typography, cutouts, and product screenshots, exported locally via `npx remotion render`.
-3. **`hybrid`:** Cuts real footage with `reels.py`, then composites animated transparent Remotion sequences on top.
+1. **`footage-edit` (Default when real/stock clips exist):** Uses `ffmpeg` + `Pillow` transparent brand overlays (`reels.py render`). Fast, sharp, runs completely offline.
+2. **`code-motion` / `hybrid` (When no footage exists or animated overlays sit on footage):** Uses Remotion (`../reg/renderer/render-video.mjs` & `../reg/code-styles/RegReel.tsx`) in `1080x1920` at `30fps` to animate kinetic typography, blur-whips, two-tone flips, and product cards locally (automatically falling back to FFmpeg kinetic scenes + `remotion-job.json` when Node `node_modules` are not installed). Pass `audio.vo_path` + `music_path` + `sfx_path` in `reel-brief.json` for automatic `-12 dB` sidechain music ducking and `-14 LUFS` mastering.
+3. **`copy-a-reference`:** Measures a user-provided reference reel via `reference_breakdown.py`, maps its shot durations, typography hierarchy, and transitions strictly into the brand's colors/copy/media, verifies `photo_check.py`, and compares pacing side-by-side (`--compare`). See [copy a reference](copy-a-reference.md).
+4. **`story-short`:** Illustrated or character-driven short (`12–30s`) built voice-first (`Problem -> Solution -> Action`) with pre-render `photo_check.py` review. See [story short workflow](story-short-workflow.md).
+
+## 5. Folder Hygiene Inside `BRANDS/<SLUG>/`
+
+Every video mirrors the exact dateless `Building/<post-slug>/ -> Output/<post-slug>/` hygiene used by REG graphics and carousels:
+
+- `Research/media/` — raw footage, stock clips, licensed audio/SFX, `reference-reels/`, `stock-licenses.md`
+- `Strategy/` — `video-style-rotation.md`, calendar JSON & markdown plans
+- `Building/<reel-slug>/` — dateless draft workspace:
+  - `reel-brief.json`, `caption.txt`, `credits.md`, `review.md`
+  - Optional planning files: `script.md`, `sfx-cues.md`, `sound-script.md`, `stems/` (`vo.wav`, `music.wav`, `sfx.wav`), `reference/` (`style-spec.md`, `sheets/`, `shots/`), `compare/`
+  - Generated previews & checks: `photo-check.png`, `safe-zone-review.jpg`, `sound-check.json`, `reel-v1.mp4`, `cover-v1.png`
+- `Output/<reel-slug>/` — promoted ONLY after owner approval (`reels.py approve <brand> <reel-slug>`):
+  - Final `reel.mp4`, `cover.png`, `slide-01.png` (for feed grid continuity), `caption.txt`, plus `credits.md`, `sound-check.json`, and `*.srt` when present.

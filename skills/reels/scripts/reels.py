@@ -1,6 +1,7 @@
 """Local zero-API 9:16 Instagram Reels toolchain: footage audit, copy/brand checks, FFmpeg/Pillow render, safe-zone check, and approval."""
 
 import argparse
+import base64
 from datetime import date
 import json
 from pathlib import Path
@@ -14,6 +15,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 SKILL = Path(__file__).resolve().parents[1]
 REPO = SKILL.parents[1]
 REG_SCRIPTS = REPO / 'skills/reg/scripts'
+RENDERER = REPO / 'skills/reg/renderer'
 if str(REG_SCRIPTS) not in sys.path:
     sys.path.insert(0, str(REG_SCRIPTS))
 
@@ -21,6 +23,7 @@ from brand import BrandError, find_brands_dir, load_brand, utf8_output
 from calendar_slots import slot_for_post
 from copy_lint import lint_caption, lint_slide, normalize_amount
 from feed_theme import COLOUR_ROLES, append_log, next_role, read_log
+from post_folders import new_post
 
 VIDEO_EXTS = {'.mov', '.mp4', '.m4v', '.mkv', '.avi', '.webm'}
 IMAGE_EXTS = {'.png', '.jpg', '.jpeg', '.webp'}
@@ -219,10 +222,17 @@ def validate_reel_brief(brief: dict, base_dir: Path | None = None, brands_dir: P
     errors = []
     bg_default = (brand.get('feed_theme') or {}).get('roles', {}).get('L') or '#F2EFEA'
 
+    mode = brief.get('mode', 'footage-edit')
     for idx, clip in enumerate(clips, 1):
-        src = _resolve_brand_asset(brand['_dir'], clip.get('source', ''))
-        if not src.is_file() or src.suffix.lower() not in VIDEO_EXTS | IMAGE_EXTS:
-            errors.append(f'Clip {idx}: missing or unsupported media at {clip.get("source")}.')
+        raw_src = (clip.get('source') or '').strip()
+        if raw_src:
+            src = _resolve_brand_asset(brand['_dir'], raw_src)
+            if not src.is_file() or src.suffix.lower() not in VIDEO_EXTS | IMAGE_EXTS:
+                errors.append(f'Clip {idx}: missing or unsupported media at {raw_src}.')
+        elif mode == 'footage-edit':
+            errors.append(f'Clip {idx}: missing media source for footage-edit clip.')
+        elif not (clip.get('headline') or clip.get('subtext')):
+            errors.append(f'Clip {idx}: supply either source media or headline/subtext for {mode}.')
         if clip.get('headline') or clip.get('subtext'):
             errors.extend(lint_slide(
                 clip.get('headline', ''), clip.get('subtext', ''), bg_default,
@@ -237,10 +247,11 @@ def validate_reel_brief(brief: dict, base_dir: Path | None = None, brands_dir: P
         errors.extend(f'Caption: {e}' for e in lint_caption(brief['caption'], brand, owner_supplied_amounts=amounts))
 
     audio = brief.get('audio') or {}
-    if audio.get('path'):
-        apath = _resolve_brand_asset(brand['_dir'], audio['path'])
-        if not apath.is_file():
-            errors.append(f'Missing audio file: {audio["path"]}.')
+    for key in ('path', 'vo_path', 'music_path', 'sfx_path'):
+        if audio.get(key):
+            apath = _resolve_brand_asset(brand['_dir'], audio[key])
+            if not apath.is_file():
+                errors.append(f'Missing audio file ({key}): {audio[key]}.')
     if brief.get('lut_path'):
         lpath = _resolve_brand_asset(brand['_dir'], brief['lut_path'])
         if not lpath.is_file():
@@ -380,8 +391,155 @@ def _render_grid_cover(brand: dict, brief: dict, frame_jpg: Path | None, out_png
     canvas.save(out_png, 'PNG')
 
 
-def render_reel(brief_path: Path, brands_dir: Path | None = None) -> dict:
-    """Lint, cut/crop clips with FFmpeg, apply Pillow brand overlays, mix loudness audio, and export cover + MP4."""
+def _to_data_url(path: Path) -> str:
+    mime = 'image/png' if path.suffix.lower() == '.png' else 'image/jpeg'
+    return f'data:{mime};base64,' + base64.b64encode(path.read_bytes()).decode('ascii')
+
+
+def _build_remotion_job(brand: dict, brief: dict, folder: Path, out_video_only: Path) -> dict:
+    palette = brand.get('palette', {})
+    roles = (brand.get('feed_theme') or {}).get('roles', {})
+    light_hex = roles.get('L') or '#FAF6EF'
+    dark_hex = roles.get('D') or palette.get('primary') or '#1F2421'
+    accents = palette.get('accents') or []
+    accent_hex = accents[-1] if accents else light_hex
+    logo_rel = brand.get('logo_path')
+    logo_file = (brand['_dir'] / logo_rel) if logo_rel else None
+    scenes = []
+    for clip in brief['clips']:
+        sc: dict = {
+            'duration': float(clip['duration']),
+            'headline': (clip.get('headline') or '').strip(),
+            'subtext': (clip.get('subtext') or '').strip(),
+            'textPosition': clip.get('text_position', 'upper'),
+        }
+        if clip.get('accent_color'):
+            sc['accentColor'] = clip['accent_color']
+        raw_src = (clip.get('source') or '').strip()
+        if raw_src:
+            src_path = _resolve_brand_asset(brand['_dir'], raw_src)
+            if src_path.suffix.lower() in IMAGE_EXTS and src_path.is_file():
+                sc['image'] = _to_data_url(src_path)
+        scenes.append(sc)
+    props = {
+        'brandName': brand['name'],
+        'cta': brand.get('cta') or '',
+        'videoStyle': brief.get('video_style') or 'editorial-poster',
+        'width': OUT_W,
+        'height': OUT_H,
+        'fps': FPS,
+        'lightHex': light_hex,
+        'darkHex': dark_hex,
+        'accentHex': accent_hex,
+        'showLogoOutro': bool(brief.get('show_logo_outro', True)),
+        'outroDuration': float(brief.get('outro_duration', 2.0)),
+        'scenes': scenes,
+    }
+    if logo_file and logo_file.is_file() and logo_file.suffix.lower() in IMAGE_EXTS:
+        props['logoDataUrl'] = _to_data_url(logo_file)
+    job = {'props': props, 'out': str(out_video_only)}
+    (folder / 'remotion-job.json').write_text(json.dumps(job, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    return job
+
+
+def _mux_audio_stems(
+    brand: dict,
+    brief: dict,
+    vid_only: Path,
+    total_dur: float,
+    tmp_dir: Path,
+    out_mp4: Path,
+    stems_dir: Path,
+) -> dict[str, str]:
+    """Mix single track or VO + ducked Music + low-passed SFX stems and normalize to -14 LUFS."""
+    audio = brief.get('audio') or {}
+    vo_rel = audio.get('vo_path')
+    mu_rel = audio.get('music_path') or (audio.get('path') if vo_rel else None)
+    sfx_rel = audio.get('sfx_path')
+    single_rel = audio.get('path') if not vo_rel else None
+    fade_in = float(audio.get('fade_in', 0.4))
+    fade_out = float(audio.get('fade_out', 0.6))
+    lufs = float(audio.get('normalize_lufs', -14))
+    fade_start = max(0.0, total_dur - fade_out)
+    exported_stems: dict[str, str] = {}
+
+    if vo_rel:
+        vo_src = _resolve_brand_asset(brand['_dir'], vo_rel)
+        vo_norm = tmp_dir / 'vo_prepared.wav'
+        _run([
+            'ffmpeg', '-y', '-i', str(vo_src),
+            '-af', f'apad=whole_dur={total_dur:.3f},atrim=0:{total_dur:.3f},loudnorm=I=-15:TP=-2:LRA=7',
+            '-ar', '48000', '-ac', '2', str(vo_norm),
+        ])
+        stems_dir.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(vo_norm, stems_dir / 'vo-prepared.wav')
+        exported_stems['vo'] = str(stems_dir / 'vo-prepared.wav')
+
+        mix_inputs = [str(vo_norm)]
+        idx_map = {'vo': 0}
+
+        if mu_rel:
+            mu_src = _resolve_brand_asset(brand['_dir'], mu_rel)
+            mu_ducked = tmp_dir / 'music_ducked.wav'
+            _run([
+                'ffmpeg', '-y',
+                '-i', str(vo_norm),
+                '-stream_loop', '-1', '-t', f'{total_dur:.3f}', '-i', str(mu_src),
+                '-filter_complex',
+                f'[1:a]volume=0.18,afade=t=in:st=0:d=0.25,afade=t=out:st={fade_start:.2f}:d={fade_out}[bed];'
+                '[bed][0:a]sidechaincompress=threshold=0.02:ratio=10:attack=20:release=300[m]',
+                '-map', '[m]', '-ar', '48000', '-ac', '2', str(mu_ducked),
+            ])
+            shutil.copy2(mu_ducked, stems_dir / 'music-ducked.wav')
+            exported_stems['music'] = str(stems_dir / 'music-ducked.wav')
+            idx_map['music'] = len(mix_inputs)
+            mix_inputs.append(str(mu_ducked))
+
+        if sfx_rel:
+            sfx_src = _resolve_brand_asset(brand['_dir'], sfx_rel)
+            sfx_tucked = tmp_dir / 'sfx_tucked.wav'
+            _run([
+                'ffmpeg', '-y', '-i', str(sfx_src),
+                '-af', f'apad=whole_dur={total_dur:.3f},atrim=0:{total_dur:.3f},lowpass=f=7000,volume=0.12',
+                '-ar', '48000', '-ac', '2', str(sfx_tucked),
+            ])
+            shutil.copy2(sfx_tucked, stems_dir / 'sfx-tucked.wav')
+            exported_stems['sfx'] = str(stems_dir / 'sfx-tucked.wav')
+            idx_map['sfx'] = len(mix_inputs)
+            mix_inputs.append(str(sfx_tucked))
+
+        cmd = ['ffmpeg', '-y', '-i', str(vid_only)]
+        for sp in mix_inputs:
+            cmd += ['-i', sp]
+        tags = ''.join(f'[{i + 1}:a]' for i in range(len(mix_inputs)))
+        af = (
+            f'{tags}amix=inputs={len(mix_inputs)}:duration=first:normalize=0,'
+            f'loudnorm=I={lufs}:TP=-1.5:LRA=7,afade=t=out:st={fade_start:.2f}:d={fade_out}[aout]'
+        )
+        _run([
+            *cmd, '-filter_complex', af,
+            '-map', '0:v:0', '-map', '[aout]', '-c:v', 'copy',
+            '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-shortest', '-movflags', '+faststart', str(out_mp4),
+        ])
+    elif isinstance(single_rel, str) and single_rel or isinstance(mu_rel, str) and mu_rel:
+        chosen = single_rel if isinstance(single_rel, str) and single_rel else str(mu_rel)
+        apath = _resolve_brand_asset(brand['_dir'], chosen)
+        af = f'loudnorm=I={lufs}:TP=-1.5:LRA=7,afade=t=in:st=0:d={fade_in},afade=t=out:st={fade_start:.2f}:d={fade_out}'
+        _run([
+            'ffmpeg', '-y', '-i', str(vid_only), '-stream_loop', '-1', '-t', f'{total_dur:.2f}', '-i', str(apath),
+            '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy', '-af', af,
+            '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-shortest', '-movflags', '+faststart', str(out_mp4),
+        ])
+    else:
+        _run([
+            'ffmpeg', '-y', '-i', str(vid_only), '-f', 'lavfi', '-t', f'{total_dur:.2f}', '-i', 'anullsrc=channel_layout=stereo:sample_rate=48000',
+            '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '128k', '-shortest', '-movflags', '+faststart', str(out_mp4),
+        ])
+    return exported_stems
+
+
+def render_reel(brief_path: Path, brands_dir: Path | None = None, require_remotion: bool = False) -> dict:
+    """Lint, render via Remotion (when available for code-motion modes) or FFmpeg+Pillow, mix normalized stems, and export cover + MP4."""
     brief_path = Path(brief_path).resolve()
     brief = json.loads(brief_path.read_text(encoding='utf-8-sig'))
     brand, brief, errors = validate_reel_brief(brief, base_dir=brief_path.parent, brands_dir=brands_dir)
@@ -393,84 +551,98 @@ def render_reel(brief_path: Path, brands_dir: Path | None = None) -> dict:
     out_cover = _next_version(folder, COVER_VER, 'cover-v{}.png')
     lut_raw = brief.get('lut_path')
     lut_path = _resolve_brand_asset(brand['_dir'], lut_raw) if lut_raw else None
+    mode = brief.get('mode', 'footage-edit')
+    outro_dur = float(brief.get('outro_duration', 2.0)) if brief.get('show_logo_outro', True) else 0.0
+    total_dur = sum(float(c['duration']) for c in brief['clips']) + outro_dur
 
     with tempfile.TemporaryDirectory() as tmp:
         tmp_dir = Path(tmp)
-        part_files: list[Path] = []
         cover_frame: Path | None = None
-        total_dur = 0.0
-
-        for idx, clip in enumerate(brief['clips']):
-            src = _resolve_brand_asset(brand['_dir'], clip['source'])
-            dur = float(clip['duration'])
-            total_dur += dur
-            ov_png = tmp_dir / f'ov_{idx}.png'
-            _make_caption_overlay(brand, clip, ov_png)
-            part_mp4 = tmp_dir / f'part_{idx}.mp4'
-
-            if src.suffix.lower() in IMAGE_EXTS:
-                frames = max(1, round(dur * FPS))
-                vf = (
-                    f"[0:v]scale=1200:-2,zoompan=z='min(zoom+0.0008,1.10)':d={frames}:s={OUT_W}x{OUT_H}:fps={FPS},"
-                    f"format=yuv420p[base];[base][1:v]overlay=0:0:format=auto[v]"
-                )
-                cmd = ['ffmpeg', '-y', '-loop', '1', '-t', str(dur), '-i', str(src), '-i', str(ov_png)]
-            else:
-                vf_base = f"[0:v]scale={OUT_W}:{OUT_H}:force_original_aspect_ratio=increase,crop={OUT_W}:{OUT_H},setsar=1,fps={FPS}"
-                if lut_path:
-                    lut_escaped = str(lut_path).replace('\\', '/').replace(':', r'\:')
-                    vf_base += f",lut3d=file='{lut_escaped}'"
-                vf = f"{vf_base},format=yuv420p[base];[base][1:v]overlay=0:0:format=auto[v]"
-                cmd = ['ffmpeg', '-y', '-ss', str(clip.get('start', 0)), '-t', str(dur), '-i', str(src), '-i', str(ov_png)]
-
-            _run([
-                *cmd, '-filter_complex', vf, '-map', '[v]', '-an',
-                '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-pix_fmt', 'yuv420p', str(part_mp4),
-            ])
-            part_files.append(part_mp4)
-            if idx == int((brief['cover'] or {}).get('preview_clip_index', 0)):
-                cover_frame = tmp_dir / 'cover_frame.jpg'
-                _run(['ffmpeg', '-y', '-ss', str(min(0.4, dur * 0.5)), '-i', str(part_mp4), '-frames:v', '1', '-q:v', '3', str(cover_frame)])
-
-        if brief.get('show_logo_outro', True):
-            outro_dur = float(brief.get('outro_duration', 2.0))
-            total_dur += outro_dur
-            outro_png = tmp_dir / 'outro.png'
-            _make_outro_image(brand, outro_png)
-            outro_mp4 = tmp_dir / 'outro.mp4'
-            _run([
-                'ffmpeg', '-y', '-loop', '1', '-t', str(outro_dur), '-i', str(outro_png),
-                '-vf', f'fps={FPS},format=yuv420p', '-an', '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', str(outro_mp4),
-            ])
-            part_files.append(outro_mp4)
-
-        concat_txt = tmp_dir / 'concat.txt'
-        concat_txt.write_text('\n'.join(f"file '{p.as_posix()}'" for p in part_files) + '\n', encoding='utf-8')
         vid_only = tmp_dir / 'video_only.mp4'
-        _run(['ffmpeg', '-y', '-f', 'concat', '-safe', '0', '-i', str(concat_txt), '-c', 'copy', str(vid_only)])
+        engine = 'ffmpeg'
+        remotion_job_path: str | None = None
 
-        audio = brief.get('audio') or {}
-        if audio.get('path'):
-            apath = _resolve_brand_asset(brand['_dir'], audio['path'])
-            fade_in = float(audio.get('fade_in', 0.4))
-            fade_out = float(audio.get('fade_out', 0.6))
-            lufs = float(audio.get('normalize_lufs', -14))
-            fade_start = max(0.0, total_dur - fade_out)
-            af = f"loudnorm=I={lufs}:TP=-1.5:LRA=11,afade=t=in:st=0:d={fade_in},afade=t=out:st={fade_start:.2f}:d={fade_out}"
-            _run([
-                'ffmpeg', '-y', '-i', str(vid_only), '-stream_loop', '-1', '-t', f'{total_dur:.2f}', '-i', str(apath),
-                '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy', '-af', af,
-                '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-shortest', '-movflags', '+faststart', str(out_mp4),
-            ])
-        else:
-            _run([
-                'ffmpeg', '-y', '-i', str(vid_only), '-f', 'lavfi', '-t', f'{total_dur:.2f}', '-i', 'anullsrc=channel_layout=stereo:sample_rate=48000',
-                '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '128k', '-shortest', '-movflags', '+faststart', str(out_mp4),
-            ])
+        use_remotion = mode in ('code-motion', 'copy-a-reference', 'story-short', 'hybrid')
+        if use_remotion:
+            _build_remotion_job(brand, brief, folder, vid_only)
+            remotion_job_path = str(folder / 'remotion-job.json')
+            has_node_renderer = (RENDERER / 'node_modules').is_dir() and bool(shutil.which('node'))
+            if has_node_renderer:
+                _run(['node', str(RENDERER / 'render-video.mjs'), remotion_job_path])
+                engine = 'remotion'
+                preview_idx = int((brief['cover'] or {}).get('preview_clip_index', 0))
+                t_snap = sum(float(c['duration']) for c in brief['clips'][:preview_idx]) + 0.35
+                cover_frame = tmp_dir / 'cover_frame.jpg'
+                _run(['ffmpeg', '-y', '-ss', f'{t_snap:.2f}', '-i', str(vid_only), '-frames:v', '1', '-q:v', '3', str(cover_frame)])
+            elif require_remotion:
+                raise RuntimeError(f'Remotion node_modules not installed in {RENDERER}; run `cd {RENDERER} && npm install`.')
+            else:
+                engine = 'ffmpeg-fallback'
 
+        if engine != 'remotion':
+            part_files: list[Path] = []
+            dark_bg = (brand.get('feed_theme') or {}).get('roles', {}).get('D') or brand.get('palette', {}).get('primary') or '#2B2B2B'
+            for idx, clip in enumerate(brief['clips']):
+                raw_src = (clip.get('source') or '').strip()
+                dur = float(clip['duration'])
+                ov_png = tmp_dir / f'ov_{idx}.png'
+                _make_caption_overlay(brand, clip, ov_png)
+                part_mp4 = tmp_dir / f'part_{idx}.mp4'
+
+                if not raw_src:
+                    _run([
+                        'ffmpeg', '-y', '-f', 'lavfi', '-i', f'color=c={dark_bg}:s={OUT_W}x{OUT_H}:d={dur}:r={FPS}',
+                        '-i', str(ov_png), '-filter_complex', '[0:v]format=yuv420p[base];[base][1:v]overlay=0:0:format=auto[v]',
+                        '-map', '[v]', '-an', '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-pix_fmt', 'yuv420p', str(part_mp4),
+                    ])
+                else:
+                    src = _resolve_brand_asset(brand['_dir'], raw_src)
+                    if src.suffix.lower() in IMAGE_EXTS:
+                        frames = max(1, round(dur * FPS))
+                        vf = (
+                            f"[0:v]scale=1200:-2,zoompan=z='min(zoom+0.0008,1.10)':d={frames}:s={OUT_W}x{OUT_H}:fps={FPS},"
+                            f"format=yuv420p[base];[base][1:v]overlay=0:0:format=auto[v]"
+                        )
+                        cmd = ['ffmpeg', '-y', '-loop', '1', '-t', str(dur), '-i', str(src), '-i', str(ov_png)]
+                    else:
+                        vf_base = f"[0:v]scale={OUT_W}:{OUT_H}:force_original_aspect_ratio=increase,crop={OUT_W}:{OUT_H},setsar=1,fps={FPS}"
+                        if lut_path:
+                            lut_escaped = str(lut_path).replace('\\', '/').replace(':', r'\:')
+                            vf_base += f",lut3d=file='{lut_escaped}'"
+                        vf = f"{vf_base},format=yuv420p[base];[base][1:v]overlay=0:0:format=auto[v]"
+                        cmd = ['ffmpeg', '-y', '-ss', str(clip.get('start', 0)), '-t', str(dur), '-i', str(src), '-i', str(ov_png)]
+                    _run([
+                        *cmd, '-filter_complex', vf, '-map', '[v]', '-an',
+                        '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-pix_fmt', 'yuv420p', str(part_mp4),
+                    ])
+                part_files.append(part_mp4)
+                if idx == int((brief['cover'] or {}).get('preview_clip_index', 0)):
+                    cover_frame = tmp_dir / 'cover_frame.jpg'
+                    _run(['ffmpeg', '-y', '-ss', str(min(0.4, dur * 0.5)), '-i', str(part_mp4), '-frames:v', '1', '-q:v', '3', str(cover_frame)])
+
+            if brief.get('show_logo_outro', True):
+                outro_png = tmp_dir / 'outro.png'
+                _make_outro_image(brand, outro_png)
+                outro_mp4 = tmp_dir / 'outro.mp4'
+                _run([
+                    'ffmpeg', '-y', '-loop', '1', '-t', str(outro_dur), '-i', str(outro_png),
+                    '-vf', f'fps={FPS},format=yuv420p', '-an', '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', str(outro_mp4),
+                ])
+                part_files.append(outro_mp4)
+
+            concat_txt = tmp_dir / 'concat.txt'
+            concat_txt.write_text('\n'.join(f"file '{p.as_posix()}'" for p in part_files) + '\n', encoding='utf-8')
+            _run(['ffmpeg', '-y', '-f', 'concat', '-safe', '0', '-i', str(concat_txt), '-c', 'copy', str(vid_only)])
+
+        exported_stems = _mux_audio_stems(brand, brief, vid_only, total_dur, tmp_dir, out_mp4, folder / 'stems')
         _render_grid_cover(brand, brief, cover_frame, out_cover)
 
-    return {'video': str(out_mp4), 'cover': str(out_cover), 'duration': round(total_dur, 2)}
+    result: dict = {'video': str(out_mp4), 'cover': str(out_cover), 'duration': round(total_dur, 2), 'engine': engine}
+    if remotion_job_path:
+        result['remotion_job'] = remotion_job_path
+    if exported_stems:
+        result['stems'] = exported_stems
+    return result
 
 
 def check_reel_export(video_path: Path, review_sheet: Path | None = None) -> dict:
@@ -521,14 +693,23 @@ def check_reel_export(video_path: Path, review_sheet: Path | None = None) -> dic
     return {'meta': meta, 'issues': issues, 'safe_zone_sheet': str(sheet_path)}
 
 
+def new_reel(brand: dict, title: str, with_reference: bool = False) -> Path:
+    """Create a tidy dateless Building/<reel-slug>/ folder using REG post_folders hygiene."""
+    folder = new_post(brand, title)
+    (folder / 'stems').mkdir(exist_ok=True)
+    if with_reference:
+        (folder / 'reference').mkdir(exist_ok=True)
+    return folder
+
+
 def approve_reel(brand: dict, slug: str) -> Path:
-    """Promote newest reel-v*.mp4, cover-v*.png (+ slide-01.png for grid preview), and caption.txt to Output/."""
+    """Promote newest reel-v*.mp4, cover-v*.png (+ slide-01.png for grid preview), and deliverables to Output/."""
     src = brand['_dir'] / 'Building' / slug
-    dst = brand['_dir'] / 'Output' / slug
+    target = brand['_dir'] / 'Output' / slug
     if not src.is_dir():
         raise ValueError(f'No reel folder at {src}.')
-    if dst.exists():
-        raise ValueError(f'{dst} already exists: approved reels are never overwritten.')
+    if target.exists():
+        raise ValueError(f'{target} already exists: approved reels are never overwritten.')
 
     vids = sorted(
         [(int(m.group(1)), p) for p in src.iterdir() if p.is_file() and (m := REEL_VER.match(p.name))],
@@ -542,27 +723,39 @@ def approve_reel(brand: dict, slug: str) -> Path:
         raise ValueError(f'{src} needs rendered reel-v*.mp4 and cover-v*.png before approval.')
 
     brief = json.loads((src / 'reel-brief.json').read_text(encoding='utf-8-sig'))
-    dst.mkdir(parents=True)
-    shutil.copy2(vids[-1][1], dst / 'reel.mp4')
-    shutil.copy2(covers[-1][1], dst / 'cover.png')
-    shutil.copy2(covers[-1][1], dst / 'slide-01.png')
-    if (src / 'caption.txt').is_file():
-        shutil.copy2(src / 'caption.txt', dst / 'caption.txt')
-    append_log(brand, {
+    target.mkdir(parents=True)
+    shutil.copy2(vids[-1][1], target / 'reel.mp4')
+    shutil.copy2(covers[-1][1], target / 'cover.png')
+    shutil.copy2(covers[-1][1], target / 'slide-01.png')
+    for extra in ('caption.txt', 'credits.md', 'sound-check.json'):
+        if (src / extra).is_file():
+            shutil.copy2(src / extra, target / extra)
+    for srt in sorted(src.glob('*.srt')):
+        shutil.copy2(srt, target / srt.name)
+    entry = {
         'post': slug,
         'format': 'reel',
         'approved_on': date.today().isoformat(),
         'role': brief.get('feed_role'),
         'hex': (brief.get('cover') or {}).get('background'),
         'mode': brief.get('mode'),
-    })
-    return dst
+    }
+    if brief.get('video_style'):
+        entry['video_style'] = brief['video_style']
+    append_log(brand, entry)
+    return target
 
 
 def main():
     utf8_output()
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest='command', required=True)
+
+    nw = sub.add_parser('new', help='Create a tidy dateless Building/<reel-slug>/ folder under the brand.')
+    nw.add_argument('brand')
+    nw.add_argument('title')
+    nw.add_argument('--reference', action='store_true', help='Also create a reference/ subfolder inside Building/<reel-slug>/')
+    nw.add_argument('--brands-dir', type=Path)
 
     insp = sub.add_parser('inspect-footage', help='Probe local videos/audio and generate a contact sheet.')
     insp.add_argument('brand')
@@ -586,7 +779,10 @@ def main():
 
     args = parser.parse_args()
     try:
-        if args.command == 'inspect-footage':
+        if args.command == 'new':
+            brand = load_brand(args.brand, find_brands_dir(args.brands_dir))
+            print(new_reel(brand, args.title, with_reference=args.reference))
+        elif args.command == 'inspect-footage':
             brand = load_brand(args.brand, find_brands_dir(args.brands_dir))
             print(json.dumps(inspect_footage(brand), ensure_ascii=False, indent=2))
         elif args.command == 'check-brief':

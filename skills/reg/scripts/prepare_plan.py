@@ -195,10 +195,17 @@ def _require_owner_reference(reference: Path, brand: dict | None = None) -> None
 
 
 def _guardrail_lines(brand: dict, taste_mode: str, style_origin: str, is_product_post: bool) -> list[str]:
+    if style_origin == 'original':
+        style_line = 'Owner explicitly chose an original design for this creative. Develop the recorded design direction; do not claim a saved-template match.'
+    elif style_origin == 'reverse-engineered':
+        style_line = 'REG catalogue design only: use the attached registered reference and its canonical visual grammar; do not invent a new unrelated direction.'
+    else:
+        style_line = (
+            'REG catalogue design (brand-adapted): use the attached registered style medium, letterform feel, and palette restraint as a creative anchor — '
+            'with freedom to adapt composition, camera angle, framing, focal scale, and asymmetry freshly to fit this brand and topic.'
+        )
     lines = [
-        ('Owner explicitly chose an original design for this creative. Develop the recorded design direction; do not claim a saved-template match.'
-         if style_origin == 'original' else
-         'REG catalogue design only: use the attached registered reference and its canonical visual grammar; do not invent a new unrelated direction.'),
+        style_line,
         'Clean-room rule: reference images, when present, supply visual grammar only. Omit source headlines, brand marks, copied credits/handles, page UI, option/page numbers, Example labels and watermarks. No invented metrics/testimonials.',
         'No legal or tax disclaimers, source or reference names, citations, attribution footers, source URLs or credits on ANY artwork. Put required disclaimers in captions and keep provenance in captions or research notes.',
     ]
@@ -232,7 +239,7 @@ def _guardrail_lines(brand: dict, taste_mode: str, style_origin: str, is_product
         )
     elif style_origin != 'original':
         lines.append(
-            'Use the attached reference image itself, not just this style label.'
+            'Use the attached reference to set medium and letterform character while flexing composition freely per brand.'
         )
     lines.append('Generate the actual artwork with built-in ImageGen; preserve prior versions when revising.')
     return lines
@@ -472,22 +479,25 @@ def prepare(brief: dict, base_dir: Path | None = None, brands_dir: Path | None =
             if not panel:
                 raise ValueError(f'Slide {number}: choose reference_panel from this style board.')
             slide['reference_panel'] = panel
+        is_raw_photo = bool(slide.get('original_photo') or brief.get('visual_type') == 'original-photo')
+        image_source = slide.get('image_source', '')
         headline = slide.get('headline', '')
         body = slide.get('body', '')
-        if not isinstance(headline, str) or not headline.strip() or not isinstance(body, str):
-            raise ValueError(f'Slide {number} needs a headline and optional string body.')
+        if not isinstance(headline, str) or not isinstance(body, str) or (not headline.strip() and not (is_raw_photo and isinstance(image_source, str) and image_source.strip())):
+            raise ValueError(f'Slide {number} needs a headline and optional string body (or original_photo: true with image_source).')
         background = slide.get('background', '')
         if not isinstance(background, str) or not re.fullmatch(r'#[0-9a-fA-F]{6}', background):
             raise ValueError(f'Slide {number} needs a six-digit background hex.')
-        lint_errors = lint_slide(headline, body, background, brand, amounts)
-        if lint_errors:
-            raise ValueError(f'Slide {number}: ' + ' '.join(lint_errors))
+        if headline.strip() or body.strip():
+            lint_errors = lint_slide(headline, body, background, brand, amounts)
+            if lint_errors:
+                raise ValueError(f'Slide {number}: ' + ' '.join(lint_errors))
         if number == 1:
             feed_role, feed_hex, feed_line = _feed_check(brief, brand, background, base_dir)
         photo = slide.get('image_description', '')
         if not isinstance(photo, str):
             raise ValueError('image_description must be a string.')
-        if style['image_policy'] == 'required' and not photo.strip():
+        if style['image_policy'] == 'required' and not photo.strip() and not (is_raw_photo and isinstance(image_source, str) and image_source.strip()):
             raise ValueError(f'{style["id"]} needs a content-specific image description.')
         if style['image_policy'] == 'none' and photo.strip():
             raise ValueError(f'{style["id"]} is intentionally type-only; select another style for an image.')

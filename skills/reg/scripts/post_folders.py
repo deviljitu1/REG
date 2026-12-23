@@ -74,17 +74,57 @@ def approve_post(brand: dict, post_name: str) -> Path:
     return target
 
 
+def crop_photo(
+    brand: dict,
+    post_name: str,
+    source_path: Path,
+    slide: int = 1,
+    center_x: float = 0.5,
+    center_y: float = 0.5,
+) -> Path:
+    """Cleanly center/focal-crop a local brand photo into Building/<post>/slide-NN-vN.png at default_canvas (zero overlay text)."""
+    from PIL import Image, ImageOps
+
+    folder = brand['_dir'] / 'Building' / post_name
+    if not folder.is_dir():
+        raise ValueError(f'No post folder at {folder}. Create it first with new / new-post.')
+    src = Path(source_path) if Path(source_path).is_absolute() else (brand['_dir'] / source_path)
+    if not src.is_file():
+        raise ValueError(f'Photo source not found: {src}.')
+    canvas = brand.get('default_canvas') or {'width': 1080, 'height': 1350}
+    target_size = (int(canvas['width']), int(canvas['height']))
+
+    pat = re.compile(rf'^slide-{slide:02d}(?:-v(\d+))?\.png$', re.IGNORECASE)
+    versions = [int(m.group(1) or 0) for p in folder.iterdir() if p.is_file() and (m := pat.match(p.name))]
+    out_path = folder / f'slide-{slide:02d}-v{(max(versions) if versions else 0) + 1}.png'
+    with Image.open(src) as raw:
+        im = ImageOps.exif_transpose(raw).convert('RGB')
+        cropped = ImageOps.fit(im, target_size, method=Image.Resampling.LANCZOS, centering=(center_x, center_y))
+        cropped.save(out_path, 'PNG')
+    return out_path
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('command', choices=('new', 'approve'))
+    parser.add_argument('command', choices=('new', 'approve', 'crop-photo'))
     parser.add_argument('brand')
-    parser.add_argument('name', help='post title (new) or post folder name (approve)')
+    parser.add_argument('name', help='post title (new) or post folder name (approve, crop-photo)')
+    parser.add_argument('source', nargs='?', help='photo path inside brand folder (for crop-photo)')
+    parser.add_argument('--slide', type=int, default=1, help='slide number for crop-photo (default: 1)')
+    parser.add_argument('--center', type=float, nargs=2, default=[0.5, 0.5], metavar=('X', 'Y'), help='focal crop center 0..1 (default: 0.5 0.5)')
     parser.add_argument('--brands-dir', type=Path)
     args = parser.parse_args()
     utf8_output()
     try:
         brand = load_brand(args.brand, find_brands_dir(args.brands_dir))
-        path = new_post(brand, args.name) if args.command == 'new' else approve_post(brand, args.name)
+        if args.command == 'new':
+            path = new_post(brand, args.name)
+        elif args.command == 'approve':
+            path = approve_post(brand, args.name)
+        else:
+            if not args.source:
+                raise ValueError('crop-photo requires a source image path inside the brand folder.')
+            path = crop_photo(brand, args.name, Path(args.source), slide=args.slide, center_x=args.center[0], center_y=args.center[1])
     except (BrandError, ValueError, OSError) as error:
         parser.exit(2, f'{error}\n')
     print(path)

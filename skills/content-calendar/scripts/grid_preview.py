@@ -50,10 +50,30 @@ def tile_caption(entry: dict, slot: int) -> str:
     day = entry.get('scheduled_date') or entry.get('date') or ''
     when = f"{(entry.get('weekday') or '')[:3]} {day[5:]}".strip() or f'Slot {slot}'
     clock = CLOCK.search(entry.get('scheduled_time_ist') or entry.get('suggested_time') or '')
-    label = 'Photo' if entry.get('visual_type') == 'original-photo' else (entry.get('format') or '').capitalize()
+    fmt = (entry.get('format') or '').lower()
+    if entry.get('visual_type') == 'original-photo':
+        label = 'Photo Carousel' if fmt == 'carousel' else 'Photo'
+    else:
+        label = fmt.capitalize()
     role = entry.get('effective_feed_role') or entry.get('feed_role') or ''
     parts = [when, clock.group().strip() if clock else 'time to confirm', label, role]
     return ' • '.join(p for p in parts if p)
+
+
+def _draw_format_badge(canvas: Image.Image, x: int, y: int, fmt: str) -> None:
+    """Draw a subtle top-right Instagram-style badge on carousel and reel tiles."""
+    if fmt not in ('carousel', 'reel'):
+        return
+    overlay = canvas.convert('RGBA')
+    d = ImageDraw.Draw(overlay)
+    bx, by, bs = x + TILE_W - 36, y + 10, 26
+    d.rounded_rectangle([bx, by, bx + bs, by + bs], radius=7, fill=(18, 18, 18, 165))
+    if fmt == 'carousel':
+        d.rounded_rectangle([bx + 8, by + 5, bx + 20, by + 17], radius=2, outline=(255, 255, 255, 220), width=2)
+        d.rounded_rectangle([bx + 5, by + 9, bx + 17, by + 21], radius=2, fill=(18, 18, 18, 220), outline=(255, 255, 255, 245), width=2)
+    else:
+        d.polygon([(bx + 9, by + 6), (bx + 9, by + 20), (bx + 20, by + 13)], fill=(255, 255, 255, 245))
+    canvas.paste(Image.alpha_composite(overlay, Image.new('RGBA', overlay.size, (0, 0, 0, 0))).convert('RGB'))
 
 
 def _load_font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
@@ -112,6 +132,7 @@ def render_grid_preview(
             draw.rectangle([x, y, x + TILE_W, y + TILE_H], fill=bg_hex, outline=(210, 210, 210))
             draw.text((x + 16, y + TILE_H // 2 - 8), 'Cover pending', fill=text_on(bg_hex), font=label_font)
 
+        _draw_format_badge(canvas, x, y, (entry.get('format') or '').lower())
         draw.text((x + 2, y + TILE_H + 6), tile_caption(entry, idx + 1), fill=(65, 65, 65), font=label_font)
 
     out_path.parent.mkdir(parents=True, exist_ok=True)

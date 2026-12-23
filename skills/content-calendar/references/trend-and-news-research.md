@@ -26,9 +26,14 @@ Present **`1–3` vetted trend/news remix ideas** alongside a clear **`Skip tren
 
 Wait for the maker to pick a candidate (or choose **Skip**) before running `prepare_plan.py` and ImageGen.
 
-## 3. Research Examples by Brand Industry
+## 3. Research Examples by Brand Industry (Posts & Reels)
 
-- **`cafe`:** Local weather waves (chilled vs warm drink trends), viral food cravings/cafe aesthetics (e.g., cozy winter cafe photo dumps, thick hot chocolate/coffee formats), festive holiday weeks, major city/sports watch-party evenings.
-- **`saas`:** Major platform policy changes, creator economy news, seasonal tax/contract/fiscal deadlines, viral industry pain-point formats.
-- **`gym`:** New Year / seasonal fitness resets, marathon/city fitness events, viral myth-busting formats (backed by primary evidence).
+- **`cafe`:** Local weather waves (chilled vs warm drink trends), viral food cravings/cafe aesthetics (e.g., cozy winter cafe photo dumps, thick hot chocolate/coffee formats), festive holiday weeks, major city/sports watch-party evenings. **Reels:** fast `1.2–1.6s` pour/sizzle/steam cuts, "what ₹X gets you" price-verified food tours, POV table setup clips, and cozy stop-motion dish transitions.
+- **`saas`:** Major platform policy changes, creator economy news, seasonal tax/contract/fiscal deadlines, viral industry pain-point formats. **Reels:** crisp `25–30s` blur-whip essays, contrarian opening claims (`"Stop signing X until..."`), UI workflow demos, and `15–20s` story shorts.
+- **`gym`:** New Year / seasonal fitness resets, marathon/city fitness events, viral myth-busting formats (backed by primary evidence). **Reels:** quick myth-vs-proof split screens, morning prep montage cuts, and posture/warm-up checklists.
 - **`other`:** Widely shared seasonal moments, consumer habits, and mainstream cultural formats directly relevant to `CLIENT.md`.
+
+## 4. Reels Trend & Reference Cloning Rules
+
+- **Find trending formats & sound moods, never steal footage/audio:** When planning Reel slots (`--include-reels`), research widely recognized short-form hook shapes, cut rhythms, and licensed audio moods for that industry and record source links/dates in `Research/<cadence>-calendar-research-<YYYY-MM-DD>.md`.
+- **Optional reference cloning:** If the maker provides a trending Reel link or MP4 to match in style, route that slot to `copy-a-reference` via [copy a reference](../../reels/references/copy-a-reference.md) (`reference_breakdown.py`) — copying shot timing, motion, and typography feel strictly with the brand's own colors, logos, copy, and local/licensed sound.

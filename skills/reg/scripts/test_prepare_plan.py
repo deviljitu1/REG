@@ -703,6 +703,48 @@ class AnalyzerAndCatalogueTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 promote_style(spec_path, styles_path=styles_copy, sources_path=sources_copy, schema_path=schema_copy)
 
+    def test_brand_creative_freedom_original_photo_and_crop_photo(self):
+        from brand import load_brand
+        from post_folders import crop_photo, new_post
+
+        brief = {
+            'style_id': 'editorial-cutout',
+            'canvas': {'width': 1080, 'height': 1350},
+            'slides': [{
+                'headline': 'Internal check',
+                'background': '#FEFEFE',
+                'image_description': 'A distinct original creator microphone cutout.',
+            }],
+        }
+        plan = prepare(brief)
+        self.assertIn('brand-adapted', plan['slides'][0]['prompt'])
+        self.assertIn('freedom to adapt composition', plan['slides'][0]['prompt'])
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            folder = root / 'COPPER-KETTLE-CAFE'
+            shutil.copytree(BRANDS / 'COPPER-KETTLE-CAFE', folder)
+            brand = load_brand('copper-kettle-cafe', root)
+            src = folder / 'Research/media/sample-dish.jpg'
+            src.parent.mkdir(parents=True, exist_ok=True)
+            Image.new('RGB', (1600, 900), (140, 90, 50)).save(src)
+            post = new_post(brand, 'Clean Dish Photo')
+            cropped_v1 = crop_photo(brand, post.name, Path('Research/media/sample-dish.jpg'))
+            self.assertEqual(cropped_v1.name, 'slide-01-v1.png')
+            with Image.open(cropped_v1) as im:
+                self.assertEqual(im.size, (1080, 1350))
+            photo_plan = prepare({
+                'brand': 'copper-kettle-cafe',
+                'style_id': 'editorial-cutout',
+                'slides': [{
+                    'original_photo': True,
+                    'image_source': 'Research/media/sample-dish.jpg',
+                    'headline': '',
+                    'background': '#F3EBDD',
+                }],
+            }, base_dir=post, brands_dir=root)
+            self.assertEqual(len(photo_plan['slides']), 1)
+
 
 if __name__ == '__main__':
     unittest.main()

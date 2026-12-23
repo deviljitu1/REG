@@ -23,8 +23,43 @@ from render_code_slides import load_registry, template_ids
 
 CADENCE_DEFAULTS = {
     'daily': {'days': 1, 'posts': 1},
-    'weekly': {'days': 7, 'posts': 7},
+    'weekly': {'days': 7, 'posts': 5},
     'monthly': {'days': 28, 'posts': 16},
+}
+
+INDUSTRY_FREQUENCY_GUIDE = {
+    'cafe': {
+        'weekly_posts': 5,
+        'weekly_range': '4-6 feed days/week (up to 7 only with fresh real photos/Reels + daily Stories)',
+        'monthly_posts': 20,
+        'monthly_range': '18-24 feed posts / 28 days (~5 days/week)',
+        'stories_note': '1-2 daily Stories recommended for specials & cafe vibe (tracked separately from grid frequency).',
+        'rationale': 'Food and cafe discovery is visual and impulse-driven; 5 steady feed days/week builds meal recall without flooding followers.',
+    },
+    'saas': {
+        'weekly_posts': 3,
+        'weekly_range': '3-4 feed days/week (spaced Tue/Thu/Sat or Mon/Wed/Fri)',
+        'monthly_posts': 12,
+        'monthly_range': '12-16 feed posts / 28 days (~3-4 days/week)',
+        'stories_note': 'Optional launch or behind-the-scenes Stories; depth carousels and Reels drive B2B saves.',
+        'rationale': 'B2B software has a longer consideration cycle; 3 high-utility carousels/Reels per week prevent audience fatigue and keep reach higher per post.',
+    },
+    'gym': {
+        'weekly_posts': 5,
+        'weekly_range': '4-5 feed days/week + daily class/community Stories',
+        'monthly_posts': 20,
+        'monthly_range': '16-20 feed posts / 28 days (~4-5 days/week)',
+        'stories_note': 'Daily Stories for schedule reminders, class energy, and member check-ins.',
+        'rationale': 'Fitness audiences look for recurring routines and coaching motivation; 4-5 consistent days/week balances form carousels and energy Reels.',
+    },
+    'other': {
+        'weekly_posts': 4,
+        'weekly_range': '3-5 feed days/week (Buffer sweet spot for steady reach without quality drop)',
+        'monthly_posts': 16,
+        'monthly_range': '12-18 feed posts / 28 days (~3-4 days/week)',
+        'stories_note': 'Light daily or behind-the-scenes Stories when active.',
+        'rationale': '3-5 consistent posts/week avoids the inactivity penalty while preserving production quality across photos, carousels, and Reels.',
+    },
 }
 
 DEFAULT_VISUAL_MIX_BY_INDUSTRY = {
@@ -32,6 +67,22 @@ DEFAULT_VISUAL_MIX_BY_INDUSTRY = {
     'gym': 'alternating',
     'saas': 'graphic-led',
     'other': 'balanced',
+}
+
+REEL_STYLES_BY_INDUSTRY = {
+    'cafe': ('clean-footage-cut', 'halftone-collage', 'editorial-poster', 'story-short'),
+    'gym': ('clean-footage-cut', 'editorial-poster', 'color-block-explainer', 'two-tone-sting'),
+    'saas': ('blur-whip-essay', 'dark-grid-morph', 'color-block-explainer', 'story-short'),
+    'other': ('editorial-poster', 'clean-footage-cut', 'color-block-explainer', 'story-short'),
+}
+
+_VIDEO_EXTS = {'.mov', '.mp4', '.m4v', '.mkv', '.avi', '.webm'}
+
+REEL_RESEARCH_FOCUS = {
+    'cafe': 'Audit Research/media/ clips first; pair evening/pre-meal Reel hooks (0-2s pour, steam, dish reveal) with trending local cafe cuts & warm music cues.',
+    'saas': 'Audit Research/media/ screen captures or plan code-motion/blur-whip essays; focus on 0-2s contrarian hook + workflow demo + story shorts.',
+    'gym': 'Audit training footage in Research/media/; match morning/post-work discovery hours with crisp rhythm cuts, coaching cues, and visual before/after posture comparisons.',
+    'other': 'Audit Research/media/ first; map customer problem hooks (0-2s), clean visual style rotation, and trend pacing to target market hours.',
 }
 
 VISUAL_MIX_CYCLES = {
@@ -73,10 +124,38 @@ INDUSTRY_TIME_HINTS = {
 }
 
 CADENCE_CHOICES = [
-    {'id': 'monthly', 'label': 'Monthly', 'description': '4-week content calendar (12-30 posts) with seasonal hooks, pillars, and feed rotation.'},
-    {'id': 'weekly', 'label': 'Weekly', 'description': '7-day calendar (4-7 posts) with full research, captions, and ready REG post briefs.'},
-    {'id': 'daily', 'label': 'Daily', 'description': 'Single-day post or daily focus routed straight into a REG brief and artwork.'},
+    {'id': 'monthly', 'label': 'Monthly', 'description': '4-week content calendar (researched posts/month per brand: ~12 for SaaS, ~16 general, ~20 for cafe/gym; carousels, photos & optional Reels).'},
+    {'id': 'weekly', 'label': 'Weekly', 'description': '7-day calendar (researched active days/week per brand: ~3 for SaaS, ~4 general, ~5 for cafe/gym) with research & ready briefs.'},
+    {'id': 'daily', 'label': 'Daily', 'description': 'Single-day post or daily focus routed straight into a REG brief, Reel, or artwork.'},
 ]
+
+
+def recommend_frequency(brand: dict) -> dict:
+    """Return researched weekly/monthly posting cadence defaults for a brand (honoring brand.json overrides)."""
+    industry = brand.get('industry', 'other')
+    base = dict(INDUSTRY_FREQUENCY_GUIDE.get(industry, INDUSTRY_FREQUENCY_GUIDE['other']))
+    custom = brand.get('posting_frequency') if isinstance(brand.get('posting_frequency'), dict) else {}
+    wk = custom.get('weekly_posts')
+    mo = custom.get('monthly_posts')
+    source = 'industry-benchmark'
+    if isinstance(wk, int) and not isinstance(wk, bool) and 1 <= wk <= 7 * MAX_POSTS_PER_DAY:
+        base['weekly_posts'] = wk
+        source = 'brand-profile'
+    if isinstance(mo, int) and not isinstance(mo, bool) and 1 <= mo <= 28 * MAX_POSTS_PER_DAY:
+        base['monthly_posts'] = mo
+        source = 'brand-profile'
+    return {
+        'brand': brand['slug'],
+        'industry': industry,
+        'source': source,
+        **base,
+        'benchmark_basis': 'Buffer feed-frequency study (3-5/wk reach sweet spot) & Sprout Social industry cadence guides; refine via Research/ & Instagram Insights.',
+    }
+
+
+def _has_local_footage(brand: dict) -> bool:
+    media = brand['_dir'] / 'Research/media'
+    return media.is_dir() and any(p.is_file() and p.suffix.lower() in _VIDEO_EXTS for p in media.rglob('*'))
 
 
 MAX_DAYS, MAX_POSTS_PER_DAY = 366, 3
@@ -210,10 +289,16 @@ def build_schedule(
     if cadence not in CADENCE_DEFAULTS:
         raise ValueError(f'Unknown cadence {cadence!r}; choose monthly, weekly or daily.')
     cfg = CADENCE_DEFAULTS[cadence]
+    freq_guide = recommend_frequency(brand)
     total_days = cfg['days'] if days is None else days
     if not 1 <= total_days <= MAX_DAYS:
         raise ValueError(f'--days must be between 1 and {MAX_DAYS}, not {total_days}.')
-    total_posts = min(cfg['posts'], total_days) if posts is None else posts
+    default_posts = (
+        freq_guide['weekly_posts'] if cadence == 'weekly'
+        else freq_guide['monthly_posts'] if cadence == 'monthly'
+        else cfg['posts']
+    )
+    total_posts = min(default_posts, total_days) if posts is None else posts
     if total_posts < 1:
         raise ValueError(f'A calendar needs at least 1 post, not {total_posts}.')
     if total_posts > total_days * MAX_POSTS_PER_DAY:
@@ -235,28 +320,40 @@ def build_schedule(
     time_hints = INDUSTRY_TIME_HINTS.get(industry, INDUSTRY_TIME_HINTS['other'])
 
     code_styles = _code_styles(brand)
+    has_footage = _has_local_footage(brand) if include_reels else False
+    reel_styles = list(REEL_STYLES_BY_INDUSTRY.get(industry, REEL_STYLES_BY_INDUSTRY['other']))
     before = _posts_before(brand, start_date)
     format_cycle = ('carousel', 'single', 'reel') if include_reels else ('carousel', 'single')
     planned = []
     for k, day_offset in enumerate(offsets, before):
         vtype = visual_cycle[k % len(visual_cycle)]
+        r_style: str | None = None
+        r_mode: str | None = None
         if include_reels and format_cycle[k % len(format_cycle)] == 'reel':
             fmt = 'reel'
-            ig_style = 'reels:footage-edit'
-            c_style = 'reels:code-motion'
-            vtype = 'original-footage'
+            r_style = _rotate(reel_styles, k // len(format_cycle))
+            if r_style == 'story-short':
+                r_mode = 'story-short'
+            elif r_style in ('clean-footage-cut', 'halftone-collage'):
+                r_mode = 'footage-edit' if (has_footage and r_style == 'clean-footage-cut') else ('hybrid' if has_footage else 'code-motion')
+            else:
+                r_mode = 'code-motion'
+            ig_style = f'reels:{r_style}'
+            c_style = f'reels:{r_style} ({r_mode})'
+            vtype = 'original-footage' if (has_footage and r_mode in ('footage-edit', 'hybrid')) else 'code-motion'
         else:
-            fmt = 'single' if vtype == 'original-photo' else format_cycle[k % len(format_cycle)]
+            vtype = _rotate(list(visual_cycle), k)
+            fmt = format_cycle[k % len(format_cycle)]
             ig_style = _rotate(house_styles, k // len(format_cycle))
             c_style = _rotate(code_styles[fmt], k // len(format_cycle)) if code_styles[fmt] else None
-        planned.append((day_offset, fmt, vtype, _rotate(pillars, k), ig_style, c_style))
+        planned.append((day_offset, fmt, vtype, _rotate(pillars, k), ig_style, c_style, r_style, r_mode))
     # Two posts on one day go out carousel first: its suggested time is the earlier one.
     order_rank = {'carousel': 0, 'single': 1, 'reel': 2}
     planned.sort(key=lambda p: (p[0], order_rank.get(p[1], 9)))
 
     entries = []
     used_times = set()
-    for idx, (day_offset, fmt, vtype, pillar, style, code_style) in enumerate(planned):
+    for idx, (day_offset, fmt, vtype, pillar, style, code_style, r_style, r_mode) in enumerate(planned):
         post_date = start_date + timedelta(days=day_offset)
         time = time_hints[fmt]
         if (day_offset, fmt) in used_times:
@@ -267,7 +364,7 @@ def build_schedule(
         if vtype == 'original-photo' and feed_data.get('feed_role'):
             feed_data['effective_feed_role'] = 'I'
             feed_data['feed_override'] = True
-        entries.append({
+        row = {
             'slot': idx + 1,
             'date': post_date.isoformat(),
             'weekday': post_date.strftime('%A'),
@@ -275,11 +372,20 @@ def build_schedule(
             'pillar': pillar,
             'format': fmt,
             'visual_type': vtype,
+            'creative_freedom': (
+                'Clean real photo (zero overlay text on cover; carousel slides 2+ may pair extra photos or minimal cards)'
+                if vtype == 'original-photo' else
+                'Tailor composition, framing, camera angle & type hierarchy to this brand & topic inside palette rules'
+            ),
             'canvas': canvas_label,
             'suggested_style': style,
             'code_style': code_style,
             **feed_data,
-        })
+        }
+        if fmt == 'reel':
+            row['video_style'] = r_style
+            row['reel_mode'] = r_mode
+        entries.append(row)
 
     format_mix = {
         'carousel': sum(1 for e in entries if e['format'] == 'carousel'),
@@ -293,12 +399,14 @@ def build_schedule(
     }
     if include_reels:
         visual_breakdown['original-footage'] = sum(1 for e in entries if e['visual_type'] == 'original-footage')
+        visual_breakdown['code-motion'] = sum(1 for e in entries if e['visual_type'] == 'code-motion')
 
-    return {
+    out_sched = {
         'brand': brand['slug'],
         'brand_name': brand['name'],
         'industry': industry,
         'timing_research_focus': INDUSTRY_RESEARCH_FOCUS.get(industry, INDUSTRY_RESEARCH_FOCUS['other']),
+        'frequency_guide': freq_guide,
         'cadence': cadence,
         'start_date': start_date.isoformat(),
         'end_date': (start_date + timedelta(days=total_days - 1)).isoformat(),
@@ -309,6 +417,10 @@ def build_schedule(
         'feed_pattern': pattern or (brand.get('feed_theme') or {}).get('pattern'),
         'entries': entries,
     }
+    if include_reels:
+        out_sched['reel_research_focus'] = REEL_RESEARCH_FOCUS.get(industry, REEL_RESEARCH_FOCUS['other'])
+        out_sched['local_footage_detected'] = has_footage
+    return out_sched
 
 
 def _folder_cell(entry: dict) -> str:
@@ -323,14 +435,20 @@ def format_markdown(schedule: dict) -> str:
         mix_text += f", {mix['reel']} reel(s)"
     vmix = schedule.get('visual_mix') or {}
     vmix_text = ', '.join(f'{v} {k}' for k, v in vmix.items() if v)
+    freq = schedule.get('frequency_guide') or {}
     lines = [
         f"# {schedule['brand_name']} — {schedule['cadence'].title()} Content Calendar",
         '',
         f"- **Range:** {schedule['start_date']} to {schedule['end_date']} ({schedule['total_posts']} posts)",
+        f"- **Researched cadence (`{schedule.get('industry', 'other')}`, {freq.get('source', 'industry-benchmark')}):** {freq.get('weekly_range', '')} | {freq.get('monthly_range', '')}",
         f"- **Industry research focus (`{schedule.get('industry', 'other')}`):** {schedule.get('timing_research_focus', '')}",
         f"- **Format mix:** {mix_text}",
         f"- **Visual mix ({schedule.get('visual_mix_mode', 'alternating')}):** {vmix_text or 'mixed'}",
         f"- **Feed pattern:** {schedule['feed_pattern'] or 'none'}",
+    ]
+    if schedule.get('reel_research_focus'):
+        lines.append(f"- **Reel research focus (`local_footage={schedule.get('local_footage_detected', False)}`):** {schedule['reel_research_focus']}")
+    lines += [
         '',
         '| # | Date | Day | Time | Pillar | Format | Visual | Style (ImageGen) | Style (code) | Feed Role | Suggested Cover Bg | Post folder |',
         '|---|---|---|---|---|---|---|---|---|---|---|---|',
@@ -485,6 +603,11 @@ def main():
     grids.add_argument('--brands-dir', type=Path)
     grids.add_argument('--json', action='store_true')
 
+    freq_cmd = sub.add_parser('frequency', help='Show researched weekly & monthly posting frequency recommendation for this brand.')
+    freq_cmd.add_argument('brand', help='Brand id, e.g. copper-kettle-cafe')
+    freq_cmd.add_argument('--brands-dir', type=Path)
+    freq_cmd.add_argument('--json', action='store_true')
+
     stat = sub.add_parser('status', help='Show Building/ and Output/ readiness for a brand schedule.')
     stat.add_argument('brand', help='Brand id, e.g. copper-kettle-cafe')
     stat.add_argument('--schedule', type=Path, help='Specific Strategy/*schedule*.json file')
@@ -515,6 +638,19 @@ def main():
                 print(f"- {opt['id']}{tag}: {opt['name']} (sturdiness: {opt['sturdiness']}) — {opt['rule']}")
         return
 
+    if args.command == 'frequency':
+        rec = recommend_frequency(brand)
+        if args.json:
+            print(json.dumps(rec, ensure_ascii=False, indent=2))
+        else:
+            print(f"# {brand['name']} — Researched Posting Frequency ({rec['industry']}, {rec['source']})\n")
+            print(f"- Weekly default: {rec['weekly_posts']} posts/week ({rec['weekly_range']})")
+            print(f"- Monthly default: {rec['monthly_posts']} posts / 28 days ({rec['monthly_range']})")
+            print(f"- Rationale: {rec['rationale']}")
+            print(f"- Stories: {rec['stories_note']}")
+            print(f"- Basis: {rec['benchmark_basis']}")
+        return
+
     if args.command == 'new-post':
         try:
             folder, entry = start_post(brand, args.slot, args.title, args.schedule)
@@ -535,7 +671,8 @@ def main():
         else:
             print(f"# {brand['name']} — Schedule Status ({Path(report['schedule_file']).name})\n")
             for r in report['posts']:
-                print(f"- {r['date']} ({r['weekday']} {r['time']}): `{r['post_folder'] or '-'}` [{r['format']}] -> {r['state']} ({r['pngs']} PNGs)")
+                unit = 'MP4s' if r['format'] == 'reel' else 'PNGs'
+                print(f"- {r['date']} ({r['weekday']} {r['time']}): `{r['post_folder'] or '-'}` [{r['format']}] -> {r['state']} ({r['pngs']} {unit})")
         return
 
     try:

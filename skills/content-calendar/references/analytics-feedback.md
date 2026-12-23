@@ -17,7 +17,7 @@ Run this check-in **before** building any **Monthly** calendar or any **subseque
 1. **Read visually (`read_file`):** Record ONLY metrics clearly visible in the owner's screenshots/files — never extrapolate unreadable figures.
 2. **Audit four signals in `BRANDS/<SLUG>/Research/instagram-insights.md`:**
    - **Audience Active Hours (`Most Active Times`):** Which exact days and hours show the darkest activity bars in local time? Upgrade those slots in the next schedule to **`Account-verified`** and schedule `30–45 minutes` before the peak.
-   - **Format Winners:** Compare `carousel` vs `single` vs `reel` by saves, shares, reach, and profile visits — adjust the next calendar's ratio while still keeping a mix.
+   - **Format Winners:** Compare `carousel` vs `single` vs `reel` by saves, shares, reach, and profile visits — plus Reel **3-second hold rate, average watch time, and non-follower reach** — and adjust the next calendar's ratio while still keeping a mix.
    - **Topic / Pillar Winners & Weak Spots:** Which pillars/dishes/themes drove the highest saves/shares vs which got low engagement?
    - **Visual & Hook Patterns:** Check whether warm/dark/sage covers, price headlines, or object doodles outperformed.
 3. **Update Brand Strategy & Rules:**

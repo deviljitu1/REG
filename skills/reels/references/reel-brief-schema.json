@@ -18,8 +18,18 @@
       "enum": [
         "footage-edit",
         "code-motion",
-        "hybrid"
+        "hybrid",
+        "copy-a-reference",
+        "story-short"
       ]
+    },
+    "video_style": {
+      "type": "string",
+      "description": "Optional style id from references/video-styles.md (e.g. editorial-poster, blur-whip-essay, story-short)"
+    },
+    "reference_spec": {
+      "type": "string",
+      "description": "Optional relative path to measured style-spec.md when mode is copy-a-reference"
     },
     "pillar": {
       "type": "string"
@@ -68,7 +78,19 @@
       "properties": {
         "path": {
           "type": "string",
-          "description": "Path relative to brand folder (or absolute inside brand Research/) to local .mp3/.wav audio"
+          "description": "Single audio track path relative to brand folder (music or mixed track)"
+        },
+        "vo_path": {
+          "type": "string",
+          "description": "Optional voiceover WAV/MP3 stem path; triggers automatic music ducking (-12 dB) & -14 LUFS mastering"
+        },
+        "music_path": {
+          "type": "string",
+          "description": "Optional background music stem path (ducked automatically when vo_path is set)"
+        },
+        "sfx_path": {
+          "type": "string",
+          "description": "Optional SFX stem path (automatically low-passed at 7 kHz and tucked under vo_path)"
         },
         "volume": {
           "type": "number",

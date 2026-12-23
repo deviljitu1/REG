@@ -28,27 +28,45 @@ class ContentCalendarTests(unittest.TestCase):
         brand = load_brand('copper-kettle-cafe', EXAMPLES)
         sched = build_schedule(brand, 'weekly', start=date(2026, 12, 21))
         self.assertEqual(sched['cadence'], 'weekly')
-        self.assertEqual(sched['total_posts'], 7)
-        self.assertEqual(len(sched['entries']), 7)
+        self.assertEqual(sched['total_posts'], 5)
+        self.assertEqual(len(sched['entries']), 5)
         self.assertEqual(sched['entries'][0]['date'], '2026-12-21')
         self.assertEqual(sched['entries'][-1]['date'], '2026-12-27')
         self.assertEqual([e['format'] for e in sched['entries'][:4]], ['carousel', 'single', 'carousel', 'single'])
         self.assertIn('cafe', sched['timing_research_focus'].lower())
+        self.assertEqual(sched['frequency_guide']['weekly_posts'], 5)
         self.assertTrue(all(e.get('suggested_time') for e in sched['entries']))
-        self.assertEqual(sched['format_mix'], {'carousel': 4, 'single': 3})
+        self.assertEqual(sched['format_mix'], {'carousel': 3, 'single': 2})
         self.assertGreater(sched['format_mix']['single'], 0)
         self.assertGreater(sched['format_mix']['carousel'], 0)
 
     def test_monthly_and_daily_schedules(self):
         brand = load_brand('tallybird', EXAMPLES)
         monthly = build_schedule(brand, 'monthly', start=date(2026, 12, 1))
-        self.assertEqual(monthly['total_posts'], 16)
+        self.assertEqual(monthly['total_posts'], 12)
         self.assertEqual(monthly['start_date'], '2026-12-01')
         self.assertEqual(monthly['end_date'], '2026-12-28')
 
         daily = build_schedule(brand, 'daily', start=date(2026, 12, 20))
         self.assertEqual(daily['total_posts'], 1)
         self.assertEqual(len(daily['entries']), 1)
+
+    def test_frequency_cli_and_custom_profile_override(self):
+        cafe_freq = subprocess.run(
+            [sys.executable, str(SCRIPTS / 'content_calendar.py'), 'frequency', 'copper-kettle-cafe', '--brands-dir', str(EXAMPLES), '--json'],
+            capture_output=True, text=True, encoding='utf-8',
+        )
+        self.assertEqual(cafe_freq.returncode, 0, cafe_freq.stderr)
+        cafe_payload = json.loads(cafe_freq.stdout)
+        self.assertEqual((cafe_payload['weekly_posts'], cafe_payload['monthly_posts']), (5, 20))
+
+        saas = dict(load_brand('tallybird', EXAMPLES))
+        saas_wk = build_schedule(saas, 'weekly', start=date(2026, 12, 21))
+        self.assertEqual(saas_wk['total_posts'], 3)
+        saas['posting_frequency'] = {'weekly_posts': 4, 'monthly_posts': 15}
+        saas_custom = build_schedule(saas, 'weekly', start=date(2026, 12, 21))
+        self.assertEqual(saas_custom['frequency_guide']['source'], 'brand-profile')
+        self.assertEqual(saas_custom['total_posts'], 4)
 
     def test_avoid_full_canvas_accent_switches_recommendation_to_text_role(self):
         brand = load_brand('copper-kettle-cafe', EXAMPLES)
@@ -61,7 +79,7 @@ class ContentCalendarTests(unittest.TestCase):
             'roles': {'L': '#F3EBDD', 'D': '#3B2A20', 'A': '#C2673F', 'S': '#A8B59A'},
             'accent_max_per_3': 1,
         }
-        sched = build_schedule(brand, 'weekly', start=date(2026, 12, 21), visual_mix='graphic-only')
+        sched = build_schedule(brand, 'weekly', start=date(2026, 12, 21), posts=7, visual_mix='graphic-only')
         accent_slots = [e for e in sched['entries'] if e['feed_role'] == 'A']
         self.assertTrue(accent_slots)
         for slot in accent_slots:
@@ -81,18 +99,23 @@ class ContentCalendarTests(unittest.TestCase):
         }
         saas = load_brand('tallybird', EXAMPLES)
         cafe_sched = build_schedule(cafe, 'weekly', start=date(2026, 12, 21))
-        saas_sched = build_schedule(saas, 'weekly', start=date(2026, 12, 21))
+        saas_sched = build_schedule(saas, 'monthly', start=date(2026, 12, 21))
         self.assertEqual(cafe_sched['visual_mix_mode'], 'alternating')
         self.assertEqual(saas_sched['visual_mix_mode'], 'graphic-led')
         self.assertEqual([e['visual_type'] for e in cafe_sched['entries'][:4]],
-                         ['graphic', 'original-photo', 'graphic', 'original-photo'])
+                         ['graphic', 'original-photo', 'original-photo', 'graphic'])
         self.assertEqual([e['visual_type'] for e in saas_sched['entries'][:4]],
                          ['graphic', 'graphic', 'graphic', 'original-photo'])
-        photo_slot = cafe_sched['entries'][1]
-        self.assertEqual(photo_slot['effective_feed_role'], 'I')
-        self.assertTrue(photo_slot['feed_override'])
+        photo_single = cafe_sched['entries'][1]
+        photo_carousel = cafe_sched['entries'][2]
+        self.assertEqual(photo_single['effective_feed_role'], 'I')
+        self.assertTrue(photo_single['feed_override'])
+        self.assertEqual((photo_carousel['format'], photo_carousel['visual_type'], photo_carousel['effective_feed_role']),
+                         ('carousel', 'original-photo', 'I'))
+        self.assertIn('creative_freedom', cafe_sched['entries'][0])
         from grid_preview import tile_caption
-        self.assertIn('Photo • I', tile_caption(photo_slot, 2))
+        self.assertIn('Photo • I', tile_caption(photo_single, 2))
+        self.assertIn('Photo Carousel • I', tile_caption(photo_carousel, 3))
 
     def test_cli_cadence_and_markdown_output(self):
         run = subprocess.run([sys.executable, str(SCRIPTS / 'content_calendar.py'), 'cadence'],
@@ -193,6 +216,28 @@ class ContentCalendarTests(unittest.TestCase):
             sched = build_schedule(brand, 'weekly', start=date(2026, 12, 21), include_reels=True)
             self.assertEqual([e['format'] for e in sched['entries'][:3]], ['carousel', 'single', 'reel'])
             self.assertGreater(sched['format_mix']['reel'], 0)
+            self.assertIn('reel_research_focus', sched)
+            self.assertFalse(sched['local_footage_detected'])
+            reel_slots = [e for e in sched['entries'] if e['format'] == 'reel']
+            self.assertTrue(all(e.get('video_style') and e.get('reel_mode') for e in reel_slots))
+            self.assertIn('Reel research focus', format_markdown(sched))
+
+            # With local video clips present, cafe defaults to clean-footage-cut + footage-edit on first Reel
+            raw_dir = brand_copy / 'Research/media/raw-footages'
+            raw_dir.mkdir(parents=True, exist_ok=True)
+            (raw_dir / 'pour.mp4').write_bytes(b'ftyp')
+            sched_vid = build_schedule(brand, 'weekly', start=date(2026, 12, 21), include_reels=True)
+            self.assertTrue(sched_vid['local_footage_detected'])
+            first_reel = next(e for e in sched_vid['entries'] if e['format'] == 'reel')
+            self.assertEqual(first_reel['video_style'], 'clean-footage-cut')
+            self.assertEqual(first_reel['reel_mode'], 'footage-edit')
+            self.assertEqual(first_reel['visual_type'], 'original-footage')
+
+            saas_sched = build_schedule(load_brand('tallybird', EXAMPLES), 'weekly', start=date(2026, 12, 21), include_reels=True)
+            saas_reel = next(e for e in saas_sched['entries'] if e['format'] == 'reel')
+            self.assertEqual(saas_reel['video_style'], 'blur-whip-essay')
+            self.assertEqual(saas_reel['reel_mode'], 'code-motion')
+
             sched['entries'][2]['post_folder'] = 'sample-reel'
             reel_dir = brand_copy / 'Building/sample-reel'
             reel_dir.mkdir(parents=True)
@@ -230,7 +275,8 @@ class WholeWeekTests(unittest.TestCase):
         for slug in ('copper-kettle-cafe', 'tallybird'):
             self.assertEqual(self.write_week(slug).returncode, 0)
             brand = load_brand(slug, self.brands)
-            for slot in range(1, 8):
+            initial = json.loads((brand['_dir'] / 'Strategy/weekly-schedule-2027-01-04.json').read_text(encoding='utf-8'))
+            for slot in range(1, initial['total_posts'] + 1):
                 run = self.cli('new-post', slug, str(slot), f'Plain topic {slot}')
                 self.assertEqual(run.returncode, 0, run.stderr)
             schedule = json.loads((brand['_dir'] / 'Strategy/weekly-schedule-2027-01-04.json').read_text(encoding='utf-8'))
@@ -261,8 +307,8 @@ class WholeWeekTests(unittest.TestCase):
         run = self.cli('copper-kettle-cafe', script=SCRIPTS / 'grid_preview.py')
         self.assertEqual(run.returncode, 0, run.stderr)
         with Image.open(brand['_dir'] / 'Brand/feed/grid-preview.jpg') as im:
-            # Slot 2 of 7, newest first: last tile of the second row.
-            pixel = im.convert('RGB').getpixel((840, 700))
+            # Slot 2 of 5, newest first: row 0 = (5,4,3), row 1 = (2,1) -> left tile of second row.
+            pixel = im.convert('RGB').getpixel((180, 680))
         assert isinstance(pixel, tuple)
         r, g, b = pixel[:3]
         self.assertTrue(g > 150 and r < 60 and b < 60, (r, g, b))
@@ -297,7 +343,7 @@ class WholeWeekTests(unittest.TestCase):
         self.write_week()
         self.cli('schedule', 'copper-kettle-cafe', '--cadence', 'monthly', '--start', '2027-02-01', '--write')
         self.assertIn('monthly-schedule-2027-02-01.json', self.cli('status', 'copper-kettle-cafe').stdout)
-        self.assertIn('(16 tiles)', self.cli('copper-kettle-cafe', script=SCRIPTS / 'grid_preview.py').stdout)
+        self.assertIn('(20 tiles)', self.cli('copper-kettle-cafe', script=SCRIPTS / 'grid_preview.py').stdout)
 
     def test_installed_side_by_side_works_from_any_workspace(self):
         root = Path(self.brands).parent / 'agent-skills'
@@ -342,7 +388,8 @@ class WholeWeekTests(unittest.TestCase):
         second = build_schedule(brand, 'weekly', start=date(2027, 1, 11))
         month = build_schedule(load_brand('tallybird', EXAMPLES), 'monthly', start=date(2027, 1, 4))
         key = lambda es: [(e['pillar'], e['format']) for e in es]
-        self.assertEqual(key(first['entries'] + second['entries']), key(month['entries'])[:14])
+        combined = first['entries'] + second['entries']
+        self.assertEqual(key(combined), key(month['entries'])[:len(combined)])
         # Planning the same week again gives the same plan.
         self.assertEqual(key(build_schedule(brand, 'weekly', start=date(2027, 1, 4))['entries']), key(first['entries']))
 

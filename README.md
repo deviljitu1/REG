@@ -1,13 +1,13 @@
-# REG: on-brand posts and carousels for any business
+# REG: on-brand posts, carousels and Reels for any business
 
-REG is a skill for **OpenAI Codex (`$reg`)** and **Claude Code** that makes **single-image posts and 4:5 (`1080x1350`) carousels** for any business. It sets up a brand profile on first use, checks every post's copy and claims against that profile, keeps an Instagram feed theme, and generates artwork in a design route the owner chooses. Its design method adapts the evidence-first, clean-room approach of [Reverse Engineer Anything (REA)](https://github.com/NabilRFG12/Reverse-Engineer-anything) to social graphics.
+REG is a skill suite for **OpenAI Codex** and **Claude Code** (`$reg`, `$content-calendar`, `$reels`) that builds **single-image posts, 4:5 (`1080x1350`) graphic & real-photo carousels, and 9:16 (`1080x1920`) Reels** for any business. It sets up a brand profile on first use, checks every post's copy and claims against that profile, keeps an Instagram feed theme, and generates artwork or video in the route the owner chooses. Its design method adapts the evidence-first, clean-room approach of [Reverse Engineer Anything (REA)](https://github.com/NabilRFG12/Reverse-Engineer-anything) to social media.
 
 ## What it does
 
 1. **Brand setup on first use** ([brand setup](skills/reg/references/brand-setup.md)). REG asks for existing brand material first (files, website or Instagram link), researches only what the owner gives, then asks only for what is missing: five basics, look and voice, industry, house styles, feed theme and safety rules. `scripts/brand.py save` writes the profile from fixed templates, so even a weaker model cannot invent brand rules.
 2. **Industry guides** for tech/SaaS, cafe/restaurant and gym/fitness ([industries](skills/reg/references/industries/industries.json)): a style shortlist, look, post types, carousel ideas, cautions and starter rules the owner confirms.
 3. **Copy and claim checks** (`scripts/copy_lint.py`): universal [quality rules](skills/reg/references/quality-rules.md) plus each brand's `never_claim`, `banned_words`, price policy, banned amounts, name-on-art rule and colour bans. Factual claims go through [fact-check](skills/reg/references/fact-check.md).
-4. **Design routes:** 22 saved styles with their reference images in `skills/reg/assets/design-references/` (Mode A), a new owner reference measured and registered first (Mode B, shared or per brand), or an original design only on the owner's explicit choice (Mode C).
+4. **Design routes:** 23 saved styles with their reference images in `skills/reg/assets/design-references/` (Mode A, with brand-adaptive creative freedom), a new owner reference measured and registered first (Mode B, shared or per brand), clean real-photo cropping (`post_folders.py crop-photo`), or an original design on explicit owner choice (Mode C).
 5. **Instagram feed themes:** 2, 3 or 4 colours and one of 20 grid patterns ([feed patterns](skills/reg/references/feed-patterns.json)), previewed as SVG in the brand's colours. Each post takes the next role in the pattern, so the grid stays clean without flooding it with brand colour.
 6. **Tidy brand folders:** everything about a brand lives in one capitalised folder, and REG recreates missing folders and reports stray files.
 
@@ -30,13 +30,13 @@ The repository ships no real brand. Your brands live in your own `BRANDS/` folde
 
 ## Install
 
-Keep this repository on disk and link both skills, `skills/reg` and `skills/content-calendar`, into your agent's skills folder. They must sit side by side: the calendar uses REG's scripts.
+Keep this repository on disk and link all three skills (`skills/reg`, `skills/content-calendar`, and `skills/reels`) into your agent's skills folder. `content-calendar` and `reels` share `reg`'s scripts and renderer.
 
 **Codex**, Windows PowerShell, from the repository root:
 
 ```powershell
 New-Item -ItemType Directory -Force "$env:USERPROFILE\.codex\skills" | Out-Null
-foreach ($s in 'reg', 'content-calendar') { New-Item -ItemType Junction -Path "$env:USERPROFILE\.codex\skills\$s" -Target "$PWD\skills\$s" }
+foreach ($s in 'reg', 'content-calendar', 'reels') { New-Item -ItemType Junction -Path "$env:USERPROFILE\.codex\skills\$s" -Target "$PWD\skills\$s" }
 ```
 
 macOS/Linux:
@@ -45,13 +45,14 @@ macOS/Linux:
 mkdir -p "$HOME/.codex/skills"
 ln -s "$PWD/skills/reg" "$HOME/.codex/skills/reg"
 ln -s "$PWD/skills/content-calendar" "$HOME/.codex/skills/content-calendar"
+ln -s "$PWD/skills/reels" "$HOME/.codex/skills/reels"
 ```
 
 **Claude Code**, Windows PowerShell, from the repository root:
 
 ```powershell
 New-Item -ItemType Directory -Force "$env:USERPROFILE\.claude\skills" | Out-Null
-foreach ($s in 'reg', 'content-calendar') { New-Item -ItemType Junction -Path "$env:USERPROFILE\.claude\skills\$s" -Target "$PWD\skills\$s" }
+foreach ($s in 'reg', 'content-calendar', 'reels') { New-Item -ItemType Junction -Path "$env:USERPROFILE\.claude\skills\$s" -Target "$PWD\skills\$s" }
 ```
 
 macOS/Linux:
@@ -60,9 +61,10 @@ macOS/Linux:
 mkdir -p "$HOME/.claude/skills"
 ln -s "$PWD/skills/reg" "$HOME/.claude/skills/reg"
 ln -s "$PWD/skills/content-calendar" "$HOME/.claude/skills/content-calendar"
+ln -s "$PWD/skills/reels" "$HOME/.claude/skills/reels"
 ```
 
-**Repo-local Codex:** `.agents/skills/reg` and `.agents/skills/content-calendar`, pointing at the same folders (`.agents/` is git-ignored).
+**Repo-local Codex:** `.agents/skills/reg`, `.agents/skills/content-calendar`, and `.agents/skills/reels` point to the same folders (`.agents/` is git-ignored).
 
 Run REG from the folder that holds (or should hold) `BRANDS/`, or set `REG_BRANDS_DIR`. The first request for a new brand starts brand setup.
 
@@ -85,6 +87,7 @@ From the repository root (Python 3.11+, Pillow):
 ```sh
 python -m unittest discover -s skills/reg/scripts -t skills/reg/scripts
 python -m unittest discover -s skills/content-calendar/scripts -t skills/content-calendar/scripts
+python -m unittest discover -s skills/reels/scripts -t skills/reels/scripts
 ```
 
 ## Review a finished carousel
