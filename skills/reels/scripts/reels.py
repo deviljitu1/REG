@@ -40,6 +40,10 @@ COVER_VER = re.compile(r'^cover-v(\d+)\.png$', re.IGNORECASE)
 OUT_W, OUT_H, FPS = 1080, 1920, 30
 # Instagram 9:16 safe box inside 1080x1920: keep top 14% (268), bottom 32% (615), right 12% (130) clear
 SAFE_X0, SAFE_Y0, SAFE_X1, SAFE_Y1 = 72, 290, 930, 1260
+# Character size, the same as UPPER + LOWER and SHOULDER in reg/code-styles/rig.ts.
+ARM_REACH, SHOULDER_HALF = 370, 150
+CHARACTER = {'x': 540, 'y': 1180, 'scale': 1}
+CHARACTER_PARTS = ('head', 'torso', 'upperArm', 'forearm', 'hand')
 
 
 def _run(cmd: list[str], cwd: Path | None = None) -> subprocess.CompletedProcess[str]:
@@ -221,6 +225,77 @@ def _audio_paths(brief: dict) -> dict[str, str]:
     return {k: audio[k] for k in ('path', 'vo_path', 'music_path', 'sfx_path') if audio.get(k)}
 
 
+def _is_number(value) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+
+
+def _is_point(value) -> bool:
+    return isinstance(value, list) and len(value) == 2 and all(map(_is_number, value))
+
+
+def _bans(brand: dict, words: str) -> bool:
+    return any(re.search(rf'\b({words})\b', ban, re.IGNORECASE) for ban in brand.get('art_bans', []))
+
+
+def _character_errors(brand: dict, clip: dict, mode: str) -> list[str]:
+    who = clip['character']
+    if not isinstance(who, dict) or not isinstance(who.get('moves'), list):
+        return ['character needs a "moves" list.']
+    errors = []
+    if mode == 'footage-edit':
+        errors.append('character needs an animated mode such as story-short, not footage-edit.')
+    if _bans(brand, 'people|person|humans?|characters?|hands?'):
+        errors.append('this brand\'s art_bans rule out a character.')
+    body = {**CHARACTER, **{k: who[k] for k in CHARACTER if k in who}}
+    if not all(map(_is_number, body.values())) or not 0.3 <= body['scale'] <= 2:
+        return [*errors, 'character x, y and scale must be numbers, with scale from 0.3 to 2.']
+    for key in ('skin', 'hair', 'shirt'):
+        if key in who and not re.fullmatch(r'#[0-9A-Fa-f]{6}', str(who[key])):
+            errors.append(f'character {key} must be a six-digit hex colour.')
+    for n, move in enumerate(who['moves'], 1):
+        name = f'character move {n}'
+        if not isinstance(move, dict) or move.get('hand') not in ('left', 'right'):
+            errors.append(f'{name}: hand must be left or right (as seen on screen).')
+            continue
+        length = clip.get('duration')
+        if not _is_number(move.get('at')) or move['at'] < 0 or _is_number(length) and move['at'] >= length:
+            errors.append(f'{name}: at must be a second inside the clip.')
+        if move.get('pose', 'open') not in ('open', 'point', 'relaxed'):
+            errors.append(f'{name}: pose must be open, point or relaxed.')
+        if 'to' not in move:
+            if move.get('action') not in ('wave', 'rest'):
+                errors.append(f'{name}: give a "to" point, or action wave or rest.')
+        elif not _is_point(move['to']):
+            errors.append(f'{name}: to must be [x, y] in the 1080x1920 frame.')
+        else:
+            shoulder = body['x'] + (1 if move['hand'] == 'right' else -1) * SHOULDER_HALF * body['scale']
+            gap, reach = math.dist(move['to'], (shoulder, body['y'])), ARM_REACH * body['scale']
+            if gap > reach * 0.96:
+                errors.append(f'{name}: the target is {gap:.0f}px from the shoulder but the arm can reach {reach * 0.96:.0f}px. '
+                              'Move the target or the character closer.')
+    parts = who.get('parts') or {}
+    for key, part in parts.items():
+        if key not in CHARACTER_PARTS or not isinstance(part, dict) or not _is_point(part.get('pivot')) or not _is_point(part.get('end', [0, 0])):
+            errors.append(f'character part {key}: use {", ".join(CHARACTER_PARTS)}, each with source and pivot [x, y].')
+        elif _resolve_brand_asset(brand['_dir'], str(part.get('source'))).suffix.lower() != '.png' \
+                or not _resolve_brand_asset(brand['_dir'], str(part.get('source'))).is_file():
+            errors.append(f'character part {key}: no transparent PNG at {part.get("source")}.')
+    return errors
+
+
+def _character_props(brand: dict, who: dict, colours: dict) -> dict:
+    props = {**CHARACTER, 'skin': '#C98F65', 'hair': '#3A2A22', **colours,
+             **{k: who[k] for k in (*CHARACTER, 'skin', 'hair', 'shirt', 'moves') if k in who},
+             'face': bool(who.get('face', True)) and not _bans(brand, 'faces?')}
+    parts = {}
+    for key, part in (who.get('parts') or {}).items():
+        path = _resolve_brand_asset(brand['_dir'], part['source'])
+        with Image.open(path) as im:
+            width, height = im.size
+        parts[key] = {'src': _to_data_url(path), 'width': width, 'height': height, **{k: part[k] for k in ('pivot', 'end', 'size') if k in part}}
+    return {**props, 'parts': parts}
+
+
 def validate_reel_brief(brief: dict, base_dir: Path | None = None, brands_dir: Path | None = None) -> tuple[dict, dict, list[str]]:
     """Validate reel-brief.json against brand rules, REG copy lint, calendar slots, and file paths."""
     slug = brief.get('brand')
@@ -287,8 +362,10 @@ def validate_reel_brief(brief: dict, base_dir: Path | None = None, brands_dir: P
                         errors.append(f'Clip {idx}: needs footage up to {end:.2f}s, but {raw_src} is {length:.2f}s long. Lower start or duration.')
         elif mode == 'footage-edit':
             errors.append(f'Clip {idx}: missing media source for footage-edit clip.')
-        elif not (clip.get('headline') or clip.get('subtext')):
-            errors.append(f'Clip {idx}: supply either source media or headline/subtext for {mode}.')
+        elif not (clip.get('headline') or clip.get('subtext') or clip.get('character')):
+            errors.append(f'Clip {idx}: supply source media, a character or headline/subtext for {mode}.')
+        if clip.get('character') is not None:
+            errors.extend(f'Clip {idx}: {e}' for e in _character_errors(brand, clip, mode))
         if clip.get('headline') or clip.get('subtext'):
             errors.extend(lint_slide(
                 clip.get('headline', ''), clip.get('subtext', ''), bg_default,
@@ -423,14 +500,18 @@ def _render_grid_cover(brand: dict, brief: dict, frame_jpg: Path | None, out_png
     h_font = _load_brand_font(brand['_dir'], 64, prefer_sans=False)
     b_font = _load_brand_font(brand['_dir'], 32, prefer_sans=True)
 
-    y = 76
-    for ln in _wrap_lines(draw, cover['headline'], h_font, 920):
+    h_lines = _wrap_lines(draw, cover['headline'], h_font, 920)
+    b_lines = _wrap_lines(draw, cover['body'], b_font, 900) if cover.get('body') else []
+    # Without a picture the text is the whole cover, so it sits in the middle.
+    text_h = len(h_lines) * 74 + (14 + len(b_lines) * 42 if b_lines else 0)
+    y = 76 if frame_jpg else (1350 - text_h) // 2
+    for ln in h_lines:
         lw = draw.textlength(ln, font=h_font)
         draw.text(((1080 - lw) // 2, y), ln, fill=ink, font=h_font)
         y += 74
-    if cover.get('body'):
+    if b_lines:
         y += 14
-        for ln in _wrap_lines(draw, cover['body'], b_font, 900):
+        for ln in b_lines:
             lw = draw.textlength(ln, font=b_font)
             draw.text(((1080 - lw) // 2, y), ln, fill=ink, font=b_font)
             y += 42
@@ -471,6 +552,22 @@ def _photo_input(clip: dict, src: Path, tmp_png: Path) -> tuple[list[str], str]:
         'setsar=1,format=yuv420p')
 
 
+def _cover_frame(brand: dict, brief: dict, tmp_dir: Path) -> Path | None:
+    """The preview clip's own picture, without its caption; None for a text-only scene."""
+    clip = brief['clips'][brief['cover'].get('preview_clip_index', 0)]
+    raw_src = (clip.get('source') or '').strip()
+    if not raw_src:
+        return None
+    src = _resolve_brand_asset(brand['_dir'], raw_src)
+    if src.suffix.lower() in IMAGE_EXTS:
+        return src
+    moment = {**clip, 'start': clip.get('start', 0) + min(0.4, clip['duration'] / 2)}
+    clip_input, vf = _footage_input(brand, brief, moment, src)
+    out = tmp_dir / 'cover_frame.png'
+    _run(['ffmpeg', '-y', *clip_input, '-vf', vf, '-frames:v', '1', str(out)])
+    return out
+
+
 def _build_remotion_job(brand: dict, brief: dict, folder: Path, out_video_only: Path) -> dict:
     palette = brand.get('palette', {})
     roles = (brand.get('feed_theme') or {}).get('roles', {})
@@ -490,14 +587,16 @@ def _build_remotion_job(brand: dict, brief: dict, folder: Path, out_video_only: 
         }
         if clip.get('accent_color'):
             sc['accentColor'] = clip['accent_color']
+        if clip.get('character'):
+            sc['character'] = _character_props(brand, clip['character'], {'shirt': accent_hex})
         raw_src = (clip.get('source') or '').strip()
         if raw_src:
             src_path = _resolve_brand_asset(brand['_dir'], raw_src)
             if src_path.suffix.lower() in IMAGE_EXTS and src_path.is_file():
                 sc['image'] = _to_data_url(src_path)
             elif src_path.suffix.lower() in VIDEO_EXTS:
-                sc['video'] = f'clip-{idx}.mp4'
-                footage[sc['video']] = (clip, src_path)
+                sc['footage'] = {'dir': f'clip-{idx}', 'frames': max(1, round(clip['duration'] * FPS))}
+                footage[f'clip-{idx}'] = (clip, src_path)
         scenes.append(sc)
     props = {
         'brandName': _outro_name(brand),
@@ -515,7 +614,8 @@ def _build_remotion_job(brand: dict, brief: dict, folder: Path, out_video_only: 
     }
     if logo_file:
         props['logoDataUrl'] = _to_data_url(logo_file)
-    # Remotion serves the trimmed clips from here; the render makes them.
+    # Remotion shows footage as frame images from here (made by the render): its own video reader
+    # fails with "No frame found" when the computer is low on memory.
     media_dir = out_video_only.parent / 'media'
     job = {'props': props, 'out': str(out_video_only), 'publicDir': str(media_dir)}
     (folder / 'remotion-job.json').write_text(json.dumps(job, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
@@ -635,7 +735,6 @@ def render_reel(brief_path: Path, brands_dir: Path | None = None, require_remoti
 
     with tempfile.TemporaryDirectory() as tmp:
         tmp_dir = Path(tmp)
-        cover_frame: Path | None = None
         vid_only = tmp_dir / 'video_only.mp4'
         engine = 'ffmpeg'
         remotion_job_path: str | None = None
@@ -650,15 +749,13 @@ def render_reel(brief_path: Path, brands_dir: Path | None = None, require_remoti
                 media_dir.mkdir()
                 for name, (clip, src) in job['footage'].items():
                     clip_input, vf = _footage_input(brand, brief, clip, src)
-                    _run(['ffmpeg', '-y', *clip_input, '-vf', vf, '-an', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '14', str(media_dir / name)])
+                    (media_dir / name).mkdir()
+                    _run(['ffmpeg', '-y', *clip_input, '-vf', f'{vf},tpad=stop=-1:stop_mode=clone,scale=out_color_matrix=bt601:out_range=full,format=yuvj420p',
+                          '-frames:v', str(max(1, round(clip['duration'] * FPS))), '-an', '-q:v', '2', str(media_dir / name / '%d.jpg')])
                 # Run from the renderer folder so its downloaded headless browser is reused.
                 _run(['node', str(RENDERER / 'render-video.mjs'), remotion_job_path], cwd=RENDERER)
                 engine = 'remotion'
-                preview_idx = int((brief['cover'] or {}).get('preview_clip_index', 0))
-                t_snap = sum(float(c['duration']) for c in brief['clips'][:preview_idx]) + 0.35
-                cover_frame = tmp_dir / 'cover_frame.jpg'
-                _run(['ffmpeg', '-y', '-ss', f'{t_snap:.2f}', '-i', str(vid_only), '-frames:v', '1', '-q:v', '3', str(cover_frame)])
-            elif require_remotion:
+            elif require_remotion or any(c.get('character') for c in brief['clips']):
                 raise RuntimeError(f'Remotion node_modules not installed in {RENDERER}; run `cd {RENDERER} && npm install`.')
             else:
                 engine = 'ffmpeg-fallback'
@@ -692,9 +789,6 @@ def render_reel(brief_path: Path, brands_dir: Path | None = None, require_remoti
                         '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-pix_fmt', 'yuv420p', str(part_mp4),
                     ])
                 part_files.append(part_mp4)
-                if idx == int((brief['cover'] or {}).get('preview_clip_index', 0)):
-                    cover_frame = tmp_dir / 'cover_frame.jpg'
-                    _run(['ffmpeg', '-y', '-ss', str(min(0.4, dur * 0.5)), '-i', str(part_mp4), '-frames:v', '1', '-q:v', '3', str(cover_frame)])
 
             if brief.get('show_logo_outro', True):
                 outro_png = tmp_dir / 'outro.png'
@@ -711,7 +805,7 @@ def render_reel(brief_path: Path, brands_dir: Path | None = None, require_remoti
             _run(['ffmpeg', '-y', '-f', 'concat', '-safe', '0', '-i', str(concat_txt), '-c', 'copy', str(vid_only)])
 
         exported_stems = _mux_audio_stems(brand, brief, vid_only, total_dur, tmp_dir, out_mp4, folder / 'stems')
-        _render_grid_cover(brand, brief, cover_frame, out_cover)
+        _render_grid_cover(brand, brief, _cover_frame(brand, brief, tmp_dir), out_cover)
 
     result: dict = {'video': str(out_mp4), 'cover': str(out_cover), 'duration': round(total_dur, 2), 'engine': engine}
     if remotion_job_path:

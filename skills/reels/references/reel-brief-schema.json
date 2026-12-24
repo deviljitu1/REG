@@ -145,7 +145,8 @@
         "preview_clip_index": {
           "type": "integer",
           "minimum": 0,
-          "default": 0
+          "default": 0,
+          "description": "Clip whose picture goes on the cover, without its caption (0 is the first). A text-only scene gives a headline-only cover."
         }
       }
     },
@@ -203,6 +204,143 @@
           "accent_color": {
             "type": "string",
             "pattern": "^#[0-9A-Fa-f]{6}$"
+          },
+          "character": {
+            "type": "object",
+            "description": "A waist-up figure that moves in this scene (animated modes only). See character-motion.md.",
+            "required": [
+              "moves"
+            ],
+            "properties": {
+              "x": {
+                "type": "number",
+                "default": 540,
+                "description": "Middle of the shoulders"
+              },
+              "y": {
+                "type": "number",
+                "default": 1180,
+                "description": "Height of the shoulders"
+              },
+              "scale": {
+                "type": "number",
+                "minimum": 0.3,
+                "maximum": 2,
+                "default": 1
+              },
+              "face": {
+                "type": "boolean",
+                "default": true,
+                "description": "Always off when the brand bans faces"
+              },
+              "skin": {
+                "type": "string",
+                "pattern": "^#[0-9A-Fa-f]{6}$"
+              },
+              "hair": {
+                "type": "string",
+                "pattern": "^#[0-9A-Fa-f]{6}$"
+              },
+              "shirt": {
+                "type": "string",
+                "pattern": "^#[0-9A-Fa-f]{6}$",
+                "description": "Default: the brand accent"
+              },
+              "moves": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "hand",
+                    "at"
+                  ],
+                  "properties": {
+                    "hand": {
+                      "enum": [
+                        "left",
+                        "right"
+                      ],
+                      "description": "As seen on screen"
+                    },
+                    "at": {
+                      "type": "number",
+                      "minimum": 0,
+                      "description": "Second inside the clip"
+                    },
+                    "to": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      },
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "description": "Where the wrist lands, in the 1080x1920 frame; up to 355 px x scale from that shoulder"
+                    },
+                    "action": {
+                      "enum": [
+                        "wave",
+                        "rest"
+                      ]
+                    },
+                    "pose": {
+                      "enum": [
+                        "open",
+                        "point",
+                        "relaxed"
+                      ]
+                    }
+                  }
+                }
+              },
+              "parts": {
+                "type": "object",
+                "description": "Cut-out pictures of a generated character",
+                "propertyNames": {
+                  "enum": [
+                    "head",
+                    "torso",
+                    "upperArm",
+                    "forearm",
+                    "hand"
+                  ]
+                },
+                "additionalProperties": {
+                  "type": "object",
+                  "required": [
+                    "source",
+                    "pivot"
+                  ],
+                  "properties": {
+                    "source": {
+                      "type": "string",
+                      "description": "Transparent PNG inside the brand folder"
+                    },
+                    "pivot": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      },
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "description": "Joint the part turns on, in image pixels"
+                    },
+                    "end": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      },
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "description": "Next joint, in image pixels"
+                    },
+                    "size": {
+                      "type": "number",
+                      "description": "Pixels from pivot to end on screen (head, torso, hand)"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }

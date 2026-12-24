@@ -1,7 +1,9 @@
 import React from "react";
-import { AbsoluteFill, Composition, Img, OffthreadVideo, Sequence, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Composition, Img, Sequence, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { loadFont as loadManrope } from "@remotion/google-fonts/Manrope";
 import { loadFont as loadInter } from "@remotion/google-fonts/Inter";
+import { Character } from "./Character";
+import type { CharacterProps } from "./Character";
 import { curve } from "./curve";
 import { inkFor } from "./types";
 
@@ -10,8 +12,9 @@ export type ReelScene = {
   headline: string;
   subtext?: string;
   image?: string;
-  /** File name in the job's publicDir: footage already trimmed and cropped to 9:16. */
-  video?: string;
+  /** Footage already trimmed and cropped to 9:16, as 1.jpg, 2.jpg ... in this folder of the job's publicDir. */
+  footage?: { dir: string; frames: number };
+  character?: CharacterProps;
   textPosition?: "upper" | "center" | "lower";
   accentColor?: string;
   bgColor?: string;
@@ -69,8 +72,9 @@ const SceneLayer: React.FC<{
           : darkHex);
   const hasText = Boolean(scene.headline || scene.subtext);
   // Text on footage sits on a dark panel, so it stays readable over any shot.
-  const onFootage = Boolean(scene.video);
-  const ink = inkFor(onFootage ? darkHex : bg, darkHex, lightHex);
+  const onFootage = Boolean(scene.footage);
+  // A mid-tone brand colour is too light to be dark ink (and would vanish on itself).
+  const ink = inkFor(onFootage ? darkHex : bg, inkFor(darkHex, "#111111", darkHex), lightHex);
   const accent = scene.accentColor || accentHex;
 
   // Continuous push-in avoids dead static frames while exit slide clears cleanly over last 8 frames.
@@ -126,10 +130,9 @@ const SceneLayer: React.FC<{
         />
       ) : null}
 
-      {scene.video ? (
-        <OffthreadVideo
-          src={staticFile(scene.video)}
-          muted
+      {scene.footage ? (
+        <Img
+          src={staticFile(`${scene.footage.dir}/${Math.min(frame + 1, scene.footage.frames)}.jpg`)}
           style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }}
         />
       ) : isGridMorph ? (
@@ -158,6 +161,8 @@ const SceneLayer: React.FC<{
           {bgWord}
         </div>
       )}
+
+      {scene.character ? <Character {...scene.character} /> : null}
 
       <div
         style={{

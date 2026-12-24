@@ -20,6 +20,7 @@ Record/lock voice timing **before** finalizing full animation (`Problem -> Solut
 3. **Character & Color Plan:**
    - Give the hero a clear silhouette and expressive prop/feature tied to the story (never use real customer/celebrity likenesses; respect `art_bans`).
    - Keep backgrounds simplified and darker/lower-contrast behind text and eyes. Obey the brand's palette (`brand.json`).
+   - **Movement:** animate hands, arms and body with the built-in rig, not by hand. See [character motion](character-motion.md).
 4. **Voice Stem First (`stems/vo.wav`):** Lock spoken timing cleanly before locking scene frame counts.
 5. **Key Stills & `photo_check.py` (Mandatory Pre-Render Gate):**
    - Export key visuals + 1 still per scene and build `Building/<reel-slug>/photo-check.png`:
@@ -40,6 +41,7 @@ Record/lock voice timing **before** finalizing full animation (`Problem -> Solut
 
 | Symptom | Fix |
 |---|---|
+| Hands or arms move stiffly, float or snap | Use the `character` rig and its timing rules in [character motion](character-motion.md) |
 | Character doesn't look trapped/crowded | Push neighboring objects closer and add subtle squash at contact points |
 | Circle wipe clips mid-face | Start next shot small and centered, growing cleanly with the mask |
 | Climax feels small | Scale climax elements `>= 1.4x`, brighten focal accent, let edges bleed off canvas |

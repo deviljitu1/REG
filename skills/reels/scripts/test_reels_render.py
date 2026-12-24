@@ -14,7 +14,7 @@ REPO = SCRIPTS.parents[2]
 if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
 
-from reels import probe_media, render_reel
+from reels import _cover_frame, _render_grid_cover, load_brand, probe_media, render_reel
 
 GREEN = {'source': 'Research/media/green.mp4', 'start': 0, 'duration': 0.6}
 
@@ -53,6 +53,26 @@ class RenderFrameTests(unittest.TestCase):
     def assertGreen(self, pixel):
         self.assertTrue(pixel[1] > 200 and pixel[0] < 60 and pixel[2] < 60, f'expected footage green, got {pixel}')
 
+    def assertCleanCover(self, res):
+        # The whole picture area under the cover headline is footage, with no caption on it.
+        with Image.open(res['cover']) as im:
+            picture = im.convert('RGB').crop((130, 420, 950, 1270))
+        red, green, blue = picture.getextrema()
+        self.assertTrue(red[1] < 60 and green[0] > 200 and blue[1] < 60, f'caption or other marks on the cover: {red, green, blue}')
+
+    def test_cover_leaves_out_the_clip_caption(self):
+        self.assertCleanCover(self.render([{**GREEN, 'headline': 'Warm pour at noon', 'text_position': 'center'}]))
+
+    def test_text_scene_gives_a_headline_cover(self):
+        brand = load_brand('copper-kettle-cafe', self.root)
+        brief = {'cover': {'headline': 'Warm pour at noon', 'background': '#F3EBDD'}, 'clips': [{'duration': 1, 'headline': 'Slow roast'}]}
+        self.assertIsNone(_cover_frame(brand, brief, self.root))
+        out = self.root / 'cover.png'
+        _render_grid_cover(brand, brief, None, out)
+        with Image.open(out) as im:
+            box = im.convert('L').point(lambda v: 255 if v < 128 else 0).getbbox()
+        self.assertAlmostEqual((box[1] + box[3]) / 2, 675, delta=40)
+
     def test_photo_keeps_its_shape_and_its_slot(self):
         photo = Image.new('RGB', (1200, 1200), (0, 0, 255))
         ImageDraw.Draw(photo).ellipse([400, 400, 800, 800], fill=(255, 255, 0))
@@ -66,13 +86,14 @@ class RenderFrameTests(unittest.TestCase):
         self.assertAlmostEqual(probe_media(Path(res['video']))['duration'], 1.2, delta=0.1)
 
     def test_hybrid_shows_footage_from_the_clip_start(self):
-        # Red for 1 s, then green: only the part after start=1 may appear.
-        self.clip('red-green.mp4', 'color=c=0xFF0000:s=360x640:d=1:r=30[a];color=c=0x00FF00:s=360x640:d=1:r=30[b];[a][b]concat')
-        res = self.render([{'source': 'Research/media/red-green.mp4', 'start': 1.0, 'duration': 0.6,
+        # Red for 1 s, then green. At 24 fps and up to its very end, the clip has fewer frames than the 30 fps reel needs.
+        self.clip('red-green.mp4', 'color=c=0xFF0000:s=360x640:d=1:r=24[a];color=c=0x00FF00:s=360x640:d=1:r=24[b];[a][b]concat')
+        res = self.render([{'source': 'Research/media/red-green.mp4', 'start': 1.42, 'duration': 0.6,
                             'headline': 'Warm pour at noon'}], mode='hybrid')
         still = self.frame(res['video'], 0.3)
         self.assertGreen(still.getpixel((540, 1700)))
         self.assertAlmostEqual(res['duration'], 0.6, delta=0.1)
+        self.assertCleanCover(res)
 
 
 if __name__ == '__main__':
