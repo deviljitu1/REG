@@ -18,3 +18,5 @@ Thumbs.db
 examples/BRANDS/*/Building/
 examples/BRANDS/*/Output/
 skills/reg/renderer/node_modules/
+# Headless browser that Remotion downloads for rendering
+.remotion/

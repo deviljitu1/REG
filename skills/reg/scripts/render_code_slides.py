@@ -29,7 +29,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from brand import BrandError, find_brands_dir, load_brand, read_json, utf8_output  # noqa: E402
 from copy_lint import lint_caption, lint_slide, normalize_amount  # noqa: E402
-from prepare_plan import VALID_SLIDE_ROLES, _feed_check, _resolve_canvas, validate_slide_count  # noqa: E402
+from post_folders import fit_photo  # noqa: E402
+from prepare_plan import VALID_SLIDE_ROLES, _feed_check, _is_clean_photo, _photo_file, _resolve_canvas, validate_slide_count  # noqa: E402
 
 SKILL = Path(__file__).resolve().parents[1]
 RENDERER = SKILL / 'renderer'
@@ -116,7 +117,8 @@ def check_brief(brief: dict, registry: dict, brand: dict, post_dir: Path | None 
         role = raw.get('role') or ('cover' if n == 1 else 'close' if n == len(slides) else 'content')
         if role not in VALID_SLIDE_ROLES:
             raise ValueError(f'Slide {n}: unknown role {role}.')
-        if role not in style['roles']:
+        photo = _photo_file(brand, raw, n) if _is_clean_photo(brief, raw) else None
+        if role not in style['roles'] and not photo:
             raise ValueError(f'Slide {n}: {style_id} has no layout for role "{role}" (has {style["roles"]}).')
         headline, body = str(raw.get('headline', '') or ''), str(raw.get('body', '') or '')
         bg = raw.get('background') or style['default_background']
@@ -133,7 +135,8 @@ def check_brief(brief: dict, registry: dict, brand: dict, post_dir: Path | None 
         if len(body.split()) > style['max_body_words']:
             raise ValueError(f'Slide {n}: body has {len(body.split())} words; {style_id} allows {style["max_body_words"]}.')
         out.append({'role': role, 'headline': headline, 'body': body, 'background': bg,
-                    'accent': accent_for(brand, bg), 'image_description': str(raw.get('image_description', '') or '')})
+                    'accent': accent_for(brand, bg), 'image_description': str(raw.get('image_description', '') or ''),
+                    **({'photo': str(photo)} if photo else {})})
     feed_role, feed_hex, _ = _feed_check(brief, brand, out[0]['background'], post_dir)
     return {'style': style, 'slides': out, 'dims': dims, 'accent': out[0]['accent'],
             'feed_role': feed_role, 'feed_hex': feed_hex}
@@ -199,15 +202,18 @@ def render(brief_path: Path, brands_dir: Path | None = None) -> list[Path]:
     takes_pictures = not checked['style']['pictures'].startswith('none')
     job, outs = [], []
     for n, s in enumerate(checked['slides'], 1):
+        target = folder / f'slide-{n:02}-v{version}.png'
+        outs.append(target)
+        if s.get('photo'):
+            fit_photo(Path(s['photo']), (width, height), target)
+            continue
         props = {'styleId': brief['style_id'], 'width': width, 'height': height, 'index': n,
                  'total': len(checked['slides']), 'accent': s['accent'],
                  'slide': {k: s[k] for k in ('role', 'headline', 'body', 'background')}}
         cut = cut_dir / f'slide-{n:02}.png'
         if cut.is_file() and takes_pictures:
             props['cutout'] = 'data:image/png;base64,' + base64.b64encode(cut.read_bytes()).decode()
-        target = folder / f'slide-{n:02}-v{version}.png'
         job.append({'props': props, 'out': str(target)})
-        outs.append(target)
     with tempfile.TemporaryDirectory() as tmp:
         job_file = Path(tmp) / 'job.json'
         job_file.write_text(json.dumps({'slides': job}), encoding='utf-8')

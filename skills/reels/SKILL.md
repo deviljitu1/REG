@@ -18,8 +18,8 @@ Builds **9:16 (`1080x1920`) Instagram Reels & vertical shorts** plus matching **
 
 ## 2. Production Modes
 
-1. **`footage-edit` (FFmpeg + Pillow overlays):** Trims and crops brand `.MOV`/`.mp4` footage from `Research/media/` to `1080x1920`, applies optional `.cube` color grading, adds brand-font caption overlays inside Instagram safe zones, mixes normalized audio (`-14 LUFS`), and appends a clean brand outro.
-2. **`code-motion` / `hybrid` (Remotion + FFmpeg):** Builds kinetic typography, blur-whips, match-morphs, color-block explainers, or product cutouts at `1080x1920` via `../reg/renderer/`. Follow [craft guide](references/craft-guide.md) and [video styles](references/video-styles.md).
+1. **`footage-edit` (FFmpeg + Pillow overlays):** Trims and crops brand `.MOV`/`.mp4` footage from `Research/media/` to `1080x1920`, applies optional `.cube` color grading, adds brand-font caption overlays inside Instagram safe zones, mixes normalized audio (`-14 LUFS`), and appends a clean brand outro (logo, call to action, and the brand name only when `name_on_art` allows it). Photos work as clips too: they are cropped to fill the frame.
+2. **`code-motion` / `hybrid` (Remotion + FFmpeg):** Builds kinetic typography, blur-whips, match-morphs, color-block explainers, or product cutouts at `1080x1920` via `../reg/renderer/`. A scene with a video `source` plays that footage full frame from its `start`, with the text on a dark panel; a scene without one is text on brand colour. Follow [craft guide](references/craft-guide.md) and [video styles](references/video-styles.md).
 3. **`copy-a-reference` (Clone style in the brand's own clothes):** When the owner gives a reference video or link, measure shots, timing, colors, sound hits, and motion with `reference_breakdown.py`, map strictly into the target brand's palette/copy/assets, approve key stills, and verify side-by-side (`--compare`). See [copy a reference](references/copy-a-reference.md).
 4. **`story-short` (Character / story reel, `12–30s`):** Lock voice stems first, break `Problem -> Solution -> Action` across separate shots, inspect key stills with `photo_check.py`, and animate to the audio beats. See [story short workflow](references/story-short-workflow.md).
 
@@ -65,6 +65,7 @@ Builds **9:16 (`1080x1920`) Instagram Reels & vertical shorts** plus matching **
    python <skill>/scripts/reels.py approve <brand> <reel-slug>
    python <reg>/scripts/brand.py check <brand>
    ```
+   Refuses an unreadable video or cover, a missing or rule-breaking `caption.txt`, and a reel with audio that fails the sound check.
    Promotes final `reel.mp4`, `cover.png`, `slide-01.png`, `caption.txt`, `credits.md`, `sound-check.json`, and any `.srt` subtitles to `BRANDS/<SLUG>/Output/<reel-slug>/` and updates `Output/feed-log.json`.
 
 ## 4. Folder Hygiene & Git Privacy

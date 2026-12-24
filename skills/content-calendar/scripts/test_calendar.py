@@ -369,6 +369,52 @@ class WholeWeekTests(unittest.TestCase):
         self.assertNotIn('Artwork comes only from the built-in image generator', reg)
         self.assertNotIn('if not specified', (REPO / 'skills/reg/agents/openai.yaml').read_text(encoding='utf-8'))
 
+    def test_photo_slot_goes_from_calendar_to_approval(self):
+        from PIL import Image
+        from post_folders import approve_post, crop_photo
+        from prepare_plan import prepare
+        brand = load_brand('tallybird', self.brands)
+        write_schedule_files(brand, build_schedule(brand, 'weekly', start=date(2027, 1, 4), visual_mix='alternating'))
+        out = subprocess.run([sys.executable, str(SCRIPTS / 'content_calendar.py'), 'new-post', 'tallybird', '2', 'Desk photo',
+                              '--brands-dir', str(self.brands)], capture_output=True, text=True, encoding='utf-8')
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertIn('feed_role: I', out.stdout)
+        self.assertIn('crop-photo', out.stdout)
+
+        source = brand['_dir'] / 'Research/media/desk.jpg'
+        source.parent.mkdir(parents=True, exist_ok=True)
+        Image.new('RGB', (1600, 1200), (90, 120, 140)).save(source)
+        post = brand['_dir'] / 'Building/desk-photo'
+        slide = {'original_photo': True, 'image_source': 'Research/media/desk.jpg'}
+        brief = {'brand': 'tallybird', 'feed_role': 'I', 'slides': [slide]}
+        plan = prepare(brief, base_dir=post, brands_dir=self.brands)
+        self.assertEqual(plan['style_id'], 'original-photo')
+        self.assertNotIn('ImageGen', json.dumps(plan))
+        self.assertIn('crop-photo tallybird desk-photo', plan['slides'][0]['command'])
+        with self.assertRaisesRegex(ValueError, 'missing.jpg'):
+            prepare({**brief, 'slides': [{**slide, 'image_source': 'Research/media/missing.jpg'}]}, base_dir=post, brands_dir=self.brands)
+
+        (post / 'plan.json').write_text(json.dumps(plan), encoding='utf-8')
+        crop_photo(brand, 'desk-photo', Path(slide['image_source']))
+        self.assertTrue((approve_post(brand, 'desk-photo') / 'slide-01.png').is_file())
+        log = json.loads((brand['_dir'] / 'Output/feed-log.json').read_text(encoding='utf-8'))
+        self.assertEqual((log[-1]['role'], log[-1]['style_id']), ('I', 'original-photo'))
+
+    def test_photo_slide_in_a_carousel_is_cropped_not_generated(self):
+        from PIL import Image
+        from prepare_plan import prepare
+        brand = load_brand('copper-kettle-cafe', self.brands)
+        source = brand['_dir'] / 'Research/media/cup.jpg'
+        source.parent.mkdir(parents=True, exist_ok=True)
+        Image.new('RGB', (1600, 1200), (90, 60, 40)).save(source)
+        entry = build_schedule(brand, 'weekly', start=date(2027, 1, 4))['entries'][0]
+        plan = prepare({'brand': 'copper-kettle-cafe', 'style_id': entry['suggested_style'], 'feed_role': entry['effective_feed_role'],
+                        'feed_override': True, 'slides': [
+            {'original_photo': True, 'image_source': 'Research/media/cup.jpg', 'background': entry['recommended_background'] or '#F3EBDD'},
+            {'headline': 'Slow brewed each morning', 'background': '#F3EBDD', 'image_description': 'A kettle on a wooden counter.'},
+        ]}, brands_dir=self.brands)
+        self.assertEqual([s['tool'] for s in plan['slides']], ['post_folders.py crop-photo', 'built-in ImageGen'])
+
     def test_every_topic_gets_both_formats_and_styles_vary(self):
         for slug in ('tallybird', 'copper-kettle-cafe'):
             entries = build_schedule(load_brand(slug, self.brands), 'monthly', start=date(2027, 1, 4))['entries']

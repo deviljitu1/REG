@@ -366,6 +366,38 @@ def _resolve_canvas(brief: dict, brand: dict | None = None) -> tuple[dict, list[
     return canvas, dims
 
 
+def _is_clean_photo(brief: dict, slide) -> bool:
+    """True for a slide that is the owner's real photo with no text on it."""
+    return (isinstance(slide, dict) and bool(slide.get('original_photo') or brief.get('visual_type') == 'original-photo')
+            and not slide.get('headline') and not slide.get('body'))
+
+
+def _photo_file(brand: dict, slide: dict, number: int) -> Path:
+    raw = slide.get('image_source')
+    if not isinstance(raw, str) or not raw.strip():
+        raise ValueError(f'Slide {number} is an original photo: set image_source to the photo in the brand folder.')
+    photo = brand['_dir'] / raw
+    if not photo.is_file():
+        raise ValueError(f'Slide {number}: photo not found at {photo}.')
+    return photo
+
+
+def _photo_slide(brand: dict, slide: dict, number: int, post_dir: Path | None) -> dict:
+    """Plan entry for a clean photo: crop the real file, never generate a picture."""
+    photo, raw = _photo_file(brand, slide, number), slide['image_source']
+    post = Path(post_dir).name if post_dir else '<post>'
+    return {
+        'slide': number,
+        'headline': '',
+        'body': '',
+        'image_source': raw,
+        'role': slide.get('role'),
+        'tool': 'post_folders.py crop-photo',
+        'command': f'python <skill>/scripts/post_folders.py crop-photo {brand["slug"]} {post} "{raw}" --slide {number}',
+        'referenced_image_paths': [str(photo)],
+    }
+
+
 def _feed_check(brief: dict, brand: dict, cover_background: str,
                 post_dir: Path | None = None) -> tuple[str | None, str | None, str]:
     """Check the cover against the brand's Instagram feed theme; returns role, hex and a prompt line.
@@ -430,10 +462,15 @@ def prepare(brief: dict, base_dir: Path | None = None, brands_dir: Path | None =
     if pillar is not None and brand['pillars'] and pillar not in brand['pillars']:
         raise ValueError(f'pillar must be one of this brand\'s pillars: {", ".join(brand["pillars"])}.')
 
-    style, reference, style_origin = _resolve_style(brief, base_dir=base_dir, brand=brand)
+    slides = brief.get('slides')
+    photo_only = isinstance(slides, list) and bool(slides) and all(_is_clean_photo(brief, s) for s in slides)
+    if photo_only:
+        # Nothing is designed, so a photo post has no style or reference.
+        style, reference, style_origin = {'id': 'original-photo'}, None, 'original-photo'
+    else:
+        style, reference, style_origin = _resolve_style(brief, base_dir=base_dir, brand=brand)
     canvas, dims = _resolve_canvas(brief, brand)
 
-    slides = brief.get('slides')
     more_slides_requested = brief.get('more_slides_requested', False)
     validate_slide_count(slides, more_slides_requested)
 
@@ -470,6 +507,11 @@ def prepare(brief: dict, base_dir: Path | None = None, brands_dir: Path | None =
             raise ValueError(f'Slide {number}: unknown carousel role.')
         if format_name == 'carousel':
             slide.setdefault('role', 'cover' if number == 1 else 'close' if number == len(slides) else 'second-cover' if number == 2 else 'content')
+        if _is_clean_photo(brief, slide):
+            if number == 1:
+                feed_role, feed_hex, _ = _feed_check(brief, brand, slide.get('background', ''), base_dir)
+            output.append(_photo_slide(brand, slide, number, base_dir))
+            continue
         panel = slide.get('reference_panel')
         if panel is not None and (not isinstance(panel, str) or not panel.strip()):
             raise ValueError(f'Slide {number}: reference_panel must be a non-empty string.')
@@ -479,25 +521,22 @@ def prepare(brief: dict, base_dir: Path | None = None, brands_dir: Path | None =
             if not panel:
                 raise ValueError(f'Slide {number}: choose reference_panel from this style board.')
             slide['reference_panel'] = panel
-        is_raw_photo = bool(slide.get('original_photo') or brief.get('visual_type') == 'original-photo')
-        image_source = slide.get('image_source', '')
         headline = slide.get('headline', '')
         body = slide.get('body', '')
-        if not isinstance(headline, str) or not isinstance(body, str) or (not headline.strip() and not (is_raw_photo and isinstance(image_source, str) and image_source.strip())):
-            raise ValueError(f'Slide {number} needs a headline and optional string body (or original_photo: true with image_source).')
+        if not isinstance(headline, str) or not headline.strip() or not isinstance(body, str):
+            raise ValueError(f'Slide {number} needs a headline and optional string body (or original_photo: true with image_source and no text).')
         background = slide.get('background', '')
         if not isinstance(background, str) or not re.fullmatch(r'#[0-9a-fA-F]{6}', background):
             raise ValueError(f'Slide {number} needs a six-digit background hex.')
-        if headline.strip() or body.strip():
-            lint_errors = lint_slide(headline, body, background, brand, amounts)
-            if lint_errors:
-                raise ValueError(f'Slide {number}: ' + ' '.join(lint_errors))
+        lint_errors = lint_slide(headline, body, background, brand, amounts)
+        if lint_errors:
+            raise ValueError(f'Slide {number}: ' + ' '.join(lint_errors))
         if number == 1:
             feed_role, feed_hex, feed_line = _feed_check(brief, brand, background, base_dir)
         photo = slide.get('image_description', '')
         if not isinstance(photo, str):
             raise ValueError('image_description must be a string.')
-        if style['image_policy'] == 'required' and not photo.strip() and not (is_raw_photo and isinstance(image_source, str) and image_source.strip()):
+        if style['image_policy'] == 'required' and not photo.strip():
             raise ValueError(f'{style["id"]} needs a content-specific image description.')
         if style['image_policy'] == 'none' and photo.strip():
             raise ValueError(f'{style["id"]} is intentionally type-only; select another style for an image.')
@@ -551,8 +590,8 @@ def prepare(brief: dict, base_dir: Path | None = None, brands_dir: Path | None =
         'requested_canvas': canvas,
         'caption': caption,
         'slides': output,
-        'status': 'prompts prepared; no artwork generated or delivered',
-        'next': 'Honor the selected design route, inspect any actual references, invoke built-in ImageGen, then verify every raster. Compare against a reference only for reference-based designs.',
+        'status': 'photo crops planned; run each command' if photo_only else 'prompts prepared; no artwork generated or delivered',
+        'next': 'Run each crop command, then look at every slide.' if photo_only else 'Honor the selected design route, inspect any actual references, invoke built-in ImageGen, then verify every raster. Compare against a reference only for reference-based designs.',
     }
 
 
@@ -572,7 +611,7 @@ def main():
         parser.error('Output exists; choose a new version to preserve prior prompts.')
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(plan, ensure_ascii=False, indent=2), encoding='utf-8')
-    print(f'Prepared {len(plan["slides"])} prompts. No images generated, no messages sent.')
+    print(f'Prepared {len(plan["slides"])} slides. No images generated, no messages sent.')
 
 
 if __name__ == '__main__':

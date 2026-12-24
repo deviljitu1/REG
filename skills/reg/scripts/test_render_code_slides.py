@@ -100,6 +100,21 @@ class CheckBriefTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'no layout for role'):
             rcs.check_brief(brief(style='jumbo-type', bg='#3B2A20'), self.reg, cafe())
 
+    def test_photo_slide_uses_the_real_photo(self):
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as tmp:
+            shutil.copytree(EXAMPLES / 'COPPER-KETTLE-CAFE', Path(tmp) / 'COPPER-KETTLE-CAFE')
+            brand = load_brand('copper-kettle-cafe', Path(tmp))
+            photo = brand['_dir'] / 'cup.jpg'
+            Image.new('RGB', (1600, 900), (90, 60, 40)).save(photo)
+            data = brief()
+            data['slides'][0] = {'original_photo': True, 'image_source': 'cup.jpg'}
+            checked = rcs.check_brief(data, self.reg, brand)
+            self.assertEqual(checked['slides'][0]['photo'], str(photo))
+            data['slides'][0]['image_source'] = 'missing.jpg'
+            with self.assertRaisesRegex(ValueError, 'missing.jpg'):
+                rcs.check_brief(data, self.reg, brand)
+
     def test_rejects_long_headline(self):
         b = brief()
         b['slides'][0]['headline'] = ' '.join(['word'] * 20)
@@ -181,11 +196,15 @@ class RenderTests(unittest.TestCase):
             shutil.copytree(EXAMPLES / 'COPPER-KETTLE-CAFE', brands / 'COPPER-KETTLE-CAFE')
             post = brands / 'COPPER-KETTLE-CAFE' / 'Building' / 'test-post'
             post.mkdir(parents=True, exist_ok=True)
-            (post / 'brief.json').write_text(json.dumps(brief(roles=('cover', 'close'))), encoding='utf-8')
+            data = brief(roles=('cover', 'close'))
+            Image.new('RGB', (1600, 900), (200, 30, 30)).save(post / 'cup.png')
+            data['slides'][0] = {'original_photo': True, 'image_source': 'Building/test-post/cup.png'}
+            (post / 'brief.json').write_text(json.dumps(data), encoding='utf-8')
             outs = rcs.render(post / 'brief.json', brands)
             self.assertEqual([p.name for p in outs], ['slide-01-v1.png', 'slide-02-v1.png'])
             with Image.open(outs[0]) as image:
                 self.assertEqual(image.size, (1080, 1350))
+                self.assertEqual(image.getpixel((540, 675)), (200, 30, 30))
             self.assertTrue((post / 'plan.json').is_file())
 
 

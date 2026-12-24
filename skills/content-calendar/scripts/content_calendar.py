@@ -659,6 +659,9 @@ def main():
         print(folder)
         if entry.get('feed_role'):
             print(f"feed_role: {entry['effective_feed_role']}, cover background: {entry['recommended_background']}")
+        if entry.get('visual_type') == 'original-photo':
+            print('Real photo cover, no style or text: set original_photo and image_source on slide 1 in brief.json, then run\n'
+                  f'post_folders.py crop-photo {brand["slug"]} {folder.name} "<photo in the brand folder>"')
         return
 
     if args.command == 'status':

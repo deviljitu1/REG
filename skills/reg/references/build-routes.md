@@ -27,6 +27,15 @@ An ImageGen-library style is never redrawn in HTML, CSS, SVG, canvas or Pillow. 
 5. **Cover picks:** make the cover options from the code-library styles that support the `cover` role (and from different allowed backgrounds when there are fewer than 4 styles), then the usual cover-pick flow.
 6. **Approve** as usual with `post_folders.py approve`, only after the owner says so.
 
+## Real photo slides (both libraries)
+
+For a calendar row with `visual_type: original-photo`, or when the owner wants their own photo posted clean, never generate or redraw the picture.
+
+1. In `brief.json`, give the slide only `"original_photo": true` and `"image_source": "Research/media/<photo>"` (a path inside the brand folder). It takes no headline, body or background. A single photo post needs no `style_id`; a carousel still needs one for its designed slides.
+2. **Photo post, or the ImageGen library:** run `prepare_plan.py` and save the result as `plan.json`, then run the `crop-photo` command it gives for each photo slide.
+   **Code library carousel:** `render_code_slides.py` crops the photo slides itself.
+3. Look at the crop. To keep the subject in frame, run `post_folders.py crop-photo <brand> <post> "<photo>" --slide N --center X Y` (0 to 1 each) for a new version.
+
 ## Code + ImageGen cutouts (both available)
 
 - `render_code_slides.py <brief.json> --request-cutouts` writes `cutouts-request.md` in the post folder: one row per slide with an `image_description`.

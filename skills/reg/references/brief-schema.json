@@ -102,6 +102,48 @@
           }
         ]
       }
+    },
+    {
+      "description": "Photo-only post: every slide is a real photo, so there is no style.",
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "style_id"
+            ]
+          },
+          {
+            "required": [
+              "style_spec"
+            ]
+          },
+          {
+            "required": [
+              "style_spec_path"
+            ]
+          },
+          {
+            "required": [
+              "original_design"
+            ]
+          }
+        ]
+      },
+      "properties": {
+        "slides": {
+          "items": {
+            "required": [
+              "original_photo",
+              "image_source"
+            ],
+            "properties": {
+              "original_photo": {
+                "const": true
+              }
+            }
+          }
+        }
+      }
     }
   ],
   "properties": {
@@ -223,9 +265,24 @@
       "maxItems": 20,
       "items": {
         "type": "object",
-        "required": [
-          "headline",
-          "background"
+        "anyOf": [
+          {
+            "required": [
+              "headline",
+              "background"
+            ]
+          },
+          {
+            "required": [
+              "original_photo",
+              "image_source"
+            ],
+            "properties": {
+              "original_photo": {
+                "const": true
+              }
+            }
+          }
         ],
         "properties": {
           "role": {
@@ -254,6 +311,14 @@
           "background": {
             "type": "string",
             "pattern": "^#[0-9A-Fa-f]{6}$"
+          },
+          "original_photo": {
+            "type": "boolean",
+            "description": "True for a slide that is the owner's real photo with no text. It is cropped, never generated, and needs image_source instead of headline, background and style_id."
+          },
+          "image_source": {
+            "type": "string",
+            "description": "Path of the real photo inside the brand folder, e.g. Research/media/cup.jpg."
           },
           "image_description": {
             "type": "string",

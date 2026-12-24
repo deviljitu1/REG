@@ -35,7 +35,7 @@ BRANDS/<SLUG>/          brand folders are always in CAPITALS
 
 ## 3. Universal rules (every brand)
 
-- **Formats:** For static feed posts (`$reg`), single-image posts and carousels (default 4:5, `1080x1350`, or the brand's `default_canvas`; another size only on `custom_size_requested: true`), plus clean zero-text real-photo slides (`post_folders.py crop-photo <brand> <post> <photo>`). For vertical `9:16` video and Reels, hand off to [Reels](../reels/SKILL.md).
+- **Formats:** For static feed posts (`$reg`), single-image posts and carousels (default 4:5, `1080x1350`, or the brand's `default_canvas`; another size only on `custom_size_requested: true`), plus clean zero-text real-photo slides ([real photo slides](references/build-routes.md)). For vertical `9:16` video and Reels, hand off to [Reels](../reels/SKILL.md).
 - **Creative freedom per brand:** Brand facts, `palette` bans, `art_bans`, and phone legibility stay locked; inside any chosen style, adapt framing, camera angle, focal scale, type rhythm, and layout asymmetry freshly to fit the brand's voice instead of repeating one rigid layout.
 - **Carousel length:** **4-5 slides total**, including cover and close. More than five only on an explicit request (`more_slides_requested: true`), also for content-only drafts (`prepare_plan.validate_slide_count`). Honour an explicit shorter count.
 - **Copy quality:** pass [quality rules](references/quality-rules.md): no AI-cliche words, no em dash, arrows or emoji bullets, no "It is not X. It is Y." pattern. `<skill>/scripts/copy_lint.py` enforces these plus the brand's own `never_claim`, `banned_words`, amounts and name rules.

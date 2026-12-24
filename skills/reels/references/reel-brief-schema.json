@@ -25,7 +25,17 @@
     },
     "video_style": {
       "type": "string",
-      "description": "Optional style id from references/video-styles.md (e.g. editorial-poster, blur-whip-essay, story-short)"
+      "enum": [
+        "clean-footage-cut",
+        "editorial-poster",
+        "blur-whip-essay",
+        "two-tone-sting",
+        "color-block-explainer",
+        "halftone-collage",
+        "dark-grid-morph",
+        "story-short"
+      ],
+      "description": "Optional style id from references/video-styles.md; the two lists must match"
     },
     "reference_spec": {
       "type": "string",
@@ -156,19 +166,19 @@
       "items": {
         "type": "object",
         "required": [
-          "source",
-          "start",
           "duration"
         ],
         "properties": {
           "source": {
             "type": "string",
             "minLength": 1,
-            "description": "Path relative to brand folder (or filename in Research/media/) to video/image clip"
+            "description": "Path relative to brand folder (or filename in Research/media/) to video/image clip. Required in footage-edit; in other modes a scene may have only headline/subtext."
           },
           "start": {
             "type": "number",
-            "minimum": 0
+            "minimum": 0,
+            "default": 0,
+            "description": "Second of the source video where this clip starts; start + duration must fit inside it. Ignored for photos and text scenes."
           },
           "duration": {
             "type": "number",

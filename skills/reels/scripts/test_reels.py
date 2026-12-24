@@ -32,7 +32,7 @@ class ReelsTests(unittest.TestCase):
         link_re = re.compile(r'\]\(([^)\s]+)\)')
         broken = []
         for path in SKILL.rglob('*'):
-            if not path.is_file() or path.name.startswith('test_') or '__pycache__' in path.parts:
+            if not path.is_file() or path.name.startswith('test_') or {'__pycache__', '.remotion'} & set(path.parts):
                 continue
             text = path.read_text(encoding='utf-8', errors='ignore')
             if path.suffix.lower() == '.md':
@@ -176,6 +176,7 @@ class ReelsTests(unittest.TestCase):
             # Test copy-a-reference validation + approve deliverable copy
             (created / 'cover-v1.png').write_bytes(s1.read_bytes())
             Image.new('RGB', (1080, 1350), (243, 235, 221)).save(created / 'cover-v1.png')
+            (created / 'caption.txt').write_text('Fresh pour each morning.', encoding='utf-8')
             (created / 'credits.md').write_text('No third-party audio.', encoding='utf-8')
             (created / 'captions.srt').write_text('1\n00:00:00,000 --> 00:00:01,500\nFresh pour\n', encoding='utf-8')
             raw_dir = brand_dir / 'Research/media/raw-footages'

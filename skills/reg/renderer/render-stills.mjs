@@ -17,10 +17,15 @@ const serveUrl = await bundle({
     resolveLoader: { ...config.resolveLoader, modules: [modules, ...(config.resolveLoader?.modules ?? ["node_modules"])] },
   }),
 });
-const browserExecutable = process.env.REMOTION_BROWSER_EXECUTABLE || null;
-for (const item of job.slides) {
-  const composition = await selectComposition({ serveUrl, id: "RegSlide", inputProps: item.props, browserExecutable });
-  fs.mkdirSync(path.dirname(item.out), { recursive: true });
-  await renderStill({ composition, serveUrl, output: item.out, inputProps: item.props, imageFormat: "png", browserExecutable });
-  console.log(`rendered ${item.out}`);
+try {
+  const browserExecutable = process.env.REMOTION_BROWSER_EXECUTABLE || null;
+  for (const item of job.slides) {
+    const composition = await selectComposition({ serveUrl, id: "RegSlide", inputProps: item.props, browserExecutable });
+    fs.mkdirSync(path.dirname(item.out), { recursive: true });
+    await renderStill({ composition, serveUrl, output: item.out, inputProps: item.props, imageFormat: "png", browserExecutable });
+    console.log(`rendered ${item.out}`);
+  }
+} finally {
+  // Each bundle is about 40 MB in the temp folder; Remotion never removes it.
+  fs.rmSync(serveUrl, { recursive: true, force: true });
 }

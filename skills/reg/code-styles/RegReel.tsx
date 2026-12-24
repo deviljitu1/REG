@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, Composition, Img, Sequence, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Composition, Img, OffthreadVideo, Sequence, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { loadFont as loadManrope } from "@remotion/google-fonts/Manrope";
 import { loadFont as loadInter } from "@remotion/google-fonts/Inter";
 import { curve } from "./curve";
@@ -10,6 +10,8 @@ export type ReelScene = {
   headline: string;
   subtext?: string;
   image?: string;
+  /** File name in the job's publicDir: footage already trimmed and cropped to 9:16. */
+  video?: string;
   textPosition?: "upper" | "center" | "lower";
   accentColor?: string;
   bgColor?: string;
@@ -65,7 +67,10 @@ const SceneLayer: React.FC<{
         : index % 2 === 0
           ? lightHex
           : darkHex);
-  const ink = inkFor(bg, darkHex, lightHex);
+  const hasText = Boolean(scene.headline || scene.subtext);
+  // Text on footage sits on a dark panel, so it stays readable over any shot.
+  const onFootage = Boolean(scene.video);
+  const ink = inkFor(onFootage ? darkHex : bg, darkHex, lightHex);
   const accent = scene.accentColor || accentHex;
 
   // Continuous push-in avoids dead static frames while exit slide clears cleanly over last 8 frames.
@@ -121,7 +126,13 @@ const SceneLayer: React.FC<{
         />
       ) : null}
 
-      {isGridMorph ? (
+      {scene.video ? (
+        <OffthreadVideo
+          src={staticFile(scene.video)}
+          muted
+          style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }}
+        />
+      ) : isGridMorph ? (
         <AbsoluteFill
           style={{
             backgroundImage: `linear-gradient(to right, ${ink}12 1px, transparent 1px), linear-gradient(to bottom, ${ink}12 1px, transparent 1px)`,
@@ -158,39 +169,49 @@ const SceneLayer: React.FC<{
           display: "flex",
           flexDirection: "column",
           justifyContent: justify,
-          gap: 24,
           opacity: enterOpacity,
           transform: `translate(${enterX}px, ${exitY}px)`,
           filter: blurPx > 0.2 ? `blur(${blurPx.toFixed(1)}px)` : undefined,
         }}
       >
-        <div style={{ width: 88, height: 10, borderRadius: 4, background: accent }} />
-        {scene.headline ? (
+        {hasText || !onFootage ? (
           <div
             style={{
-              fontFamily: head.fontFamily,
-              fontWeight: 800,
-              fontSize: 74,
-              lineHeight: 1.06,
-              letterSpacing: "-0.03em",
-              color: ink,
+              display: "flex",
+              flexDirection: "column",
+              gap: 24,
+              ...(onFootage ? { background: `${darkHex}E0`, borderRadius: 24, padding: "32px 36px" } : {}),
             }}
           >
-            {scene.headline}
-          </div>
-        ) : null}
-        {scene.subtext ? (
-          <div
-            style={{
-              fontFamily: body.fontFamily,
-              fontWeight: 400,
-              fontSize: 38,
-              lineHeight: 1.38,
-              color: ink,
-              opacity: 0.9,
-            }}
-          >
-            {scene.subtext}
+            <div style={{ width: 88, height: 10, borderRadius: 4, background: accent }} />
+            {scene.headline ? (
+              <div
+                style={{
+                  fontFamily: head.fontFamily,
+                  fontWeight: 800,
+                  fontSize: 74,
+                  lineHeight: 1.06,
+                  letterSpacing: "-0.03em",
+                  color: ink,
+                }}
+              >
+                {scene.headline}
+              </div>
+            ) : null}
+            {scene.subtext ? (
+              <div
+                style={{
+                  fontFamily: body.fontFamily,
+                  fontWeight: 400,
+                  fontSize: 38,
+                  lineHeight: 1.38,
+                  color: ink,
+                  opacity: 0.9,
+                }}
+              >
+                {scene.subtext}
+              </div>
+            ) : null}
           </div>
         ) : null}
       </div>
@@ -228,7 +249,9 @@ const OutroLayer: React.FC<{
         ) : (
           <div style={{ width: 96, height: 10, borderRadius: 4, background: accentHex }} />
         )}
-        <div style={{ fontFamily: head.fontFamily, fontWeight: 800, fontSize: 60, color: ink }}>{brandName}</div>
+        {brandName ? (
+          <div style={{ fontFamily: head.fontFamily, fontWeight: 800, fontSize: 60, color: ink }}>{brandName}</div>
+        ) : null}
         {cta ? (
           <div style={{ fontFamily: body.fontFamily, fontWeight: 600, fontSize: 34, color: ink, opacity: 0.88 }}>
             {cta}
@@ -245,7 +268,7 @@ export const RegReel: React.FC<RegReelProps> = (props) => {
   return (
     <AbsoluteFill style={{ background: props.darkHex }}>
       {props.scenes.map((scene, idx) => {
-        const frames = Math.max(15, Math.round(scene.duration * fps));
+        const frames = Math.max(1, Math.round(scene.duration * fps));
         const from = offset;
         offset += frames;
         return (
@@ -263,7 +286,7 @@ export const RegReel: React.FC<RegReelProps> = (props) => {
         );
       })}
       {props.showLogoOutro ? (
-        <Sequence from={offset} durationInFrames={Math.max(15, Math.round(props.outroDuration * fps))}>
+        <Sequence from={offset} durationInFrames={Math.max(1, Math.round(props.outroDuration * fps))}>
           <OutroLayer
             brandName={props.brandName}
             cta={props.cta}
@@ -304,9 +327,9 @@ export const RegReelComposition: React.FC = () => (
     defaultProps={defaultReelProps}
     calculateMetadata={({ props }) => {
       const fps = props.fps || 30;
-      const sceneFrames = props.scenes.reduce((sum, s) => sum + Math.max(15, Math.round(s.duration * fps)), 0);
-      const outroFrames = props.showLogoOutro ? Math.max(15, Math.round((props.outroDuration || 2) * fps)) : 0;
-      return { width: props.width, height: props.height, fps, durationInFrames: Math.max(30, sceneFrames + outroFrames) };
+      const sceneFrames = props.scenes.reduce((sum, s) => sum + Math.max(1, Math.round(s.duration * fps)), 0);
+      const outroFrames = props.showLogoOutro ? Math.max(1, Math.round((props.outroDuration || 2) * fps)) : 0;
+      return { width: props.width, height: props.height, fps, durationInFrames: Math.max(1, sceneFrames + outroFrames) };
     }}
   />
 );

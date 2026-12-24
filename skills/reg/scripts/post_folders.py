@@ -74,6 +74,15 @@ def approve_post(brand: dict, post_name: str) -> Path:
     return target
 
 
+def fit_photo(source: Path, size: tuple[int, int], out: Path, center: tuple[float, float] = (0.5, 0.5)) -> None:
+    """Save the photo cropped (never stretched) to size as PNG."""
+    from PIL import Image, ImageOps
+
+    with Image.open(source) as raw:
+        photo = ImageOps.exif_transpose(raw).convert('RGB')
+    ImageOps.fit(photo, size, method=Image.Resampling.LANCZOS, centering=center).save(out, 'PNG')
+
+
 def crop_photo(
     brand: dict,
     post_name: str,
@@ -83,8 +92,6 @@ def crop_photo(
     center_y: float = 0.5,
 ) -> Path:
     """Cleanly center/focal-crop a local brand photo into Building/<post>/slide-NN-vN.png at default_canvas (zero overlay text)."""
-    from PIL import Image, ImageOps
-
     folder = brand['_dir'] / 'Building' / post_name
     if not folder.is_dir():
         raise ValueError(f'No post folder at {folder}. Create it first with new / new-post.')
@@ -97,10 +104,7 @@ def crop_photo(
     pat = re.compile(rf'^slide-{slide:02d}(?:-v(\d+))?\.png$', re.IGNORECASE)
     versions = [int(m.group(1) or 0) for p in folder.iterdir() if p.is_file() and (m := pat.match(p.name))]
     out_path = folder / f'slide-{slide:02d}-v{(max(versions) if versions else 0) + 1}.png'
-    with Image.open(src) as raw:
-        im = ImageOps.exif_transpose(raw).convert('RGB')
-        cropped = ImageOps.fit(im, target_size, method=Image.Resampling.LANCZOS, centering=(center_x, center_y))
-        cropped.save(out_path, 'PNG')
+    fit_photo(src, target_size, out_path, (center_x, center_y))
     return out_path
 
 
