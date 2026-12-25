@@ -42,6 +42,7 @@ Record/lock voice timing **before** finalizing full animation (`Problem -> Solut
 | Symptom | Fix |
 |---|---|
 | Hands or arms move stiffly, float or snap | Use the `character` rig and its timing rules in [character motion](character-motion.md) |
+| Props move on their own, or legs and chairs disagree with who sits and stands | Drive every prop from a hand and follow [whole-body acting](character-motion.md#whole-body-acting-legs-held-props-faces) |
 | Character doesn't look trapped/crowded | Push neighboring objects closer and add subtle squash at contact points |
 | Circle wipe clips mid-face | Start next shot small and centered, growing cleanly with the mask |
 | Climax feels small | Scale climax elements `>= 1.4x`, brighten focal accent, let edges bleed off canvas |

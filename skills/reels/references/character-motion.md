@@ -8,7 +8,8 @@ Use this whenever a person or character moves on screen. Stiff characters come f
 |---|---|
 | Waist-up character that waves, points, reaches or gestures | The built-in rig: `character` in `reel-brief.json` (below). Local and free |
 | The owner's own or a generated character | The same rig with `parts`: one transparent PNG per body part |
-| Walking, dancing, full-body action | Real footage, or an animation the owner supplies, added as a normal video clip. The rig has no legs |
+| Walking, dancing, full-body action | Real footage, or an animation the owner supplies, added as a normal video clip. The built-in rig has no legs; for a hand-built character use [Whole-body acting](#whole-body-acting-legs-held-props-faces) below |
+| Illustrated SVG cast (several characters, props, a table) | The two-joint SVG rig in [Whole-body acting](#whole-body-acting-legs-held-props-faces) |
 | Realistic human | Real footage first. An AI video tool only if the owner chooses and pays for it; bring its file in as a clip |
 
 ## Use the rig
@@ -57,6 +58,43 @@ The rig already moves the way people do, so don't add any of this by hand:
 ```json
 "parts": { "forearm": { "source": "Research/media/character/forearm.png", "pivot": [50, 30], "end": [50, 280] } }
 ```
+
+## Whole-body acting: legs, held props, faces
+
+Proven on a 62 s, four-character SVG short. Use it when characters are drawn in SVG or code instead of the built-in rig. Every rule below fixed a visible fault in an earlier cut.
+
+### Arms: two joints, solved, never slid
+- Build each arm as nested groups: shoulder, upper arm, elbow, forearm, wrist, hand with thumb and curled fingers. Draw the sleeve hanging straight down and turn it only with `rotation` around an exact `svgOrigin` per joint.
+- Give the **hand** a target and solve shoulder and elbow from it (two-bone inverse kinematics). Choose the elbow side (`out`, `down`, `up`, `in`) so it never flips. Log a warning when a target is out of reach, then move the target, not the arm length.
+- **Hide the resting arm whenever an articulated arm acts.** Two arms on one shoulder is the most common fault. Keep arms in their own layer drawn after the table and clip them at the table top, so a hand resting behind the edge never shows in front of it.
+- Anticipation then overshoot: a small pull-back before a push, a settle after. A heavy, old character moves slowly (1.4 to 2 s, `sine.inOut`, no bounce); an eager or nervous one moves in quick, hesitant steps; a graceful one eases in and out; a relaxed one lags the rest of the body.
+
+### Props: a hand always holds them
+- Nothing moves by itself. For every prop that moves, name the hand and the grip point on the prop, then drive the prop from that palm every frame (sample at 1/24 s) so contact never slips.
+- Check the grip distance at the start of each hold; more than about 7 px means a visible gap.
+- A pour needs the stream to start at the computed spout tip of the tilted pot. Draw it as one path and reveal it with a dash offset, so there is never a gap between spout and stream.
+- Cloth and folding: animate scale on an inner group, with the hands moving to the corners on the same beats.
+
+### Legs and lower body
+- **Seated:** show the chair back behind the shoulders, a darkened under-table shade, and the knees and boots tucked. Straight legs under a table read as standing.
+- **Standing:** show the full legs and feet, with a floor shadow, and keep them visibly different from the seated cast so the viewer knows who stands.
+- **Walk or step:** move the whole body forward in two tweens (a short lead, then a settle), with a slight lift of the body and a small lean into the move. Move the body layer and the arms layer together; a step that moves one without the other leaves the arms behind.
+- **Weight shift:** when a standing character holds still for more than about 1.5 s, add a slow shift of 3 to 6 px sideways with a 1 to 2 degree tilt. Never freeze.
+- Without real leg animation, keep feet planted and put the effort into the hips, torso and head; planted feet look natural, sliding feet do not.
+
+### Faces and head
+- Keep eyes and mouth as separate states and cross-fade them (0.12 to 0.5 s). Turn the head 3 to 7 degrees toward whatever the character looks at, a little before the eyes arrive.
+- Order a reaction: eyes first, head second, mouth last. Offset a second character's reaction by about 0.2 s.
+- Show the story with the sound off: worry, surprise and relief each need a different eye shape, not only a different mouth.
+
+### Camera and set
+- Push in on the hands at the key action, then ease back out. A prop shown only in a wide shot is not seen.
+- Keep the scene's border outside the camera group. Give the camera group an invisible 2 by 2 anchor at the origin when scene art has negative coordinates, or the framing shifts by hundreds of pixels.
+
+### Check before the full render
+- Snapshot every contact beat (hand reaches, takes, sets down) and every expression change, 3 to 4 frames at a time.
+- Look for: a floating arm, a second resting arm, a gap at a spout, a prop that jumps, legs that contradict the seated or standing state, and captions overlapping faces.
+- Run the project's own check for overlapping tweens before rendering. Show the stills and wait for approval before the full render.
 
 ## If you must write new motion code
 
